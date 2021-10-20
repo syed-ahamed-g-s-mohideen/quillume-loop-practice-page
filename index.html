@@ -41,60 +41,81 @@
           <p></p>
         </div>
         <div class="col-md-4 col-lg-4">
-          <img src="images/phone.png" alt="" class="ms-5" width="80%;">
+          <img src="images/phone.png" alt="" class="main-img" width="80%;">
         </div>
       </div>
     </div>
   </section>
 
   <section id="features">
-    <div class="second-container">
-      <div class="row" width=100%>
-        <div class="col-sm-4 col-md-6 col-lg-6 mt-5 mb-5" style="padding: 15% 0 10% 5%">
-          <img src="images/features1.jpg" alt="" width=100%>
+    <div id="carouselExampleControls" class="carousel slide" data-bs-ride="carousel">
+      <div class="carousel-inner" width=25%>
+        <div class="carousel-item active">
+          <div class="second-container">
+            <div class="row">
+              <div class="col-sm-4 col-md-6 col-lg-6 mt-5 mb-5 pic-pad">
+                <img src="images/features1.jpg" alt="" width=100%>
+              </div>
+              <div class="col-sm-12 col-md-5 col-lg-5 fs-4 text-pad" style="margin: 10% 0 0 5%;">
+                <p class="fs-3">Display</p>
+                <p class="fs-6">Placeholder text about the screen.</p>
+                <p class="fs-6">More placeholder text about the screen. </p>
+                <p class="fs-6">A closing line about the screen.</p>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="col-sm-12 col-md-5 col-lg-5 fs-4" style="padding: 10% 0 10% 5%">
-          <p class="fs-3">Display</p>
-          <p class="fs-6">Placeholder text about the screen.</p>
-          <p class="fs-6">More placeholder text about the screen. </p>
-          <p class="fs-6">A closing line about the screen.</p>
+
+        <div class="carousel-item">
+
+          <div class="second-container">
+            <div class="row">
+              <div class="col-sm-12 col-md-5 col-lg-5 fs-4 text-pad" style="margin: 10% 0 0 5%;">
+                <p class="fs-3 features-text">Camera</p>
+                <p class="fs-6 features-text">A camera tagline.</p>
+                <p class="fs-6 features-text">Placeholder text about the camera.</p>
+              </div>
+              <div class="col-sm-4 col-md-6 col-lg-6 mt-5 mb-5 pic-pad">
+                <img src="images/features2.jpg" alt="" width=100%>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="carousel-item">
+
+          <div class="second-container">
+            <div class="row">
+              <div class="col-sm-4 col-md-6 col-lg-6 mt-5 mb-5 pic-pad">
+                <img src="images/features3.jpg" alt="" width=100%>
+              </div>
+              <div class="col-sm-12 col-md-5 col-lg-5 fs-4 text-pad" style="margin: 10% 0 0 5%;">
+                <p class="fs-3">Frame</p>
+                <p class="fs-6">Placeholder text about the frame.</p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
+      <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Previous</span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Next</span>
+      </button>
     </div>
 
-    <div class="second-container">
-      <div class="row">
-        <div class="col-sm-12 col-md-5 col-lg-5 fs-4" style="padding: 10% 0 10% 5%">
-          <p class="fs-3">Camera</p>
-          <p class="fs-6">A camera tagline.</p>
-          <p class="fs-6">Placeholder text about the camera.</p>
-        </div>
-        <div class="col-sm-4 col-md-6 col-lg-6 mt-5 mb-5" style="padding: 0 0 10% 5%">
-          <img src="images/features2.jpg" alt="" width=100%>
-        </div>
-      </div>
-    </div>
-
-    <div class="second-container">
-      <div class="row">
-        <div class="col-sm-4 col-md-6 col-lg-6 mt-5 mb-5" style="padding: 0 0 10% 5%">
-          <img src="images/features3.jpg" alt="" width=100%>
-        </div>
-        <div class="col-sm-12 col-md-5 col-lg-5 fs-4" style="padding: 5% 0 10% 5%">
-          <p class="fs-3">Frame</p>
-          <p class="fs-6">Placeholder text about the frame.</p>
-        </div>
-      </div>
-    </div>
   </section>
 
   <section id="pricing">
-    <div class="third-container navbar-light mt-5" style="padding:10% 0">
+    <div class="third-container navbar-light mt-2" style="padding:5% 0">
       <div class="row">
         <div class="col-sm-3 col-md-5 col-lg-5 ps-5">
-          <img src="images/phone.png" alt="" width="80%;">
+          <img src="images/phone.png" class="price-img mb-5"alt="" width="80%;">
         </div>
-        <div class="col-sm-5 col-md-4 col-lg-6 fs-4 ps-5 pt-5" style="background-color: #FBFBFD;">
+        <div class="col-sm-5 col-md-4 col-lg-6 fs-4 ps-5 pt-5 mb-5" style="background-color: #FBFBFD;">
           <p class="navbar-brand fs-1">Brand Concept Phone</p>
           <p>12GB+256GB, Black</p>
           <p>$999</p>
