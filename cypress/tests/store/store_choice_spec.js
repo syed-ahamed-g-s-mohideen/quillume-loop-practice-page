@@ -1,0 +1,63 @@
+import storePage from '@pages/storePage/storePage';
+import models from '@testData/models.json';
+import { TEST_TAG_REGRESSION, TEST_TAG_SMOKE } from '@utils/tags';
+
+describe('Store: choosing a phone', () => {
+    const colours = ['Graphite', 'Coral', 'Sand', 'Lagoon'];
+    const notForSale = 'Quillume is a made-up brand, so nothing is for sale.';
+
+    /**
+     * Opens the page before each test.
+     */
+    beforeEach('Open the store', () => {
+        storePage.open();
+    });
+
+    colours.forEach((colour) => {
+    /**
+     * Test Description: Picks the colour and verifies that the page takes it.
+     */
+        it(`Shows the page in ${colour}`, TEST_TAG_REGRESSION, () => {
+            storePage.chooseColour(colour);
+            storePage.verifyColour(colour);
+        });
+    });
+
+    models.forEach((model) => {
+    /**
+     * Test Description: Picks the model from its card and verifies the buy panel.
+     */
+        it(`Fills the buy panel for ${model.card}`, TEST_TAG_SMOKE, () => {
+            storePage.chooseFromCard(model.id);
+            storePage.verifyBuyPanel(model);
+        });
+
+        /**
+         * Test Description: Verifies that the card and the comparison give the same figures.
+         */
+        it(`Gives one set of figures for ${model.card}`, TEST_TAG_REGRESSION, () => {
+            storePage.verifyFigures(model);
+        });
+    });
+
+    /**
+     * Test Description: Presses Buy Now, then changes the model and verifies that the message is cleared.
+     */
+    it('Says nothing is for sale', TEST_TAG_SMOKE, () => {
+        // --- Step 1: Press Buy Now ---
+        storePage.verifyBuyMessage('');
+        storePage.buyNow();
+        storePage.verifyBuyMessage(notForSale);
+
+        // --- Step 2: Change the model ---
+        storePage.chooseInPanel('pro');
+        storePage.verifyBuyMessage('');
+    });
+
+    /**
+     * Test Description: Verifies that the reviews are labelled as made up.
+     */
+    it('Labels the reviews as samples', TEST_TAG_REGRESSION, () => {
+        storePage.verifyReviewsAreLabelled();
+    });
+});

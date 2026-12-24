@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["node"],
+    "paths": {
+      "@components/*": ["./playwright/components/*"],
+      "@fixtures/*": ["./playwright/fixtures/*"],
+      "@pages/*": ["./playwright/pages/*"],
+      "@testData/*": ["./testData/*"],
+      "@utils/*": ["./playwright/utils/*"]
+    }
+  },
+  "include": ["playwright/**/*.ts", "playwright.config.ts"]
+}

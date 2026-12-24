@@ -1,0 +1,53 @@
+import { test } from '@fixtures/uiTest';
+import { TEST_TAG_REGRESSION, TEST_TAG_SMOKE } from '@utils/tags';
+
+const SECTIONS = [
+    { label: 'Features', id: 'features' },
+    { label: "What's new", id: 'whats-new' },
+    { label: 'Colours', id: 'colours' },
+    { label: 'Models', id: 'models' },
+    { label: 'Specs', id: 'specs' },
+    { label: 'Compare', id: 'compare' },
+    { label: 'Reviews', id: 'reviews' },
+    { label: 'Buy', id: 'pricing' },
+];
+
+test.describe('Navigation', () => {
+    for (const { label, id } of SECTIONS) {
+        /**
+         * Test Description: Follows the link and verifies that only it is marked as current.
+         */
+        test(`Marks "${label}" after following it`, TEST_TAG_SMOKE, async ({ landingPage, navbar }) => {
+            await landingPage.open();
+            await navbar.goToSection(label);
+            await navbar.verifyCurrentSection(label, id);
+        });
+    }
+
+    /**
+     * Test Description: Verifies that the first Tab press reaches the skip link.
+     */
+    test('Offers a skip link to keyboard users', TEST_TAG_REGRESSION, async ({ landingPage, browserName }) => {
+        test.skip(browserName === 'webkit', 'Safari moves focus to links only with a setting turned on');
+
+        await landingPage.open();
+        await landingPage.verifyTabReachesSkipLink();
+    });
+});
+
+test.describe('Navigation: small screen', () => {
+    test.use({ viewport: { width: 375, height: 812 } });
+
+    /**
+     * Test Description: Opens the menu, follows a link and verifies that the menu closes.
+     */
+    test('Closes the menu after a link is chosen', TEST_TAG_REGRESSION, async ({ landingPage, navbar }) => {
+        // --- Step 1: The menu starts closed ---
+        await landingPage.open();
+        await navbar.verifyMenuClosed();
+
+        // --- Step 2: Open it and follow a link ---
+        await navbar.goToSection('Specs');
+        await navbar.verifyMenuClosed();
+    });
+});

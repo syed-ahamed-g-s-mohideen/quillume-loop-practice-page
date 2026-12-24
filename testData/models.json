@@ -1,0 +1,5 @@
+[
+    { "id": "lite", "name": "Quillume Loop Lite", "card": "Loop Lite", "column": "Lite", "price": "$449", "memory": "8 GB", "storage": "128 GB", "cameras": "Two", "art": "#phone-back-lite" },
+    { "id": "loop", "name": "Quillume Loop", "card": "Loop", "column": "Loop", "price": "$649", "memory": "12 GB", "storage": "256 GB", "cameras": "Three", "art": "#phone-back" },
+    { "id": "pro", "name": "Quillume Loop Pro", "card": "Loop Pro", "column": "Pro", "price": "$849", "memory": "16 GB", "storage": "512 GB", "cameras": "Four", "art": "#phone-back-pro" }
+]

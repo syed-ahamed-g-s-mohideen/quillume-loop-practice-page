@@ -1,0 +1,186 @@
+import accessibility from '@components/accessibility/accessibility';
+import navbar from '@components/navbar/navbar';
+import slider from '@components/slider/slider';
+import { attachComponent } from '@utils/attachComponent';
+import { setMotionPreference } from '@utils/motion';
+
+import selectors from './selectors';
+
+/**
+ * The landing page and everything that moves on it.
+ */
+class LandingPage {
+    constructor() {
+        attachComponent(this, navbar);
+        attachComponent(this, slider);
+        attachComponent(this, accessibility);
+    }
+
+    /**
+     * Opens the page with motion on.
+     */
+    open() {
+        this.visit('no-preference');
+    }
+
+    /**
+     * Opens the page for a visitor who asked for less motion.
+     */
+    openWithReducedMotion() {
+        this.visit('reduce');
+    }
+
+    /**
+     * Visits the page with a motion preference.
+     * @param {'reduce'|'no-preference'} preference - What the visitor asked for.
+     */
+    visit(preference) {
+        setMotionPreference(preference);
+        cy.visit('/');
+        cy.get(selectors.heading).should('have.text', 'Quillume Loop');
+    }
+
+    /**
+     * Stops everything that moves.
+     */
+    pauseMotion() {
+        cy.get(selectors.motionToggle).click();
+        cy.get(selectors.motionToggle).should('have.attr', 'aria-pressed', 'true').and('have.text', 'Play motion');
+    }
+
+    /**
+     * Gives the sliders more time than either needs to move on.
+     */
+    waitForASliderTurn() {
+        // Nothing on the page says a slider has stayed still, so only time can show it.
+        // eslint-disable-next-line cypress/no-unnecessary-waiting
+        cy.wait(5500);
+    }
+
+    /**
+     * Scrolls part of the way through a pinned section, without smooth scrolling.
+     * @param {'spin'|'inside'} name - Which section.
+     * @param {number} progress - From 0, its start, to 1, its end.
+     */
+    scrollThrough(name, progress) {
+        cy.window().then((win) => {
+            const section = win.document.querySelector(selectors[name].section);
+            const start = section.getBoundingClientRect().top + win.scrollY;
+            win.scrollTo({ top: start + (section.offsetHeight - win.innerHeight) * progress, behavior: 'instant' });
+        });
+    }
+
+    /**
+     * Verifies the caption of a pinned section.
+     * @param {'spin'|'inside'} name - Which section.
+     * @param {string} caption - Expected caption.
+     */
+    verifyCaption(name, caption) {
+        cy.get(selectors[name].caption).should('have.text', caption);
+    }
+
+    /**
+     * Verifies how far the phone has turned.
+     * @param {number} degrees - Expected angle.
+     */
+    verifyTurn(degrees) {
+        cy.get(selectors.spin.phone).should(($phone) => {
+            expect(parseFloat($phone[0].style.getPropertyValue('--turn'))).to.be.closeTo(degrees, 1);
+        });
+    }
+
+    /**
+     * Verifies how far apart the layers are.
+     * @param {number} spread - From 0, closed, to 1, fully open.
+     */
+    verifySpread(spread) {
+        cy.get(selectors.inside.stack).should(($stack) => {
+            expect(Number($stack[0].style.getPropertyValue('--spread'))).to.be.closeTo(spread, 0.05);
+        });
+    }
+
+    /**
+     * Verifies that the page shows its plain sections, with nothing waiting to fade in.
+     */
+    verifyNoEffects() {
+        cy.get(selectors.pinned).should('not.exist');
+        cy.get(selectors.reveal).should('not.exist');
+    }
+
+    /**
+     * Verifies that no section is pinned.
+     */
+    verifyNothingPinned() {
+        cy.get(selectors.pinned).should('not.exist');
+    }
+
+    /**
+     * Scrolls to the fading heading.
+     */
+    scrollToHeading() {
+        cy.get(selectors.fadingHeading).then(($heading) => {
+            $heading[0].scrollIntoView({ block: 'center', behavior: 'instant' });
+        });
+    }
+
+    /**
+     * Scrolls back to the top.
+     */
+    scrollToTop() {
+        cy.window().then((win) => {
+            win.scrollTo({ top: 0, behavior: 'instant' });
+        });
+    }
+
+    /**
+     * Verifies whether the fading heading is shown.
+     * @param {boolean} isShown - Whether it must be.
+     */
+    verifyHeadingShown(isShown) {
+        cy.get(selectors.fadingHeading).should(isShown ? 'have.class' : 'not.have.class', 'shown');
+    }
+
+    /**
+     * Scrolls to the counters and verifies the figures they stop on.
+     * @param {string[]} figures - Expected figures, in order.
+     */
+    verifyCounters(figures) {
+        cy.get(selectors.counters).first().then(($counter) => {
+            $counter[0].scrollIntoView({ block: 'center', behavior: 'instant' });
+        });
+        cy.get(selectors.counters).should(($counters) => {
+            expect([...$counters].map((counter) => counter.textContent)).to.deep.equal(figures);
+        });
+    }
+
+    /**
+     * Moves the pointer over the first screen.
+     * @param {number} x - Pixels from the left edge.
+     */
+    movePointer(x) {
+        cy.get(selectors.hero).trigger('pointermove', { clientX: x, clientY: 300, pointerType: 'mouse' });
+    }
+
+    /**
+     * Verifies which way the phones lean.
+     * @param {'left'|'right'} side - Side they must face.
+     */
+    verifyLean(side) {
+        cy.get(selectors.phonePair).should(($pair) => {
+            const tilt = parseFloat($pair[0].style.getPropertyValue('--tilt-y'));
+            expect(Math.sign(tilt)).to.equal(side === 'right' ? 1 : -1);
+        });
+    }
+
+    /**
+     * Verifies that the page cannot be scrolled sideways.
+     */
+    verifyNoSidewaysScroll() {
+        cy.document().should((document) => {
+            const { scrollWidth, clientWidth } = document.documentElement;
+            expect(scrollWidth).to.be.at.most(clientWidth);
+        });
+    }
+}
+
+export default new LandingPage();

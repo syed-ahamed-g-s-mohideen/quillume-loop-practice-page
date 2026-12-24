@@ -1,0 +1,7 @@
+# The site's own files keep their style
+index.html
+index.js
+css/
+package-lock.json
+playwright-report/
+test-results/

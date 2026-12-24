@@ -33,3 +33,33 @@ python -m http.server 8000
 ```
 
 Then visit http://localhost:8000.
+
+## Tests
+
+The page is tested twice, with Cypress and with Playwright, in the same layout: page objects with their selectors,
+shared components, smoke and regression tags, and specs that read as steps.
+
+```bash
+npm install
+npx playwright install     # browsers for Playwright, once
+npm run pw:test            # Playwright: Chromium, Firefox, WebKit and a phone
+npm run cy:run             # Cypress, failed specs run once more
+npm run cy:smoke           # critical paths only
+npm run lint
+npm run typecheck
+```
+
+```text
+testData/                                   the three models, used by both suites
+cypress/
+  tests/<module>/<module>_<topic>_spec.js   what is tested, as steps
+  support/pages/<name>Page/                 selectors and what a user can do
+  support/components/<name>/                navbar, slider, accessibility
+  scripts/run.js                            serves the page, runs, reruns failures
+playwright/
+  tests/<topic>.spec.ts
+  pages/, components/, fixtures/, utils/
+```
+
+Needs Node 22, 24 or 26 and later (Cypress 16 does not support Node 25). The site loads Bootstrap from a CDN, so the
+tests need a network connection.

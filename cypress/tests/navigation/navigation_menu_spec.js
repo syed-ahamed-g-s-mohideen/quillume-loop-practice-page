@@ -1,0 +1,47 @@
+import landingPage from '@pages/landingPage/landingPage';
+import { TEST_TAG_REGRESSION, TEST_TAG_SMOKE } from '@utils/tags';
+
+describe('Navigation', () => {
+    const sections = [
+        { label: 'Features', id: 'features' },
+        { label: "What's new", id: 'whats-new' },
+        { label: 'Colours', id: 'colours' },
+        { label: 'Models', id: 'models' },
+        { label: 'Specs', id: 'specs' },
+        { label: 'Compare', id: 'compare' },
+        { label: 'Reviews', id: 'reviews' },
+        { label: 'Buy', id: 'pricing' },
+    ];
+
+    /**
+     * Opens the page before each test.
+     */
+    beforeEach('Open the page', () => {
+        landingPage.open();
+    });
+
+    sections.forEach(({ label, id }) => {
+    /**
+     * Test Description: Follows the link and verifies that only it is marked as current.
+     */
+        it(`Marks "${label}" after following it`, TEST_TAG_SMOKE, () => {
+            landingPage.goToSection(label);
+            landingPage.verifyCurrentSection(label, id);
+        });
+    });
+
+    context('Small screen', { viewportWidth: 375, viewportHeight: 812 }, () => {
+    /**
+     * Test Description: Opens the menu, follows a link and verifies that the menu closes.
+     */
+        it('Closes the menu after a link is chosen', TEST_TAG_REGRESSION, () => {
+            // --- Step 1: The menu starts closed ---
+            landingPage.verifyMenuClosed();
+
+            // --- Step 2: Open it and follow a link ---
+            landingPage.openMenu();
+            landingPage.goToSection('Specs');
+            landingPage.verifyMenuClosed();
+        });
+    });
+});

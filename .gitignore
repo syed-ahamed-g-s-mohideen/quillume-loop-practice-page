@@ -1,0 +1,9 @@
+node_modules/
+playwright-report/
+test-results/
+cypress/attempts/
+cypress/downloads/
+cypress/results/
+cypress/screenshots/
+*.tsbuildinfo
+.eslintcache
