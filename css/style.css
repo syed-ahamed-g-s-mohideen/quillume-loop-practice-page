@@ -650,3 +650,9 @@ footer {
     padding: 0 0.75rem;
   }
 }
+
+/* Bootstrap's muted grey is too faint on the light panels */
+.light-panel .text-muted,
+.upgrade .before {
+  color: #5c656e !important;
+}
