@@ -51,3 +51,18 @@ test.describe('Navigation: small screen', () => {
         await navbar.verifyMenuClosed();
     });
 });
+
+test.describe('Navigation: small screen held sideways', () => {
+    test.use({ viewport: { width: 812, height: 375 } });
+
+    /**
+     * Test Description: Opens the menu on a short screen and verifies that every link can be reached.
+     */
+    test('Keeps the open menu on screen', TEST_TAG_REGRESSION, async ({ landingPage, navbar }) => {
+        await landingPage.open();
+        await navbar.openMenu();
+        await navbar.verifyMenuFits();
+        await navbar.goToSection('Buy');
+        await navbar.verifyCurrentSection('Buy', 'pricing');
+    });
+});

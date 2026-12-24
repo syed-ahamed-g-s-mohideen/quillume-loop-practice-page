@@ -30,6 +30,18 @@ describe('Navigation', () => {
         });
     });
 
+    context('Small screen held sideways', { viewportWidth: 812, viewportHeight: 375 }, () => {
+    /**
+     * Test Description: Opens the menu on a short screen and verifies that every link can be reached.
+     */
+        it('Keeps the open menu on screen', TEST_TAG_REGRESSION, () => {
+            landingPage.openMenu();
+            landingPage.verifyMenuFits();
+            landingPage.goToSection('Buy');
+            landingPage.verifyCurrentSection('Buy', 'pricing');
+        });
+    });
+
     context('Small screen', { viewportWidth: 375, viewportHeight: 812 }, () => {
     /**
      * Test Description: Opens the menu, follows a link and verifies that the menu closes.

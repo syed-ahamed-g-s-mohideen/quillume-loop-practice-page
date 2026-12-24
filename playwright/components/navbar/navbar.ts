@@ -23,11 +23,19 @@ export class Navbar {
     }
 
     /**
+     * Verifies that the whole bar, open menu included, is on screen. The bar is fixed, so anything below is out of reach.
+     */
+    async verifyMenuFits() {
+        const overshoot = () => this.selectors.bar.evaluate((bar) => bar.getBoundingClientRect().bottom - window.innerHeight);
+        await expect.poll(overshoot).toBeLessThanOrEqual(0);
+    }
+
+    /**
      * Follows a link to a section, opening the menu first where there is one.
      * @param label - Link text.
      */
     async goToSection(label: string) {
-        if (await this.selectors.toggler.isVisible()) await this.openMenu();
+        if ((await this.selectors.toggler.isVisible()) && !(await this.selectors.menu.isVisible())) await this.openMenu();
         await this.selectors.link(label).click();
     }
 

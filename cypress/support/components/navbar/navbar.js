@@ -32,6 +32,15 @@ class Navbar {
     }
 
     /**
+     * Verifies that the whole bar, open menu included, is on screen. The bar is fixed, so anything below is out of reach.
+     */
+    verifyMenuFits() {
+        cy.get(selectors.bar).should(($bar) => {
+            expect($bar[0].getBoundingClientRect().bottom).to.be.at.most($bar[0].ownerDocument.defaultView.innerHeight);
+        });
+    }
+
+    /**
      * Verifies that the menu is closed.
      */
     verifyMenuClosed() {

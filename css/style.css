@@ -265,10 +265,69 @@ footer {
   transition-delay: var(--delay, 0s);
 }
 
+/* A floating bar: the page shows around it and blurs behind it */
+.site-nav {
+  padding: 10px 12px;
+}
+.site-nav > .container-fluid {
+  max-width: 1200px;
+  padding: 8px 10px 8px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 28px;
+  background-color: rgba(11, 13, 18, 0.86);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+}
+.site-nav .navbar-brand {
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+.site-nav .navbar-toggler {
+  border-radius: 999px;
+}
+.site-nav .navbar-nav .nav-link {
+  padding: 10px 14px;
+  border-radius: 999px;
+  color: #d7dce5;
+  font-size: 0.92rem;
+  transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+.site-nav .navbar-nav .nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+.site-nav .navbar-nav .nav-link.active {
+  background-color: rgba(79, 209, 197, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(79, 209, 197, 0.55);
+  color: #ffffff;
+}
+.site-nav .navbar-nav .nav-cta.nav-link {
+  background-color: #4fd1c5;
+  color: #0b0d12;
+  font-weight: 600;
+  text-align: center;
+}
+.site-nav .navbar-nav .nav-cta.nav-link:hover {
+  background-color: #7be0d7;
+}
+.site-nav .navbar-nav .nav-cta.nav-link.active {
+  box-shadow: 0 0 0 3px rgba(79, 209, 197, 0.45);
+}
+
+/* The bar is fixed, so on a short screen the open menu has to scroll inside it */
+@media (max-width: 991.98px) {
+  #nav-bar .navbar-nav {
+    max-height: calc(100vh - 100px);
+    max-height: calc(100dvh - 100px);
+    overflow-y: auto;
+  }
+}
+
 .scroll-progress {
   position: absolute;
   left: 0;
-  bottom: 0;
+  top: 0;
   width: 100%;
   height: 3px;
   background: linear-gradient(90deg, #4fd1c5, #f08a6e);
@@ -633,21 +692,27 @@ footer {
   html {
     scroll-padding-top: 92px;
   }
-  .nav-item {
-    display: flex;
-    align-items: center;
+  .site-nav > .container-fluid {
+    border-radius: 999px;
   }
-  .nav-item + .nav-item::before {
-    content: "|";
-    content: "|" / "";
-    color: #ffffff;
-    padding: 0 0.3rem;
+  .site-nav .navbar-nav {
+    gap: 2px;
+  }
+  .site-nav .navbar-nav .nav-link {
+    padding: 8px 12px;
+    white-space: nowrap;
+  }
+  .site-nav .nav-cta {
+    margin-left: 8px;
   }
 }
 
 @media (min-width: 1200px) {
-  .nav-item + .nav-item::before {
-    padding: 0 0.75rem;
+  .site-nav .navbar-nav {
+    gap: 6px;
+  }
+  .site-nav .navbar-nav .nav-link {
+    padding: 8px 16px;
   }
 }
 
