@@ -492,12 +492,15 @@ footer {
   border-radius: calc(var(--height) * 0.077);
   background-color: var(--phone-body);
   transform: translateZ(calc(var(--z) * 2px));
+  /* Seen edge-on the slices look ragged, so the solid sides take over */
+  opacity: calc(1 - var(--edge, 0));
 }
 .side {
   position: absolute;
-  top: 8%;
-  bottom: 8%;
+  top: calc(8% - 6.6% * var(--edge, 0));
+  bottom: calc(8% - 6.6% * var(--edge, 0));
   width: 22px;
+  border-radius: 11px;
   background: linear-gradient(90deg, var(--phone-body), var(--phone-edge), var(--phone-body));
 }
 .side-left {

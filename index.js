@@ -160,9 +160,9 @@ function stuntProgress(section) {
   return Math.min(Math.max(travelled / distance, 0), 1);
 }
 
-function showCaption(section, progress) {
+function showCaption(section, progress, round = Math.floor) {
   const captions = section.querySelectorAll(".captions li");
-  const current = Math.min(Math.floor(progress * captions.length), captions.length - 1);
+  const current = Math.min(round(progress * captions.length), captions.length - 1);
   captions.forEach((caption, index) => caption.classList.toggle("current", index === current));
 }
 
@@ -171,16 +171,22 @@ const inside = document.getElementById("inside");
 
 // Scrolling turns the phone once, then pulls its layers apart
 function updateStunts() {
-  if (reduceMotion) return;
+  // Short screens, such as a phone held sideways, get the plain sections
+  const pin = !reduceMotion && window.innerHeight >= 560;
+  spin.classList.toggle("pinned", pin);
+  inside.classList.toggle("pinned", pin);
 
-  const turn = stuntProgress(spin);
+  const turn = pin ? stuntProgress(spin) : 0;
   const phone = document.getElementById("phone-3d");
-  phone.style.setProperty("--turn", `${turn * 360}deg`);
+  phone.style.setProperty("--turn", pin ? `${turn * 360}deg` : "-30deg");
   phone.style.setProperty("--lean", `${Math.sin(turn * Math.PI * 2) * 10}deg`);
-  showCaption(spin, turn);
+  // Close to 1 only when the phone is almost exactly side-on
+  phone.style.setProperty("--edge", Math.pow(Math.abs(Math.sin(turn * Math.PI * 2)), 12).toFixed(3));
+  // Rounding centres each caption on its view: front, side, back, side
+  showCaption(spin, turn, Math.round);
 
-  const open = stuntProgress(inside);
-  inside.querySelector(".stack").style.setProperty("--spread", Math.min(open * 1.3, 1));
+  const open = pin ? stuntProgress(inside) : 0;
+  inside.querySelector(".stack").style.setProperty("--spread", pin ? Math.min(open * 1.3, 1) : 0.5);
   showCaption(inside, open);
 }
 
@@ -192,9 +198,6 @@ function onScroll() {
 }
 
 if (!reduceMotion) {
-  spin.classList.add("pinned");
-  inside.classList.add("pinned");
-
   const hero = document.getElementById("home");
   const pair = hero.querySelector(".phone-pair");
   hero.addEventListener("pointermove", (event) => {
