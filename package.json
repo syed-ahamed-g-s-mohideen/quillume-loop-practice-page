@@ -2,6 +2,8 @@
   "name": "quillume-loop-practice-page",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
+  "author": "Syed Ahamed G S Mohideen",
   "type": "module",
   "description": "Practice landing page for a made-up phone, tested with Cypress and Playwright",
   "scripts": {
