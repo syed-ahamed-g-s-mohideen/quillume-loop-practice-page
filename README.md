@@ -1,5 +1,7 @@
 # Quillume Loop practice page
 
+[![Weekly tests](https://github.com/syed-ahamed-g-s-mohideen/quillume-loop-practice-page/actions/workflows/weekly-tests.yml/badge.svg)](https://github.com/syed-ahamed-g-s-mohideen/quillume-loop-practice-page/actions/workflows/weekly-tests.yml)
+
 A landing page for a made-up phone, built to practise front-end layout.
 
 > **This is a practice project.** Quillume and the Quillume Loop are invented. The prices, specifications and offers are not real, and nothing is for sale.
@@ -8,15 +10,17 @@ A landing page for a made-up phone, built to practise front-end layout.
 
 ## What is on the page
 
-- Navigation that follows your position and collapses into a menu on small screens
+- A floating header that follows your position and collapses into a menu on small screens
+- Dark and light themes; dark to begin with, and the choice is remembered
 - Hero section with phone artwork drawn in SVG
 - Scroll-driven stunts: a 3D phone that turns a full circle and an exploded view of its layers
 - Hero phones that lean towards the mouse pointer
-- Auto-playing feature and review sliders
+- Three features, each a full screen, moved through one scroll at a time
+- An auto-playing review slider
 - Scroll fade-in and fade-out, floating phones and animated artwork, with a button that pauses the motion (and no motion if your system asks for less)
 - "What's new" against a first-generation Loop
 - Colour picker that recolours the phone
-- Three models: Loop Lite, Loop and Loop Pro
+- Three models: Loop Lite, Loop and Loop Pro, with the chosen one marked on its card and in the comparison
 - Specifications, comparison table and pricing panel with a model selector
 - Sample reviews, clearly marked as made up
 
@@ -52,6 +56,10 @@ npm run cy:coverage        # Cypress with code coverage, report in coverage/inde
 npm run lint
 npm run typecheck
 ```
+
+Both suites include accessibility checks in both themes. A GitHub Actions workflow
+([weekly-tests.yml](.github/workflows/weekly-tests.yml)) runs lint, type checks, Cypress with coverage and Playwright
+every Monday, and on demand from the Actions tab.
 
 ```text
 testData/                                   the three models, used by both suites
