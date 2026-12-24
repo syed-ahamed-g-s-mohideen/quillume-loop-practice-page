@@ -13,36 +13,11 @@ const selectors = (page: Page) => ({
     tableHeads: page.locator('.compare-table thead th'), // Columns of the comparison
     reviews: page.locator('#reviews'),
     reviewAuthors: page.locator('#review-carousel figcaption'),
-    /**
-     * A colour choice.
-     * @param name - Colour name.
-     * @returns The radio button.
-     */
-    colour: (name: string) => page.getByRole('radio', { name }),
-    /**
-     * A model choice in the buy panel.
-     * @param id - Model id.
-     * @returns The radio button.
-     */
-    model: (id: string) => page.locator(`input[name="model"][value="${id}"]`),
-    /**
-     * The button on a model card.
-     * @param id - Model id.
-     * @returns The button.
-     */
-    chooseModel: (id: string) => page.locator(`.choose-model[data-model="${id}"]`),
-    /**
-     * The card of one model.
-     * @param title - Its heading.
-     * @returns The card.
-     */
-    card: (title: string) => page.locator('.model-card').filter({ has: page.getByRole('heading', { name: title, exact: true }) }),
-    /**
-     * A row of the comparison.
-     * @param name - Row heading.
-     * @returns The cells of the row, heading first.
-     */
-    row: (name: string) => page.locator('.compare-table tbody tr').filter({ hasText: name }).locator('th, td'),
+    colour: (name: string) => page.getByRole('radio', { name }), // A colour choice
+    model: (id: string) => page.locator(`input[name="model"][value="${id}"]`), // A model choice in the buy panel
+    chooseModel: (id: string) => page.locator(`.choose-model[data-model="${id}"]`), // The button on a model card
+    card: (title: string) => page.locator('.model-card').filter({ has: page.getByRole('heading', { name: title, exact: true }) }), // The card of one model
+    row: (name: string) => page.locator('.compare-table tbody tr').filter({ hasText: name }).locator('th, td'), // A row of the comparison
 });
 
 export default selectors;
