@@ -153,10 +153,60 @@ function updateProgress() {
   document.querySelector(".scroll-progress").style.setProperty("--progress", progress);
 }
 
+// How far through a pinned section the page is, from 0 to 1
+function stuntProgress(section) {
+  const distance = section.offsetHeight - window.innerHeight;
+  const travelled = -section.getBoundingClientRect().top;
+  return Math.min(Math.max(travelled / distance, 0), 1);
+}
+
+function showCaption(section, progress) {
+  const captions = section.querySelectorAll(".captions li");
+  const current = Math.min(Math.floor(progress * captions.length), captions.length - 1);
+  captions.forEach((caption, index) => caption.classList.toggle("current", index === current));
+}
+
+const spin = document.getElementById("spin");
+const inside = document.getElementById("inside");
+
+// Scrolling turns the phone once, then pulls its layers apart
+function updateStunts() {
+  if (reduceMotion) return;
+
+  const turn = stuntProgress(spin);
+  const phone = document.getElementById("phone-3d");
+  phone.style.setProperty("--turn", `${turn * 360}deg`);
+  phone.style.setProperty("--lean", `${Math.sin(turn * Math.PI * 2) * 10}deg`);
+  showCaption(spin, turn);
+
+  const open = stuntProgress(inside);
+  inside.querySelector(".stack").style.setProperty("--spread", Math.min(open * 1.3, 1));
+  showCaption(inside, open);
+}
+
 function onScroll() {
+  updateStunts();
   updateActiveLink();
   updateReveal();
   updateProgress();
+}
+
+if (!reduceMotion) {
+  spin.classList.add("pinned");
+  inside.classList.add("pinned");
+
+  const hero = document.getElementById("home");
+  const pair = hero.querySelector(".phone-pair");
+  hero.addEventListener("pointermove", (event) => {
+    if (document.documentElement.classList.contains("paused") || event.pointerType === "touch") return;
+    const box = hero.getBoundingClientRect();
+    pair.style.setProperty("--tilt-y", `${((event.clientX - box.left) / box.width - 0.5) * 24}deg`);
+    pair.style.setProperty("--tilt-x", `${(0.5 - (event.clientY - box.top) / box.height) * 16}deg`);
+  });
+  hero.addEventListener("pointerleave", () => {
+    pair.style.removeProperty("--tilt-x");
+    pair.style.removeProperty("--tilt-y");
+  });
 }
 
 window.addEventListener("scroll", onScroll, { passive: true });

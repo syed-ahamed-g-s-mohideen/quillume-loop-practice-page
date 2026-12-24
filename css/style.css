@@ -407,6 +407,147 @@ footer {
   animation: none !important;
 }
 
+/* Scroll stunts. They read as plain sections until index.js pins them */
+.stunt {
+  color: #ffffff;
+  background: radial-gradient(circle at 50% 45%, #1b2a3a, #05060a 70%);
+}
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 64px 20px;
+  overflow: hidden;
+  --height: min(440px, 52vh);
+  --width: calc(var(--height) / 2);
+}
+.scene {
+  perspective: 1200px;
+  text-align: center;
+}
+.captions {
+  list-style: none;
+  max-width: 420px;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+}
+.captions li {
+  margin-bottom: 8px;
+}
+
+.pinned {
+  height: 380vh;
+}
+.pinned .stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  padding: 90px 20px 56px;
+}
+.pinned .captions {
+  display: grid;
+}
+.pinned .captions li {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.pinned .captions li.current {
+  opacity: 1;
+  transform: none;
+}
+
+/* A phone with real depth: two faces, two sides and thin slices in between */
+.phone-3d {
+  position: relative;
+  width: var(--width);
+  height: var(--height);
+  transform-style: preserve-3d;
+  transform: rotateY(var(--turn, -30deg)) rotateX(var(--lean, 6deg));
+}
+.face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+}
+.face-front {
+  transform: translateZ(12px);
+}
+.face-back {
+  transform: rotateY(180deg) translateZ(12px);
+}
+.slice {
+  position: absolute;
+  top: 1.2%;
+  bottom: 1.2%;
+  left: 4.6%;
+  right: 4.6%;
+  border: 3px solid var(--phone-edge);
+  border-radius: calc(var(--height) * 0.077);
+  background-color: var(--phone-body);
+  transform: translateZ(calc(var(--z) * 2px));
+}
+.side {
+  position: absolute;
+  top: 8%;
+  bottom: 8%;
+  width: 22px;
+  background: linear-gradient(90deg, var(--phone-body), var(--phone-edge), var(--phone-body));
+}
+.side-left {
+  left: calc(4.6% - 11px);
+  transform: rotateY(-90deg);
+}
+.side-right {
+  right: calc(4.6% - 11px);
+  transform: rotateY(90deg);
+}
+.floor-shadow {
+  width: var(--width);
+  height: 16px;
+  margin: 12px auto 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(79, 209, 197, 0.45), transparent);
+}
+
+/* Exploded view */
+/* Smaller than the spin phone, so the opened layers clear the captions */
+.inside .stage {
+  --height: min(380px, 40vh);
+  gap: 56px;
+}
+.inside .captions {
+  position: relative;
+  z-index: 1;
+}
+.stack {
+  position: relative;
+  width: var(--width);
+  height: var(--height);
+  transform-style: preserve-3d;
+  transform: rotateX(56deg) rotateZ(-38deg);
+}
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: translateZ(calc(var(--level) * var(--spread, 0.5) * var(--height) * 0.2));
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.5));
+}
+
+/* Hero phones lean towards the pointer */
+.phone-pair {
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.2s ease-out;
+}
+
 @keyframes rise {
   from {
     opacity: 0;

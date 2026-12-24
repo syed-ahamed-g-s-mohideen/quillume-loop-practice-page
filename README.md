@@ -10,6 +10,8 @@ A landing page for a made-up phone, built to practise front-end layout.
 
 - Navigation that follows your position and collapses into a menu on small screens
 - Hero section with phone artwork drawn in SVG
+- Scroll-driven stunts: a 3D phone that turns a full circle and an exploded view of its layers
+- Hero phones that lean towards the mouse pointer
 - Auto-playing feature and review sliders
 - Scroll fade-in and fade-out, floating phones and animated artwork, with a button that pauses the motion (and no motion if your system asks for less)
 - "What's new" against a first-generation Loop
