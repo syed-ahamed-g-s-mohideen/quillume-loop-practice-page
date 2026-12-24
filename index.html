@@ -47,6 +47,43 @@
       <text x="110" y="392" text-anchor="middle" font-size="17" letter-spacing="4" fill="#ffffff" opacity="0.8">QUILLUME</text>
     </symbol>
 
+    <symbol id="phone-back-lite" viewBox="0 0 220 440">
+      <rect x="208" y="150" width="8" height="44" rx="3" fill="var(--phone-edge)" />
+      <rect x="10" y="5" width="200" height="430" rx="34" fill="var(--phone-body)" stroke="var(--phone-edge)" stroke-width="4" />
+      <circle cx="110" cy="112" r="56" fill="#111418" stroke="var(--phone-edge)" stroke-width="7" />
+      <g fill="#05070a" stroke="#3a4150" stroke-width="5">
+        <circle cx="86" cy="112" r="20" />
+        <circle cx="134" cy="112" r="20" />
+      </g>
+      <g fill="#2f5c8a">
+        <circle cx="86" cy="112" r="7" />
+        <circle cx="134" cy="112" r="7" />
+      </g>
+      <circle cx="110" cy="146" r="5" fill="#f5e6b3" />
+      <text x="110" y="392" text-anchor="middle" font-size="17" letter-spacing="4" fill="#ffffff" opacity="0.8">QUILLUME</text>
+    </symbol>
+
+    <symbol id="phone-back-pro" viewBox="0 0 220 440">
+      <rect x="4" y="120" width="8" height="60" rx="3" fill="var(--phone-edge)" />
+      <rect x="208" y="150" width="8" height="44" rx="3" fill="var(--phone-edge)" />
+      <rect x="10" y="5" width="200" height="430" rx="34" fill="var(--phone-body)" stroke="var(--phone-edge)" stroke-width="4" />
+      <circle cx="110" cy="122" r="82" fill="#111418" stroke="var(--phone-edge)" stroke-width="7" />
+      <g fill="#05070a" stroke="#3a4150" stroke-width="5">
+        <circle cx="110" cy="78" r="22" />
+        <circle cx="66" cy="122" r="22" />
+        <circle cx="154" cy="122" r="22" />
+        <circle cx="110" cy="166" r="22" />
+      </g>
+      <g fill="#2f5c8a">
+        <circle cx="110" cy="78" r="8" />
+        <circle cx="66" cy="122" r="8" />
+        <circle cx="154" cy="122" r="8" />
+        <circle cx="110" cy="166" r="8" />
+      </g>
+      <circle cx="110" cy="122" r="7" fill="#f5e6b3" />
+      <text x="110" y="392" text-anchor="middle" font-size="17" letter-spacing="4" fill="#ffffff" opacity="0.8">QUILLUME</text>
+    </symbol>
+
     <symbol id="phone-front" viewBox="0 0 220 440">
       <rect x="208" y="150" width="8" height="44" rx="3" fill="var(--phone-edge)" />
       <rect x="10" y="5" width="200" height="430" rx="34" fill="var(--phone-body)" stroke="var(--phone-edge)" stroke-width="4" />
@@ -78,15 +115,18 @@
         </button>
         <div class="collapse navbar-collapse flex-grow-0" id="nav-bar">
           <ul class="navbar-nav">
-            <li class="nav-item"><a class="nav-link active" href="#home" aria-current="true">Home</a></li>
             <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+            <li class="nav-item"><a class="nav-link" href="#whats-new">What's new</a></li>
             <li class="nav-item"><a class="nav-link" href="#colours">Colours</a></li>
+            <li class="nav-item"><a class="nav-link" href="#models">Models</a></li>
             <li class="nav-item"><a class="nav-link" href="#specs">Specs</a></li>
             <li class="nav-item"><a class="nav-link" href="#compare">Compare</a></li>
+            <li class="nav-item"><a class="nav-link" href="#reviews">Reviews</a></li>
             <li class="nav-item"><a class="nav-link" href="#pricing">Buy</a></li>
           </ul>
         </div>
       </div>
+      <div class="scroll-progress" aria-hidden="true"></div>
     </nav>
   </header>
 
@@ -105,8 +145,12 @@
           </div>
           <div class="col-md-6">
             <div class="phone-pair">
-              <svg class="phone" viewBox="0 0 220 440" role="img" aria-label="Back of the Quillume Loop with its round camera ring"><use href="#phone-back" /></svg>
-              <svg class="phone" viewBox="0 0 220 440" role="img" aria-label="Front of the Quillume Loop showing the lock screen"><use href="#phone-front" /></svg>
+              <div class="phone-slot">
+                <svg class="phone" viewBox="0 0 220 440" role="img" aria-label="Back of the Quillume Loop with its round camera ring"><use href="#phone-back" /></svg>
+              </div>
+              <div class="phone-slot">
+                <svg class="phone" viewBox="0 0 220 440" role="img" aria-label="Front of the Quillume Loop showing the lock screen"><use href="#phone-front" /></svg>
+              </div>
             </div>
           </div>
         </div>
@@ -114,7 +158,12 @@
     </section>
 
     <section id="features" aria-label="Features">
-      <div id="feature-carousel" class="carousel slide" data-bs-interval="false">
+      <div id="feature-carousel" class="carousel slide">
+        <div class="carousel-indicators">
+          <button type="button" data-bs-target="#feature-carousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Screen"></button>
+          <button type="button" data-bs-target="#feature-carousel" data-bs-slide-to="1" aria-label="Cameras"></button>
+          <button type="button" data-bs-target="#feature-carousel" data-bs-slide-to="2" aria-label="Battery"></button>
+        </div>
         <div class="carousel-inner">
           <div class="carousel-item active">
             <div class="slide-panel">
@@ -140,6 +189,7 @@
                 <div class="col-md-6 text-center">
                   <svg class="slide-art wide-art" viewBox="0 0 300 300" aria-hidden="true">
                     <circle cx="150" cy="150" r="140" fill="#111418" stroke="#4fd1c5" stroke-width="8" />
+                    <g class="lens-ring">
                     <g fill="#05070a" stroke="#3a4150" stroke-width="10">
                       <circle cx="150" cy="84" r="42" />
                       <circle cx="92" cy="186" r="42" />
@@ -155,6 +205,7 @@
                       <circle cx="100" cy="178" r="5" />
                       <circle cx="216" cy="178" r="5" />
                     </g>
+                    </g>
                     <circle cx="150" cy="154" r="11" fill="#f5e6b3" />
                   </svg>
                 </div>
@@ -168,8 +219,8 @@
                 <div class="col-md-6 text-center">
                   <svg class="slide-art wide-art" viewBox="0 0 300 300" aria-hidden="true">
                     <circle cx="150" cy="150" r="125" fill="none" stroke="#232a36" stroke-width="22" />
-                    <circle cx="150" cy="150" r="125" fill="none" stroke="#4fd1c5" stroke-width="22" stroke-linecap="round" stroke-dasharray="640 786" transform="rotate(-90 150 150)" />
-                    <path d="M168 66 L112 162 H146 L132 234 L190 134 H154 Z" fill="#f08a6e" />
+                    <circle class="charge-ring" cx="150" cy="150" r="125" fill="none" stroke="#4fd1c5" stroke-width="22" stroke-linecap="round" stroke-dasharray="640 786" transform="rotate(-90 150 150)" />
+                    <path class="bolt" d="M168 66 L112 162 H146 L132 234 L190 134 H154 Z" fill="#f08a6e" />
                   </svg>
                 </div>
                 <div class="col-md-6 col-lg-5 slide-text">
@@ -191,11 +242,24 @@
       </div>
     </section>
 
+    <section id="whats-new" class="section-pad">
+      <div class="container">
+        <h2 data-reveal class="text-center mb-2">What's new</h2>
+        <p data-reveal class="text-center text-muted mb-4">Quillume Loop compared with the first-generation Loop</p>
+        <ul class="row upgrades">
+          <li class="col-6 col-lg-3" data-reveal><div class="upgrade"><h3>Battery</h3><p class="now"><span class="count" data-from="4300" data-to="5000">5,000</span> mAh</p><p class="before">was 4,300 mAh</p></div></li>
+          <li class="col-6 col-lg-3" data-reveal><div class="upgrade"><h3>Charging</h3><p class="now"><span class="count" data-from="30" data-to="45">45</span> W</p><p class="before">was 30 W</p></div></li>
+          <li class="col-6 col-lg-3" data-reveal><div class="upgrade"><h3>Refresh rate</h3><p class="now"><span class="count" data-from="90" data-to="120">120</span> Hz</p><p class="before">was 90 Hz</p></div></li>
+          <li class="col-6 col-lg-3" data-reveal><div class="upgrade"><h3>Weight</h3><p class="now"><span class="count" data-from="204" data-to="189">189</span> g</p><p class="before">was 204 g</p></div></li>
+        </ul>
+      </div>
+    </section>
+
     <section id="colours" class="section-pad light-panel text-center">
-      <div class="container" data-reveal>
-        <h2>Pick your colour</h2>
-        <svg class="phone picker-phone" viewBox="0 0 220 440" aria-hidden="true"><use href="#phone-back" /></svg>
-        <fieldset class="swatches">
+      <div class="container">
+        <h2 data-reveal>Pick your colour</h2>
+        <div data-reveal><svg class="phone picker-phone" viewBox="0 0 220 440" aria-hidden="true"><use href="#phone-back" /></svg></div>
+        <fieldset class="swatches" data-reveal>
           <legend class="visually-hidden">Phone colour</legend>
           <label class="swatch"><input type="radio" name="colour" value="lagoon" checked> Lagoon</label>
           <label class="swatch"><input type="radio" name="colour" value="graphite"> Graphite</label>
@@ -206,56 +270,177 @@
       </div>
     </section>
 
-    <section id="specs" class="section-pad">
-      <div class="container" data-reveal>
-        <h2 class="text-center mb-4">Specifications</h2>
+    <section id="models" class="section-pad">
+      <div class="container">
+        <h2 data-reveal class="text-center mb-4">Choose your Loop</h2>
+        <div class="row justify-content-center">
+          <div class="col-md-4 mb-4" data-reveal>
+            <article class="model-card">
+              <svg class="phone model-phone" viewBox="0 0 220 440" aria-hidden="true"><use href="#phone-back-lite" /></svg>
+              <h3>Loop Lite</h3>
+              <p class="price">$449</p>
+              <p>8 GB + 128 GB</p>
+              <ul>
+                <li>6.3-inch, 90 Hz screen</li>
+                <li>Two cameras</li>
+                <li>4,500 mAh, 25 W</li>
+              </ul>
+              <button type="button" class="btn btn-outline-dark choose-model" data-model="lite">Choose Loop Lite</button>
+            </article>
+          </div>
+          <div class="col-md-4 mb-4" data-reveal>
+            <article class="model-card featured">
+              <svg class="phone model-phone" viewBox="0 0 220 440" aria-hidden="true"><use href="#phone-back" /></svg>
+              <h3>Loop</h3>
+              <p class="price">$649</p>
+              <p>12 GB + 256 GB</p>
+              <ul>
+                <li>6.5-inch, 120 Hz screen</li>
+                <li>Adds a 3x telephoto camera</li>
+                <li>5,000 mAh, 45 W</li>
+              </ul>
+              <button type="button" class="btn btn-dark choose-model" data-model="loop">Choose Loop</button>
+            </article>
+          </div>
+          <div class="col-md-4 mb-4" data-reveal>
+            <article class="model-card">
+              <svg class="phone model-phone" viewBox="0 0 220 440" aria-hidden="true"><use href="#phone-back-pro" /></svg>
+              <h3>Loop Pro</h3>
+              <p class="price">$849</p>
+              <p>16 GB + 512 GB</p>
+              <ul>
+                <li>6.7-inch, 120 Hz screen</li>
+                <li>Adds a macro camera</li>
+                <li>5,500 mAh, 80 W</li>
+              </ul>
+              <button type="button" class="btn btn-outline-dark choose-model" data-model="pro">Choose Loop Pro</button>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="specs" class="section-pad light-panel">
+      <div class="container">
+        <h2 data-reveal class="text-center mb-2">Specifications</h2>
+        <p data-reveal class="text-center text-muted mb-4">Quillume Loop</p>
         <dl class="row spec-grid">
-          <div class="col-sm-6 col-lg-4"><dt>Display</dt><dd>6.5-inch OLED, 120 Hz</dd></div>
-          <div class="col-sm-6 col-lg-4"><dt>Cameras</dt><dd>50 MP main, 12 MP ultra-wide, 8 MP 3x telephoto</dd></div>
-          <div class="col-sm-6 col-lg-4"><dt>Battery</dt><dd>5,000 mAh, 45 W wired charging</dd></div>
-          <div class="col-sm-6 col-lg-4"><dt>Memory and storage</dt><dd>12 GB RAM, 256 GB storage</dd></div>
-          <div class="col-sm-6 col-lg-4"><dt>Build</dt><dd>Recycled aluminium frame, matte glass back</dd></div>
-          <div class="col-sm-6 col-lg-4"><dt>Weight</dt><dd>189 g</dd></div>
+          <div class="col-sm-6 col-lg-4" data-reveal><dt>Display</dt><dd>6.5-inch OLED, 120 Hz</dd></div>
+          <div class="col-sm-6 col-lg-4" data-reveal><dt>Cameras</dt><dd>50 MP main, 12 MP ultra-wide, 8 MP 3x telephoto</dd></div>
+          <div class="col-sm-6 col-lg-4" data-reveal><dt>Battery</dt><dd>5,000 mAh, 45 W wired charging</dd></div>
+          <div class="col-sm-6 col-lg-4" data-reveal><dt>Memory and storage</dt><dd>12 GB RAM, 256 GB storage</dd></div>
+          <div class="col-sm-6 col-lg-4" data-reveal><dt>Build</dt><dd>Recycled aluminium frame, matte glass back</dd></div>
+          <div class="col-sm-6 col-lg-4" data-reveal><dt>Weight</dt><dd>189 g</dd></div>
         </dl>
       </div>
     </section>
 
-    <section id="compare" class="section-pad light-panel">
-      <div class="container" data-reveal>
-        <h2 class="text-center mb-4">Compare the range</h2>
-        <div class="table-responsive">
+    <section id="compare" class="section-pad">
+      <div class="container">
+        <h2 data-reveal class="text-center mb-4">Compare the range</h2>
+        <div class="table-responsive" data-reveal>
           <table class="table compare-table">
-            <caption class="visually-hidden">Quillume Loop compared with Quillume Loop Lite</caption>
+            <caption class="visually-hidden">Loop Lite, Loop and Loop Pro compared</caption>
             <thead>
               <tr>
                 <th scope="col">Feature</th>
+                <th scope="col">Lite</th>
                 <th scope="col">Loop</th>
-                <th scope="col">Loop Lite</th>
+                <th scope="col">Pro</th>
               </tr>
             </thead>
             <tbody>
-              <tr><th scope="row">Display</th><td>6.5-inch, 120 Hz</td><td>6.3-inch, 90 Hz</td></tr>
-              <tr><th scope="row">Cameras</th><td>Three</td><td>Two</td></tr>
-              <tr><th scope="row">Battery</th><td>5,000 mAh</td><td>4,500 mAh</td></tr>
-              <tr><th scope="row">Charging</th><td>45 W</td><td>25 W</td></tr>
-              <tr><th scope="row">Storage</th><td>256 GB</td><td>128 GB</td></tr>
-              <tr><th scope="row">Price</th><td>$649</td><td>$449</td></tr>
+              <tr><th scope="row">Screen</th><td>6.3-inch</td><td>6.5-inch</td><td>6.7-inch</td></tr>
+              <tr><th scope="row">Refresh</th><td>90 Hz</td><td>120 Hz</td><td>120 Hz</td></tr>
+              <tr><th scope="row">Cameras</th><td>Two</td><td>Three</td><td>Four</td></tr>
+              <tr><th scope="row">Battery</th><td>4,500 mAh</td><td>5,000 mAh</td><td>5,500 mAh</td></tr>
+              <tr><th scope="row">Charging</th><td>25 W</td><td>45 W</td><td>80 W</td></tr>
+              <tr><th scope="row">Memory</th><td>8 GB</td><td>12 GB</td><td>16 GB</td></tr>
+              <tr><th scope="row">Storage</th><td>128 GB</td><td>256 GB</td><td>512 GB</td></tr>
+              <tr><th scope="row">Price</th><td>$449</td><td>$649</td><td>$849</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <section id="pricing" class="section-pad">
-      <div class="container" data-reveal>
-        <div class="row align-items-center">
-          <div class="col-md-5 text-center">
-            <svg class="phone picker-phone" viewBox="0 0 220 440" aria-hidden="true"><use href="#phone-back" /></svg>
+    <section id="reviews" class="section-pad light-panel">
+      <div class="container">
+        <h2 data-reveal class="text-center mb-2">Sample reviews</h2>
+        <p data-reveal class="text-center text-muted mb-4">Made up to show the layout. This phone does not exist and nobody has used it.</p>
+        <div id="review-carousel" class="carousel slide carousel-dark review-slider" data-reveal>
+          <div class="carousel-inner">
+            <div class="carousel-item active">
+              <figure class="review">
+                <p class="stars"><span aria-hidden="true">★★★★★</span> <span class="rating">5 out of 5</span></p>
+                <blockquote>The round camera bump sits level on my desk, and the battery easily lasts into the evening.</blockquote>
+                <figcaption>Sample user A · Loop, Lagoon</figcaption>
+              </figure>
+            </div>
+            <div class="carousel-item">
+              <figure class="review">
+                <p class="stars"><span aria-hidden="true">★★★★☆</span> <span class="rating">4 out of 5</span></p>
+                <blockquote>Great screen for the price. I would have liked faster charging on the Lite.</blockquote>
+                <figcaption>Sample user B · Loop Lite, Sand</figcaption>
+              </figure>
+            </div>
+            <div class="carousel-item">
+              <figure class="review">
+                <p class="stars"><span aria-hidden="true">★★★☆☆</span> <span class="rating">3 out of 5</span></p>
+                <blockquote>The cameras are lovely, but the Pro is a big phone to use with one hand.</blockquote>
+                <figcaption>Sample user C · Loop Pro, Graphite</figcaption>
+              </figure>
+            </div>
+            <div class="carousel-item">
+              <figure class="review">
+                <p class="stars"><span aria-hidden="true">★★★★★</span> <span class="rating">5 out of 5</span></p>
+                <blockquote>The coral back looks even better in daylight, and it feels light in a pocket.</blockquote>
+                <figcaption>Sample user D · Loop, Coral</figcaption>
+              </figure>
+            </div>
+            <div class="carousel-item">
+              <figure class="review">
+                <p class="stars"><span aria-hidden="true">★★★★☆</span> <span class="rating">4 out of 5</span></p>
+                <blockquote>Charges quickly over breakfast. The speaker could be a little louder.</blockquote>
+                <figcaption>Sample user E · Loop Pro, Lagoon</figcaption>
+              </figure>
+            </div>
           </div>
-          <div class="col-md-7">
-            <h2 class="display-6">Quillume Loop</h2>
-            <p class="fs-5">12 GB + 256 GB, <span class="colour-name">Lagoon</span></p>
-            <p class="fs-3">$649</p>
+          <button class="carousel-control-prev" type="button" data-bs-target="#review-carousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous review</span>
+          </button>
+          <button class="carousel-control-next" type="button" data-bs-target="#review-carousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next review</span>
+          </button>
+          <div class="carousel-indicators">
+            <button type="button" data-bs-target="#review-carousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Review 1"></button>
+            <button type="button" data-bs-target="#review-carousel" data-bs-slide-to="1" aria-label="Review 2"></button>
+            <button type="button" data-bs-target="#review-carousel" data-bs-slide-to="2" aria-label="Review 3"></button>
+            <button type="button" data-bs-target="#review-carousel" data-bs-slide-to="3" aria-label="Review 4"></button>
+            <button type="button" data-bs-target="#review-carousel" data-bs-slide-to="4" aria-label="Review 5"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section-pad">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-md-5 text-center" data-reveal>
+            <svg class="phone picker-phone" viewBox="0 0 220 440" aria-hidden="true"><use id="buy-phone" href="#phone-back" /></svg>
+          </div>
+          <div class="col-md-7" data-reveal>
+            <h2 data-reveal class="display-6" id="buy-name">Quillume Loop</h2>
+            <fieldset class="swatches models-choice">
+              <legend class="visually-hidden">Model</legend>
+              <label class="swatch"><input type="radio" name="model" value="lite" data-name="Quillume Loop Lite" data-config="8 GB + 128 GB" data-price="$449" data-art="#phone-back-lite"> Lite</label>
+              <label class="swatch"><input type="radio" name="model" value="loop" data-name="Quillume Loop" data-config="12 GB + 256 GB" data-price="$649" data-art="#phone-back" checked> Loop</label>
+              <label class="swatch"><input type="radio" name="model" value="pro" data-name="Quillume Loop Pro" data-config="16 GB + 512 GB" data-price="$849" data-art="#phone-back-pro"> Pro</label>
+            </fieldset>
+            <p class="fs-5"><span id="buy-config">12 GB + 256 GB</span>, <span class="colour-name">Lagoon</span></p>
+            <p class="fs-3" id="buy-price">$649</p>
             <hr>
             <ul class="row perks">
               <li class="col-sm-6">Free delivery</li>
@@ -278,6 +463,8 @@
       <p class="mb-0">Made by Syed Ahamed</p>
     </div>
   </footer>
+
+  <button type="button" class="motion-toggle" id="motion-toggle" aria-pressed="false">Pause motion</button>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous"></script>
   <script src="index.js"></script>

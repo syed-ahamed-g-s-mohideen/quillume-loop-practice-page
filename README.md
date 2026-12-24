@@ -10,9 +10,13 @@ A landing page for a made-up phone, built to practise front-end layout.
 
 - Navigation that follows your position and collapses into a menu on small screens
 - Hero section with phone artwork drawn in SVG
-- Feature carousel
+- Auto-playing feature and review sliders
+- Scroll fade-in and fade-out, floating phones and animated artwork, with a button that pauses the motion (and no motion if your system asks for less)
+- "What's new" against a first-generation Loop
 - Colour picker that recolours the phone
-- Specifications, comparison table and pricing panel
+- Three models: Loop Lite, Loop and Loop Pro
+- Specifications, comparison table and pricing panel with a model selector
+- Sample reviews, clearly marked as made up
 
 ## Built with
 
