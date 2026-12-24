@@ -9,6 +9,7 @@ const menu = document.getElementById('nav-bar');
 const navLinks = [...menu.querySelectorAll('.nav-link')];
 const sections = navLinks.map((link) => document.querySelector(link.getAttribute('href')));
 const motionToggle = document.getElementById('motion-toggle');
+const themeToggle = document.getElementById('theme-toggle');
 const progressBar = document.querySelector('.scroll-progress');
 const hero = document.getElementById('home');
 const phonePair = hero.querySelector('.phone-pair');
@@ -17,6 +18,9 @@ const spinPhone = document.getElementById('phone-3d');
 const inside = document.getElementById('inside');
 const layers = inside.querySelector('.stack');
 const colourNames = document.querySelectorAll('.colour-name');
+const modelCards = [...document.querySelectorAll('.model-card')];
+const compareRows = document.querySelectorAll('.compare-table tr');
+const features = [...document.querySelectorAll('.feature')];
 const buyPanel = {
     section: document.getElementById('pricing'),
     name: document.getElementById('buy-name'),
@@ -26,9 +30,10 @@ const buyPanel = {
     message: document.getElementById('buy-message'),
 };
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const sliders = [];
 // Content that fades in as it is scrolled to. Nothing does for visitors who prefer less motion.
 const revealItems = reduceMotion ? [] : [...document.querySelectorAll('[data-reveal]')];
+// Until this time, wheel turns belong to the step to a feature that is already under way
+let wheelBusyUntil = 0;
 
 /**
  * Tells whether the page is scrolled to its very end.
@@ -74,25 +79,39 @@ function startSlider(id, interval) {
     return slider;
 }
 
-/**
- * Restarts the progress bar of the feature slider, so it matches the slider's timer again.
- */
-function restartSlideProgress() {
-    const dot = document.querySelector('#feature-carousel .carousel-indicators .active');
-    dot.classList.remove('active');
-    void dot.offsetWidth;
-    dot.classList.add('active');
-}
+const reviewSlider = startSlider('review-carousel', 4000);
 
 /**
  * Pauses or resumes everything that moves.
  */
 function toggleMotion() {
     const paused = root.classList.toggle('paused');
-    motionToggle.setAttribute('aria-pressed', paused);
     motionToggle.textContent = paused ? 'Play motion' : 'Pause motion';
-    sliders.forEach((slider) => (paused ? slider.pause() : slider.cycle()));
-    if (!paused) restartSlideProgress();
+    if (paused) {
+        reviewSlider.pause();
+    } else {
+        reviewSlider.cycle();
+    }
+}
+
+/**
+ * Tells the switch which theme is on. The page's head has already applied a saved one.
+ */
+function showTheme() {
+    themeToggle.setAttribute('aria-pressed', root.dataset.theme === 'light');
+}
+
+/**
+ * Swaps between the dark and light themes and remembers the choice.
+ */
+function toggleTheme() {
+    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    showTheme();
+    try {
+        localStorage.setItem('theme', root.dataset.theme);
+    } catch {
+        // Storage is blocked, so the choice lasts for this visit only.
+    }
 }
 
 /**
@@ -119,6 +138,23 @@ function showColour(input) {
 }
 
 /**
+ * Marks the chosen model on its card and in the comparison table.
+ * @param {string} model - Value of the chosen model's radio button.
+ */
+function markModel(model) {
+    const chosen = modelCards.findIndex((card) => card.dataset.model === model);
+
+    modelCards.forEach((card, index) => {
+        card.classList.toggle('selected', index === chosen);
+        card.querySelector('.choose-model').setAttribute('aria-pressed', index === chosen);
+    });
+    compareRows.forEach((row) => {
+        // The first column holds the names of the features
+        [...row.cells].forEach((cell, column) => cell.classList.toggle('selected', column === chosen + 1));
+    });
+}
+
+/**
  * Fills the buy panel with the chosen model.
  * @param {HTMLInputElement} input - The chosen model.
  */
@@ -128,6 +164,19 @@ function showModel(input) {
     buyPanel.price.textContent = input.dataset.price;
     buyPanel.phone.setAttribute('href', input.dataset.art);
     buyPanel.message.textContent = '';
+    markModel(input.value);
+}
+
+/**
+ * Chooses a model, as if its radio button had been pressed.
+ * @param {string} model - Value of the model's radio button.
+ * @returns {HTMLInputElement} The radio button.
+ */
+function pickModel(model) {
+    const input = document.querySelector(`input[name="model"][value="${model}"]`);
+    input.checked = true;
+    showModel(input);
+    return input;
 }
 
 /**
@@ -135,9 +184,7 @@ function showModel(input) {
  * @param {string} model - Value of the model's radio button.
  */
 function chooseModel(model) {
-    const input = document.querySelector(`input[name="model"][value="${model}"]`);
-    input.checked = true;
-    showModel(input);
+    const input = pickModel(model);
     buyPanel.section.scrollIntoView();
     input.focus({ preventScroll: true });
 }
@@ -206,8 +253,8 @@ function updateReveal() {
  * Fills the progress bar to match how far down the page the visitor is.
  */
 function updateProgress() {
-    const distance = document.body.scrollHeight - window.innerHeight;
-    progressBar.style.setProperty('--progress', distance > 0 ? window.scrollY / distance : 0);
+    // The features fill a screen each, so the page is always taller than the window
+    progressBar.style.setProperty('--progress', window.scrollY / (document.body.scrollHeight - window.innerHeight));
 }
 
 /**
@@ -259,11 +306,18 @@ function updateLayers(pinned) {
 }
 
 /**
+ * Tells whether there is height for the effects that fill the screen. A phone held sideways has not.
+ * @returns {boolean} True on tall enough screens.
+ */
+function hasRoom() {
+    return window.innerHeight >= 560;
+}
+
+/**
  * Pins the two scroll effects where there is room for them and moves them on.
  */
 function updateStunts() {
-    // Short screens, such as a phone held sideways, get the plain sections
-    const pinned = !reduceMotion && window.innerHeight >= 560;
+    const pinned = !reduceMotion && hasRoom();
     spin.classList.toggle('pinned', pinned);
     inside.classList.toggle('pinned', pinned);
     updateSpin(pinned);
@@ -278,6 +332,31 @@ function onScroll() {
     updateActiveLink();
     updateReveal();
     updateProgress();
+}
+
+/**
+ * Makes one turn of the mouse wheel move one feature, so each gets the whole screen.
+ * @param {WheelEvent} event - The turn of the wheel.
+ */
+function stepFeatures(event) {
+    // Sideways turns and zooming are left alone
+    if (event.ctrlKey || !event.deltaY) return;
+    // A trackpad goes on sending events after a swipe, so the wait lasts until they stop
+    if (event.timeStamp < wheelBusyUntil) {
+        event.preventDefault();
+        wheelBusyUntil = Math.max(wheelBusyUntil, event.timeStamp + 200);
+        return;
+    }
+    const down = event.deltaY > 0;
+    const next = down
+        ? features.find((feature) => feature.getBoundingClientRect().top > 1)
+        : features.findLast((feature) => feature.getBoundingClientRect().top < -1);
+    // Elsewhere on the page, and past the first and last feature, the page scrolls as usual
+    if (!next || !hasRoom() || next.offsetHeight > window.innerHeight + 1) return;
+    if (Math.abs(next.getBoundingClientRect().top) > window.innerHeight + 1) return;
+    event.preventDefault();
+    wheelBusyUntil = event.timeStamp + 700;
+    next.scrollIntoView();
 }
 
 /**
@@ -312,15 +391,17 @@ function createSlice(depth) {
 }
 
 spinPhone.prepend(...Array.from({ length: 11 }, (_, index) => createSlice(index - 5)));
-sliders.push(startSlider('feature-carousel', 5000), startSlider('review-carousel', 4000));
+showTheme();
 bindChoice('colour', showColour);
 bindChoice('model', showModel);
 revealItems.forEach(prepareReveal);
 
 navLinks.forEach((link) => link.addEventListener('click', closeMenu));
 motionToggle.addEventListener('click', toggleMotion);
-document.querySelectorAll('.choose-model').forEach((button) => {
-    button.addEventListener('click', () => chooseModel(button.dataset.model));
+themeToggle.addEventListener('click', toggleTheme);
+// A click anywhere on a card picks its model; its button also goes on to the buy panel
+modelCards.forEach((card) => {
+    card.addEventListener('click', (event) => (event.target.closest('button') ? chooseModel(card.dataset.model) : pickModel(card.dataset.model)));
 });
 document.getElementById('buy-now').addEventListener('click', () => {
     buyPanel.message.textContent = 'Quillume is a made-up brand, so nothing is for sale.';
@@ -328,6 +409,7 @@ document.getElementById('buy-now').addEventListener('click', () => {
 if (!reduceMotion) {
     hero.addEventListener('pointermove', leanPhones);
     hero.addEventListener('pointerleave', straightenPhones);
+    window.addEventListener('wheel', stepFeatures, { passive: false });
 }
 window.addEventListener('scroll', onScroll, { passive: true });
 window.addEventListener('resize', onScroll);

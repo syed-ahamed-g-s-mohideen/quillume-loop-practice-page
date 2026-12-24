@@ -79,14 +79,14 @@ class StorePage {
     }
 
     /**
-     * Presses Buy Now.
+     * Presses Buy now.
      */
     buyNow() {
         cy.get(selectors.buyNow).click();
     }
 
     /**
-     * Verifies the message under Buy Now.
+     * Verifies the message under Buy now.
      * @param {string} message - Expected text, empty for none.
      */
     verifyBuyMessage(message) {
@@ -98,6 +98,50 @@ class StorePage {
      */
     verifyReviewsAreLabelled() {
         cy.get(selectors.reviews).should('contain.text', 'Made up to show the layout');
+    }
+    /**
+     * Clicks a model's card away from its button.
+     * @param {string} card - Name on the card.
+     */
+    clickCard(card) {
+        cy.contains(selectors.cardTitle, new RegExp(`^${card}$`)).click();
+    }
+
+    /**
+     * Moves the keyboard to the button of a card.
+     * @param {string} id - Model id.
+     */
+    focusCard(id) {
+        cy.get(selectors.chooseModel(id)).focus();
+    }
+
+    /**
+     * Moves the keyboard away from the button of a card.
+     * @param {string} id - Model id.
+     */
+    leaveCard(id) {
+        cy.get(selectors.chooseModel(id)).blur();
+    }
+
+    /**
+     * Verifies which model the cards and the comparison mark as chosen.
+     * @param {object} model - Model from the test data.
+     */
+    verifyChosen(model) {
+        cy.get(selectors.pressed).should('have.length', 1).and('have.attr', 'data-model', model.id);
+        cy.get(selectors.chosenHeads).should('have.length', 1).and('have.text', model.column);
+    }
+
+    /**
+     * Verifies that one card, and only that one, is outlined.
+     * @param {string} card - Name on the card.
+     */
+    verifyHighlight(card) {
+        cy.get(selectors.modelCard).should(($cards) => {
+            const outlines = [...$cards].map((element) => element.ownerDocument.defaultView.getComputedStyle(element).borderTopColor);
+            const names = [...$cards].map((element) => element.querySelector('h3').textContent);
+            expect(names.filter((name, index) => outlines[index] === 'rgb(79, 209, 197)'), 'outlined cards').to.deep.equal([card]);
+        });
     }
 }
 

@@ -1,7 +1,7 @@
 import landingPage from '@pages/landingPage/landingPage';
 import { TEST_TAG_REGRESSION, TEST_TAG_SMOKE } from '@utils/tags';
 
-describe('Motion: sliders', () => {
+describe('Motion: review slider', () => {
     /**
      * Opens the page before each test.
      */
@@ -10,44 +10,44 @@ describe('Motion: sliders', () => {
     });
 
     /**
-     * Test Description: Waits and verifies that the feature slider moves on by itself.
+     * Test Description: Waits and verifies that the reviews move on by themselves.
      */
-    it('Moves the features on by itself', TEST_TAG_SMOKE, () => {
-        landingPage.verifyMovesOn('features');
+    it('Moves the reviews on by itself', TEST_TAG_SMOKE, () => {
+        landingPage.verifyMovesOn();
     });
 
     /**
-     * Test Description: Moves the sliders with their arrows and indicators.
+     * Test Description: Moves the slider with its arrows and indicators.
      */
     it('Follows the slider controls', TEST_TAG_REGRESSION, () => {
-        // --- Step 1: Ask for less motion, so only the controls move the sliders ---
+        // --- Step 1: Ask for less motion, so only the controls move the slider ---
         landingPage.openWithReducedMotion();
 
         // --- Step 2: Arrows ---
-        landingPage.nextSlide('reviews');
-        landingPage.verifySlide('reviews', 'Sample user B');
-        landingPage.previousSlide('reviews');
-        landingPage.verifySlide('reviews', 'Sample user A');
+        landingPage.nextSlide();
+        landingPage.verifySlide('Sample user B');
+        landingPage.previousSlide();
+        landingPage.verifySlide('Sample user A');
 
         // --- Step 3: Indicator ---
-        landingPage.showSlide('features', 'Battery');
-        landingPage.verifySlide('features', 'Power for the long day');
+        landingPage.showSlide('Review 3');
+        landingPage.verifySlide('Sample user C');
     });
 
     /**
-     * Test Description: Pauses motion and verifies that neither slider moves.
+     * Test Description: Pauses motion and verifies that the slider does not move.
      */
-    it('Stops the sliders when paused', TEST_TAG_REGRESSION, () => {
+    it('Stops the slider when paused', TEST_TAG_REGRESSION, () => {
         landingPage.pauseMotion();
-        landingPage.verifyBothStayStill();
+        landingPage.verifyStaysStill();
     });
 
     /**
-     * Test Description: Pauses, plays again and verifies that the features move on.
+     * Test Description: Pauses, plays again and verifies that the reviews move on.
      */
     it('Moves on again after Play', TEST_TAG_REGRESSION, () => {
         landingPage.pauseMotion();
         landingPage.resumeMotion();
-        landingPage.verifyMovesOn('features');
+        landingPage.verifyMovesOn();
     });
 });

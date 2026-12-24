@@ -23,11 +23,12 @@ export class Navbar {
     }
 
     /**
-     * Verifies that the whole bar, open menu included, is on screen. The bar is fixed, so anything below is out of reach.
+     * Verifies that the whole bar, open menu included, is on screen with no link scrolled out of sight.
      */
     async verifyMenuFits() {
         const overshoot = () => this.selectors.bar.evaluate((bar) => bar.getBoundingClientRect().bottom - window.innerHeight);
         await expect.poll(overshoot).toBeLessThanOrEqual(0);
+        await expect.poll(() => this.selectors.list.evaluate((list) => list.scrollHeight - list.clientHeight)).toBeLessThanOrEqual(0);
     }
 
     /**
@@ -55,5 +56,28 @@ export class Navbar {
      */
     async verifyMenuClosed() {
         await expect(this.selectors.menu).toBeHidden();
+    }
+    /**
+     * Presses the theme switch.
+     */
+    async switchTheme() {
+        await this.selectors.themeToggle.click();
+    }
+
+    /**
+     * Presses the theme switch from the keyboard.
+     */
+    async switchThemeByKeyboard() {
+        await this.selectors.themeToggle.press('Enter');
+    }
+
+    /**
+     * Verifies which theme the page wears and that the switch says so.
+     * @param theme - Expected theme.
+     */
+    async verifyTheme(theme: 'dark' | 'light') {
+        await expect(this.selectors.html).toHaveAttribute('data-theme', theme);
+        await expect(this.selectors.themeToggle).toHaveAttribute('aria-pressed', String(theme === 'light'));
+        await expect(this.selectors.body).toHaveCSS('background-color', theme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(11, 13, 18)');
     }
 }

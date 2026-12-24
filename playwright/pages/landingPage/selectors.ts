@@ -22,6 +22,8 @@ const selectors = (page: Page) => ({
     reveal: page.locator('.reveal'), // Content that fades in
     counters: page.locator('#whats-new .count'), // Figures that count up
     fadingHeading: page.locator('#specs h2'), // A heading that fades in and out
+    features: page.locator('.feature'), // One feature, a screen to itself
+    pinnedHint: page.locator('.when-pinned'), // Words that only make sense while a section is pinned
 });
 
 export default selectors;

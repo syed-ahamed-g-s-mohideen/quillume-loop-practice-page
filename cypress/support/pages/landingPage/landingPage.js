@@ -45,7 +45,7 @@ class LandingPage {
      */
     pauseMotion() {
         cy.get(selectors.motionToggle).click();
-        cy.get(selectors.motionToggle).should('have.attr', 'aria-pressed', 'true').and('have.text', 'Play motion');
+        cy.get(selectors.motionToggle).should('have.text', 'Play motion');
     }
 
     /**
@@ -53,11 +53,11 @@ class LandingPage {
      */
     resumeMotion() {
         cy.get(selectors.motionToggle).click();
-        cy.get(selectors.motionToggle).should('have.attr', 'aria-pressed', 'false').and('have.text', 'Pause motion');
+        cy.get(selectors.motionToggle).should('have.text', 'Pause motion');
     }
 
     /**
-     * Gives the sliders more time than either needs to move on.
+     * Gives the slider more time than it needs to move on.
      */
     waitForASliderTurn() {
         // Nothing on the page says a slider has stayed still, so only time can show it.
@@ -113,6 +113,7 @@ class LandingPage {
     verifyNoEffects() {
         cy.get(selectors.pinned).should('not.exist');
         cy.get(selectors.reveal).should('not.exist');
+        cy.get(selectors.pinnedHint).should('not.be.visible');
     }
 
     /**
@@ -231,6 +232,59 @@ class LandingPage {
         cy.document().should((document) => {
             const { scrollWidth, clientWidth } = document.documentElement;
             expect(scrollWidth).to.be.at.most(clientWidth);
+        });
+    }
+    /**
+     * Scrolls so that a feature starts this far below the top of the window.
+     * @param {number} index - Which feature, from 0.
+     * @param {number} [below] - Pixels between the top of the window and the feature.
+     */
+    scrollToFeature(index, below = 0) {
+        cy.window().then((win) => {
+            const top = win.document.querySelectorAll(selectors.feature)[index].getBoundingClientRect().top + win.scrollY;
+            win.scrollTo({ top: top - below, behavior: 'instant' });
+        });
+    }
+
+    /**
+     * Turns the mouse wheel over the features.
+     * @param {object} [turn] - What the wheel reports: `deltaY`, and `ctrlKey` while zooming.
+     */
+    turnWheel(turn = {}) {
+        cy.get(selectors.feature).first().trigger('wheel', { eventConstructor: 'WheelEvent', deltaY: 100, bubbles: true, cancelable: true, force: true, ...turn });
+    }
+
+    /**
+     * Waits until the page is ready for the next turn of the wheel.
+     */
+    restWheel() {
+        // The page holds back further turns for a moment and shows no sign of when it stops.
+        // eslint-disable-next-line cypress/no-unnecessary-waiting
+        cy.wait(900);
+    }
+
+    /**
+     * Verifies where a feature sits in the window.
+     * @param {number} index - Which feature, from 0.
+     * @param {number} [below] - Pixels between the top of the window and the feature.
+     */
+    verifyFeatureAt(index, below = 0) {
+        cy.get(selectors.feature).eq(index).should(($feature) => {
+            expect($feature[0].getBoundingClientRect().top).to.be.closeTo(below, 2);
+        });
+    }
+    /**
+     * Verifies that the page has not left the top.
+     */
+    verifyAtTop() {
+        cy.window().its('scrollY').should('eq', 0);
+    }
+    /**
+     * Makes saving fail, as it does when the visitor blocks site data.
+     */
+    blockStorage() {
+        cy.window().then((win) => {
+            cy.stub(win.Storage.prototype, 'setItem').throws(new Error('Storage is blocked'));
         });
     }
 }

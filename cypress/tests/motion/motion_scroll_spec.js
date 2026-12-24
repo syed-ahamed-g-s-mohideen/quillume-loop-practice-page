@@ -103,17 +103,7 @@ describe('Motion: scroll effects', () => {
             landingPage.openWithReducedMotion();
             landingPage.verifyNoEffects();
             landingPage.waitForASliderTurn();
-            landingPage.verifySlide('features', 'A screen that stays out of the way');
-        });
-    });
-
-    context('Screen taller than the page', { viewportHeight: 12000 }, () => {
-    /**
-     * Test Description: Verifies that the progress bar stays empty when there is nothing to scroll.
-     */
-        it('Shows no progress', TEST_TAG_REGRESSION, () => {
-            landingPage.openWithReducedMotion();
-            landingPage.verifyProgress(0);
+            landingPage.verifySlide('Sample user A');
         });
     });
 

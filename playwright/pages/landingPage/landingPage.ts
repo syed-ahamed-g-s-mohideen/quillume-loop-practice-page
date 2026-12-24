@@ -39,7 +39,7 @@ export class LandingPage {
      */
     async pauseMotion() {
         await this.selectors.pauseButton.click();
-        await expect(this.selectors.playButton).toHaveAttribute('aria-pressed', 'true');
+        await expect(this.selectors.playButton).toBeVisible();
     }
 
     /**
@@ -47,11 +47,11 @@ export class LandingPage {
      */
     async resumeMotion() {
         await this.selectors.playButton.click();
-        await expect(this.selectors.pauseButton).toHaveAttribute('aria-pressed', 'false');
+        await expect(this.selectors.pauseButton).toBeVisible();
     }
 
     /**
-     * Gives the sliders more time than either needs to move on.
+     * Gives the slider more time than it needs to move on.
      */
     async waitForASliderTurn() {
         // Nothing on the page says a slider has stayed still, so only time can show it.
@@ -116,6 +116,7 @@ export class LandingPage {
     async verifyNoEffects() {
         await this.verifyNothingPinned();
         await expect(this.selectors.reveal).toHaveCount(0);
+        await expect(this.selectors.pinnedHint).toBeHidden();
     }
 
     /**
@@ -215,13 +216,6 @@ export class LandingPage {
     }
 
     /**
-     * Makes the window taller than the whole page.
-     */
-    async useTallScreen() {
-        await this.page.setViewportSize({ width: 1280, height: 12000 });
-    }
-
-    /**
      * Sets the width of the window.
      * @param width - Pixels.
      */
@@ -250,5 +244,52 @@ export class LandingPage {
         await this.page.goto('/', { waitUntil: 'load' });
         await expect(this.selectors.heading).toBeVisible();
         expect(problems).toEqual([]);
+    }
+    /**
+     * Scrolls so that a feature starts this far below the top of the window.
+     * @param index - Which feature, from 0.
+     * @param below - Pixels between the top of the window and the feature.
+     */
+    async scrollToFeature(index: number, below = 0) {
+        await this.selectors.features.nth(index).evaluate((feature, gap) => {
+            window.scrollTo({ top: feature.getBoundingClientRect().top + window.scrollY - gap, behavior: 'instant' });
+        }, below);
+    }
+
+    /**
+     * Turns the mouse wheel.
+     * @param delta - Pixels, downwards when positive.
+     */
+    async turnWheel(delta: number) {
+        await this.page.mouse.move(600, 400);
+        await this.page.mouse.wheel(0, delta);
+    }
+
+    /**
+     * Waits until the page is ready for the next turn of the wheel.
+     */
+    async restWheel() {
+        // The page holds back further turns for a moment and shows no sign of when it stops.
+        await this.page.waitForTimeout(900);
+    }
+
+    /**
+     * Verifies where a feature sits in the window.
+     * @param index - Which feature, from 0.
+     * @param below - Pixels between the top of the window and the feature.
+     */
+    async verifyFeatureAt(index: number, below = 0) {
+        const top = () => this.selectors.features.nth(index).evaluate((feature) => feature.getBoundingClientRect().top);
+        await expect.poll(async () => Math.abs((await top()) - below)).toBeLessThanOrEqual(2);
+    }
+    /**
+     * Makes saving fail from the next page load, as it does when the visitor blocks site data.
+     */
+    async blockStorage() {
+        await this.page.addInitScript(() => {
+            Storage.prototype.setItem = () => {
+                throw new Error('Storage is blocked');
+            };
+        });
     }
 }

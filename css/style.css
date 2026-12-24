@@ -1,10 +1,45 @@
 :root {
+  /* The same in both themes */
   --ink: #0b0d12;
   --accent: #4fd1c5;
   --warm: #f08a6e;
+  /* Dark theme, the default */
+  color-scheme: dark;
+  --page: #0b0d12;
+  --panel: #131824;
+  --surface: #181e2b;
+  --line: #2b3345;
+  --text: #eef1f6;
+  --text-soft: #c3cad8;
+  --text-muted: #a3adbe;
+  --mark: #4fd1c5;
+  --star: #f2b84b;
+  --hero-glow: #16414b;
+  --stage-glow: #1b2a3a;
+  --stage-edge: #05060a;
+  --slide: #000000;
+  --bar: rgba(11, 13, 18, 0.88);
+  --hover: rgba(255, 255, 255, 0.1);
+  --shadow: rgba(0, 0, 0, 0.45);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --page: #ffffff;
   --panel: #f4f6f8;
-  --text-soft: #4a5160;
-  --text-muted: #5c656e;
+  --surface: #ffffff;
+  --line: #d5dae2;
+  --text: #0b0d12;
+  --text-soft: #3f4654;
+  --text-muted: #535b66;
+  --mark: #0f766e;
+  --star: #8a5c00;
+  --hero-glow: #cdeeea;
+  --stage-glow: #e3f2f1;
+  --stage-edge: #f4f6f8;
+  --slide: #eef2f6;
+  --bar: rgba(255, 255, 255, 0.9);
+  --hover: rgba(11, 13, 18, 0.07);
+  --shadow: rgba(11, 13, 18, 0.15);
 }
 /* The phone's colours, set on the page by the picker and on each swatch for its own dot */
 :root,
@@ -28,7 +63,9 @@
   --phone-edge: #dcc9a3;
 }
 html {
-  scroll-padding-top: 82px;
+  /* Room the floating header takes at the top of the screen */
+  --nav-space: 82px;
+  scroll-padding-top: var(--nav-space);
 }
 .skip-link:focus {
   position: fixed;
@@ -36,14 +73,18 @@ html {
   top: 0;
   left: 0;
   padding: 8px 16px;
-  background-color: #ffffff;
+  color: var(--text);
+  background-color: var(--surface);
+}
+body {
+  color: var(--text);
+  background-color: var(--page);
 }
 .svg-library {
   position: absolute;
 }
 .hero {
-  color: #ffffff;
-  background: radial-gradient(circle at 75% 40%, #16414b, var(--ink) 65%);
+  background: radial-gradient(circle at 75% 40%, var(--hero-glow), var(--page) 65%);
   padding: 130px 0 56px;
   overflow: hidden;
 }
@@ -52,7 +93,7 @@ html {
   margin-bottom: 32px;
 }
 .hero-note {
-  color: #aab3c2;
+  color: var(--text-muted);
   font-size: 0.9rem;
 }
 .phone {
@@ -70,25 +111,35 @@ html {
   transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
   transition: transform 0.2s ease-out;
 }
-.slide-panel {
-  color: #ffffff;
-  background-color: #000000;
-  min-height: 680px;
+/* One feature to a screen, lined up with the top of the window behind the floating header */
+.features,
+.feature {
+  scroll-margin-top: calc(-1 * var(--nav-space));
+}
+.feature {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 48px 44px;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: var(--nav-space) 24px 48px;
+  background-color: var(--slide);
+  scroll-snap-align: start;
 }
-.slide-art {
-  max-width: 190px;
+.feature:nth-child(even) {
+  background-color: var(--page);
+}
+.feature-art {
+  max-width: 200px;
+  animation: float 6s ease-in-out infinite;
 }
 .wide-art {
   width: 80%;
-  max-width: 300px;
+  max-width: 340px;
   height: auto;
   aspect-ratio: 1;
 }
-.slide-text {
+.feature-text {
   padding-top: 24px;
   padding-bottom: 24px;
 }
@@ -96,10 +147,19 @@ html {
 .carousel-control-next {
   width: 48px;
 }
+.carousel-indicators [data-bs-target] {
+  background-color: var(--text);
+}
+/* Bootstrap draws its arrows and menu icon in white */
+:root[data-theme="light"] .carousel-control-prev-icon,
+:root[data-theme="light"] .carousel-control-next-icon,
+:root[data-theme="light"] .navbar-toggler-icon {
+  filter: invert(1);
+}
 .section-pad {
   padding: 64px 0;
 }
-.light-panel {
+.alt-panel {
   background-color: var(--panel);
 }
 .picker-phone {
@@ -118,9 +178,9 @@ html {
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
-  border: 2px solid #c6ccd5;
+  border: 2px solid var(--line);
   border-radius: 999px;
-  background-color: #ffffff;
+  background-color: var(--surface);
   cursor: pointer;
 }
 .swatch input {
@@ -128,15 +188,17 @@ html {
   width: 20px;
   height: 20px;
   margin: 0;
+  border: 2px solid var(--text-muted);
   border-radius: 50%;
 }
 .swatch input[name="colour"] {
   background-color: var(--phone-body);
 }
 .swatch input:checked {
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--ink);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text);
 }
-.swatch:focus-within {
+/* For keyboard users; a mouse click needs no ring */
+.swatch:has(:focus-visible) {
   outline: 3px solid #0d6efd;
   outline-offset: 2px;
 }
@@ -144,7 +206,7 @@ html {
   margin-bottom: 24px;
 }
 .spec-grid dt {
-  border-top: 3px solid var(--phone-body);
+  border-top: 3px solid var(--phone-edge);
   padding-top: 12px;
 }
 .spec-grid dd {
@@ -152,8 +214,14 @@ html {
 }
 .compare-table {
   text-align: center;
-  background-color: #ffffff;
+  color: var(--text);
+  border-color: var(--line);
+  background-color: var(--surface);
   font-size: 0.85rem;
+}
+/* The column of the chosen model */
+.compare-table .selected {
+  background-color: rgba(79, 209, 197, 0.16);
 }
 .upgrades li {
   margin-bottom: 24px;
@@ -184,18 +252,17 @@ html {
   height: 100%;
   margin: 0;
   padding: 24px 16px;
-  border: 1px solid #dee2e6;
+  border: 1px solid var(--line);
   border-radius: 16px;
-  background-color: #ffffff;
+  background-color: var(--surface);
 }
 .model-card {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-}
-.model-card.featured {
-  border: 2px solid var(--ink);
+  border-width: 2px;
+  cursor: pointer;
 }
 .model-card .btn {
   margin-top: auto;
@@ -210,28 +277,24 @@ html {
   margin-bottom: 4px;
 }
 .stars {
-  color: #9a6700;
+  color: var(--star);
 }
 .rating {
   color: var(--text-soft);
   font-size: 0.875rem;
 }
 .review figcaption {
-  color: #6c757d;
+  color: var(--text-muted);
   font-size: 0.875rem;
 }
 .models-choice {
-  justify-content: flex-start;
   gap: 8px;
 }
 .models-choice .swatch {
   padding: 8px 12px;
 }
-.models-choice .swatch input {
-  border: 2px solid #6c757d;
-}
 .models-choice .swatch input:checked {
-  background-color: var(--ink);
+  background-color: var(--text);
 }
 .perks li {
   margin-bottom: 8px;
@@ -242,10 +305,30 @@ html {
   font-weight: 700;
 }
 footer {
-  color: #c9d0dc;
-  background-color: var(--ink);
+  color: var(--text-muted);
+  background-color: var(--page);
+  border-top: 1px solid var(--line);
   text-align: center;
   padding: 32px 0 64px;
+}
+
+/* Buttons that follow the theme */
+.btn-solid {
+  color: var(--page);
+  border-color: var(--text);
+  background-color: var(--text);
+}
+.btn-line {
+  color: var(--text);
+  border-color: var(--text);
+}
+.btn-solid:hover {
+  color: var(--page);
+  background-color: var(--text-soft);
+}
+.btn-line:hover {
+  color: var(--page);
+  background-color: var(--text);
 }
 
 /* Pieces fade in and out as they are scrolled past; index.js adds these classes */
@@ -267,10 +350,10 @@ footer {
 .site-nav > .container-fluid {
   max-width: 1200px;
   padding: 8px 10px 8px 18px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--line);
   border-radius: 28px;
-  background-color: rgba(11, 13, 18, 0.86);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+  background-color: var(--bar);
+  box-shadow: 0 12px 32px var(--shadow);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
   backdrop-filter: blur(16px) saturate(160%);
 }
@@ -278,24 +361,62 @@ footer {
   font-size: 1.35rem;
   font-weight: 600;
 }
+.site-nav .navbar-brand,
+.site-nav .navbar-brand:hover,
+.site-nav .navbar-brand:focus {
+  color: var(--text);
+}
 .site-nav .navbar-toggler {
+  border-color: var(--line);
   border-radius: 999px;
+}
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+}
+.theme-toggle:hover {
+  background-color: var(--hover);
+}
+.theme-toggle svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+/* The icon is the theme a press would bring */
+.icon-moon,
+:root[data-theme="light"] .icon-sun {
+  display: none;
+}
+:root[data-theme="light"] .icon-moon {
+  display: block;
 }
 .site-nav .navbar-nav .nav-link {
   padding: 10px 14px;
   border-radius: 999px;
-  color: #d7dce5;
+  color: var(--text-soft);
   font-size: 0.92rem;
   transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
 }
-.site-nav .navbar-nav .nav-link:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
+.site-nav .navbar-nav .nav-link:hover,
+.site-nav .navbar-nav .nav-link:focus {
+  background-color: var(--hover);
+  color: var(--text);
 }
 .site-nav .navbar-nav .nav-link.active {
   background-color: rgba(79, 209, 197, 0.18);
   box-shadow: inset 0 0 0 1px rgba(79, 209, 197, 0.55);
-  color: #ffffff;
+  color: var(--text);
 }
 .site-nav .navbar-nav .nav-cta.nav-link {
   background-color: var(--accent);
@@ -316,6 +437,18 @@ footer {
     max-height: calc(100vh - 100px);
     max-height: calc(100dvh - 100px);
     overflow-y: auto;
+  }
+}
+
+/* A sideways phone has the width for two columns, so every link shows at once */
+@media (max-width: 991.98px) and (max-height: 500px) {
+  .site-nav .navbar-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 8px;
+  }
+  .site-nav .navbar-nav .nav-link {
+    padding: 8px 14px;
   }
 }
 
@@ -363,16 +496,7 @@ footer {
   animation-delay: -3s;
 }
 
-/* Slides: text and artwork move in each time */
-.carousel-item.active .slide-text > * {
-  animation: rise 0.8s ease 0.2s both;
-}
-.carousel-item.active .slide-text > p {
-  animation-delay: 0.4s;
-}
-.carousel-item.active .slide-art {
-  animation: zoom-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both, float 6s ease-in-out 0.9s infinite;
-}
+/* Feature artwork */
 .lens-ring,
 .bolt {
   transform-origin: 150px 150px;
@@ -380,23 +504,11 @@ footer {
 .lens-ring {
   animation: spin 18s linear infinite;
 }
-.carousel-item.active .charge-ring {
+.shown .charge-ring {
   animation: charge 2.4s ease-out both;
 }
 .bolt {
   animation: pulse 1.8s ease-in-out infinite;
-}
-#feature-carousel .carousel-indicators [data-bs-target] {
-  width: 56px;
-  height: 5px;
-  overflow: hidden;
-}
-#feature-carousel .carousel-indicators .active::after {
-  content: "";
-  display: block;
-  height: 100%;
-  background-color: var(--accent);
-  animation: fill 5s linear both;
 }
 
 .review-slider {
@@ -416,12 +528,39 @@ footer {
 .model-card,
 .upgrade,
 .btn {
-  transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease, color 0.3s ease;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
 }
 .model-card:hover,
 .upgrade:hover {
   transform: translateY(-8px);
-  box-shadow: 0 16px 32px rgba(11, 13, 18, 0.15);
+  box-shadow: 0 16px 32px var(--shadow);
+}
+/* The highlight sits on the chosen model, and moves to a card while that card is hovered or focused */
+.model-cards {
+  /* Only the cards answer the mouse, so hovering the gaps between them moves nothing */
+  pointer-events: none;
+}
+.model-card {
+  pointer-events: auto;
+}
+.model-card.selected,
+.model-card:hover,
+.model-card:focus-within {
+  border-color: var(--mark);
+  box-shadow: 0 0 0 2px var(--mark), 0 16px 32px var(--shadow);
+  --pick-bg: var(--text);
+  --pick-text: var(--page);
+}
+.model-cards:hover .model-card.selected:not(:hover),
+.model-cards:focus-within .model-card.selected:not(:focus-within) {
+  border-color: var(--line);
+  box-shadow: none;
+  --pick-bg: transparent;
+  --pick-text: var(--text);
+}
+.model-card .btn {
+  color: var(--pick-text, var(--text));
+  background-color: var(--pick-bg, transparent);
 }
 .btn:hover {
   transform: translateY(-2px);
@@ -434,12 +573,13 @@ footer {
   position: fixed;
   right: 12px;
   bottom: 12px;
-  z-index: 1030;
+  /* Under the header, so it never covers the open menu */
+  z-index: 1020;
   padding: 6px 14px;
-  border: 1px solid #ffffff;
+  border: 1px solid var(--text);
   border-radius: 999px;
-  background-color: rgba(11, 13, 18, 0.85);
-  color: #ffffff;
+  background-color: var(--bar);
+  color: var(--text);
   font-size: 0.8rem;
 }
 
@@ -447,17 +587,14 @@ footer {
 .paused *::after {
   animation-play-state: paused !important;
 }
-/* A slide chosen while paused must show at once, not stay at its first frame */
-.paused .carousel-item.active .slide-text > *,
-.paused .carousel-item.active .slide-art,
-.paused .carousel-item.active .charge-ring {
+/* A ring that comes into view while paused must show full, not stay empty */
+.paused .charge-ring {
   animation: none !important;
 }
 
 /* Scroll stunts. They read as plain sections until index.js pins them */
 .stunt {
-  color: #ffffff;
-  background: radial-gradient(circle at 50% 45%, #1b2a3a, #05060a 70%);
+  background: radial-gradient(circle at 50% 45%, var(--stage-glow), var(--stage-edge) 70%);
 }
 .stage {
   display: flex;
@@ -481,6 +618,14 @@ footer {
 }
 .captions li {
   margin-bottom: 8px;
+}
+h2,
+.captions li {
+  text-wrap: balance;
+}
+/* Only true while the section stays on screen */
+.stunt:not(.pinned) .when-pinned {
+  display: none;
 }
 
 .pinned {
@@ -608,12 +753,6 @@ footer {
     transform: translateX(80px) rotate(12deg);
   }
 }
-@keyframes zoom-in {
-  from {
-    opacity: 0;
-    scale: 0.7;
-  }
-}
 @keyframes float {
   50% {
     translate: 0 -14px;
@@ -634,9 +773,11 @@ footer {
     transform: scale(1.12);
   }
 }
-@keyframes fill {
-  from {
-    width: 0;
+
+/* A swipe settles on one feature at a time. index.js does the same for the mouse wheel */
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+  html {
+    scroll-snap-type: y proximity;
   }
 }
 
@@ -656,18 +797,27 @@ footer {
     text-align: left;
     margin-bottom: 0;
   }
-  .slide-panel {
-    min-height: 640px;
-    padding: 80px 64px 48px;
+  .feature {
+    padding-left: 64px;
+    padding-right: 64px;
+  }
+  .feature-art {
+    max-width: 240px;
+  }
+  .wide-art {
+    max-width: 380px;
   }
   .model-card ul {
     min-height: 90px;
+  }
+  .models-choice {
+    justify-content: flex-start;
   }
 }
 
 @media (min-width: 992px) {
   html {
-    scroll-padding-top: 92px;
+    --nav-space: 92px;
   }
   .site-nav > .container-fluid {
     border-radius: 999px;
@@ -693,7 +843,7 @@ footer {
   }
 }
 
-/* Bootstrap's muted grey is too faint on the light panels */
-.light-panel .text-muted {
+/* Bootstrap's muted grey is too faint on the panels */
+.text-muted {
   color: var(--text-muted) !important;
 }

@@ -32,11 +32,14 @@ class Navbar {
     }
 
     /**
-     * Verifies that the whole bar, open menu included, is on screen. The bar is fixed, so anything below is out of reach.
+     * Verifies that the whole bar, open menu included, is on screen with no link scrolled out of sight.
      */
     verifyMenuFits() {
         cy.get(selectors.bar).should(($bar) => {
             expect($bar[0].getBoundingClientRect().bottom).to.be.at.most($bar[0].ownerDocument.defaultView.innerHeight);
+        });
+        cy.get(selectors.list).should(($list) => {
+            expect($list[0].scrollHeight).to.be.at.most($list[0].clientHeight);
         });
     }
 
@@ -45,6 +48,30 @@ class Navbar {
      */
     verifyMenuClosed() {
         cy.get(selectors.menu).should('not.be.visible');
+    }
+    /**
+     * Presses the theme switch.
+     */
+    switchTheme() {
+        cy.get(selectors.themeToggle).click();
+    }
+
+    /**
+     * Presses the theme switch from the keyboard.
+     */
+    switchThemeByKeyboard() {
+        cy.get(selectors.themeToggle).focus();
+        cy.get(selectors.themeToggle).type('{enter}');
+    }
+
+    /**
+     * Verifies which theme the page wears and that the switch says so.
+     * @param {'dark'|'light'} theme - Expected theme.
+     */
+    verifyTheme(theme) {
+        cy.get('html').should('have.attr', 'data-theme', theme);
+        cy.get(selectors.themeToggle).should('have.attr', 'aria-pressed', String(theme === 'light'));
+        cy.get('body').should('have.css', 'background-color', theme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(11, 13, 18)');
     }
 }
 

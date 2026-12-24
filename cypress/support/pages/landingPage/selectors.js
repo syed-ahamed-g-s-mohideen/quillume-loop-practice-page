@@ -18,6 +18,8 @@ const selectors = {
     reveal: '.reveal', // Content that fades in
     counters: '#whats-new .count', // Figures that count up
     fadingHeading: '#specs h2', // A heading that fades in and out
+    feature: '.feature', // One feature, a screen to itself
+    pinnedHint: '.when-pinned', // Words that only make sense while a section is pinned
 };
 
 export default selectors;

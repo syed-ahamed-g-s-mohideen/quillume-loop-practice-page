@@ -37,10 +37,10 @@ test.describe('Store: choosing a phone', () => {
     }
 
     /**
-     * Test Description: Presses Buy Now, then changes the model and verifies that the message is cleared.
+     * Test Description: Presses Buy now, then changes the model and verifies that the message is cleared.
      */
     test('Says nothing is for sale', TEST_TAG_SMOKE, async ({ storePage }) => {
-        // --- Step 1: Press Buy Now ---
+        // --- Step 1: Press Buy now ---
         await storePage.open();
         await storePage.verifyBuyMessage('');
         await storePage.buyNow();
@@ -57,5 +57,40 @@ test.describe('Store: choosing a phone', () => {
     test('Labels the reviews as samples', TEST_TAG_REGRESSION, async ({ storePage }) => {
         await storePage.open();
         await storePage.verifyReviewsAreLabelled();
+    });
+
+    /**
+     * Test Description: Chooses models in the buy panel and on a card, and verifies that everything marks the same one.
+     */
+    test('Marks the chosen model everywhere', TEST_TAG_SMOKE, async ({ storePage }) => {
+        const [lite, loop, pro] = models;
+
+        // --- Step 1: Loop is chosen to begin with ---
+        await storePage.open();
+        await storePage.verifyChosen(loop);
+
+        // --- Step 2: The buy panel ---
+        await storePage.chooseInPanel(pro.id);
+        await storePage.verifyChosen(pro);
+
+        // --- Step 3: A click anywhere on a card ---
+        await storePage.clickCard(lite.card);
+        await storePage.verifyChosen(lite);
+    });
+
+    /**
+     * Test Description: Rests the mouse on another card and verifies that the outline follows it and comes back.
+     */
+    test('Moves the outline with the mouse', TEST_TAG_REGRESSION, async ({ storePage, isMobile }) => {
+        test.skip(isMobile, 'A finger does not hover');
+        const [lite, loop] = models;
+
+        await storePage.open();
+        await storePage.verifyHighlight(loop.card);
+        await storePage.hoverCard(lite.card);
+        await storePage.verifyHighlight(lite.card);
+        await storePage.verifyChosen(loop);
+        await storePage.leaveCards();
+        await storePage.verifyHighlight(loop.card);
     });
 });

@@ -41,10 +41,10 @@ describe('Store: choosing a phone', () => {
     });
 
     /**
-     * Test Description: Presses Buy Now, then changes the model and verifies that the message is cleared.
+     * Test Description: Presses Buy now, then changes the model and verifies that the message is cleared.
      */
     it('Says nothing is for sale', TEST_TAG_SMOKE, () => {
-        // --- Step 1: Press Buy Now ---
+        // --- Step 1: Press Buy now ---
         storePage.verifyBuyMessage('');
         storePage.buyNow();
         storePage.verifyBuyMessage(notForSale);
@@ -59,5 +59,38 @@ describe('Store: choosing a phone', () => {
      */
     it('Labels the reviews as samples', TEST_TAG_REGRESSION, () => {
         storePage.verifyReviewsAreLabelled();
+    });
+
+    /**
+     * Test Description: Chooses models in the buy panel and on a card, and verifies that everything marks the same one.
+     */
+    it('Marks the chosen model everywhere', TEST_TAG_SMOKE, () => {
+        const [lite, loop, pro] = models;
+
+        // --- Step 1: Loop is chosen to begin with ---
+        storePage.verifyChosen(loop);
+        storePage.verifyHighlight(loop.card);
+
+        // --- Step 2: The buy panel ---
+        storePage.chooseInPanel(pro.id);
+        storePage.verifyChosen(pro);
+
+        // --- Step 3: A click anywhere on a card ---
+        storePage.clickCard(lite.card);
+        storePage.verifyChosen(lite);
+        storePage.verifyBuyPanel(lite);
+    });
+
+    /**
+     * Test Description: Moves the keyboard to another card and verifies that the outline follows it and comes back.
+     */
+    it('Moves the outline with the keyboard', TEST_TAG_REGRESSION, () => {
+        const [lite, loop] = models;
+
+        storePage.focusCard(lite.id);
+        storePage.verifyHighlight(lite.card);
+        storePage.verifyChosen(loop);
+        storePage.leaveCard(lite.id);
+        storePage.verifyHighlight(loop.card);
     });
 });

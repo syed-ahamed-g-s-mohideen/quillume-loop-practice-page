@@ -97,14 +97,14 @@ export class StorePage {
     }
 
     /**
-     * Presses Buy Now.
+     * Presses Buy now.
      */
     async buyNow() {
         await this.selectors.buyNow.click();
     }
 
     /**
-     * Verifies the message under Buy Now.
+     * Verifies the message under Buy now.
      * @param message - Expected text, empty for none.
      */
     async verifyBuyMessage(message: string) {
@@ -117,5 +117,50 @@ export class StorePage {
     async verifyReviewsAreLabelled() {
         await expect(this.selectors.reviews).toContainText('Made up to show the layout');
         await expect(this.selectors.reviewAuthors).toHaveText(Array(5).fill(/^Sample user [A-E]/));
+    }
+    /**
+     * Clicks a model's card away from its button.
+     * @param card - Name on the card.
+     */
+    async clickCard(card: string) {
+        await this.selectors.cardTitle(card).click();
+    }
+
+    /**
+     * Rests the mouse on a card.
+     * @param card - Name on the card.
+     */
+    async hoverCard(card: string) {
+        await this.selectors.cardTitle(card).hover();
+    }
+
+    /**
+     * Takes the mouse off the cards.
+     */
+    async leaveCards() {
+        await this.page.mouse.move(0, 0);
+    }
+
+    /**
+     * Verifies which model the cards and the comparison mark as chosen.
+     * @param model - Model from the test data.
+     */
+    async verifyChosen(model: Model) {
+        await expect(this.selectors.pressed).toHaveAttribute('data-model', model.id);
+        await expect(this.selectors.chosenHeads).toHaveText(model.column);
+    }
+
+    /**
+     * Verifies that one card, and only that one, is outlined.
+     * @param card - Name on the card.
+     */
+    async verifyHighlight(card: string) {
+        const outlined = () =>
+            this.selectors.cards.evaluateAll((cards) =>
+                cards
+                    .filter((element) => getComputedStyle(element).borderTopColor === 'rgb(79, 209, 197)')
+                    .map((element) => element.querySelector('h3')?.textContent),
+            );
+        await expect.poll(outlined).toEqual([card]);
     }
 }

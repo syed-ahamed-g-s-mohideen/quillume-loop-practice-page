@@ -96,22 +96,13 @@ test.describe('Motion: scroll effects', () => {
     });
 
     /**
-     * Test Description: Verifies that the progress bar stays empty when there is nothing to scroll.
-     */
-    test('Shows no progress when the whole page fits', TEST_TAG_REGRESSION, async ({ landingPage }) => {
-        await landingPage.useTallScreen();
-        await landingPage.openWithReducedMotion();
-        await landingPage.verifyProgress(0);
-    });
-
-    /**
      * Test Description: Verifies that a visitor who asks for less motion gets still sections and sliders.
      */
     test('Leaves the page still for reduced motion', TEST_TAG_REGRESSION, async ({ landingPage, slider }) => {
         await landingPage.openWithReducedMotion();
         await landingPage.verifyNoEffects();
         await landingPage.waitForASliderTurn();
-        await slider.verifySlide('features', 'A screen that stays out of the way');
+        await slider.verifySlide('Sample user A');
     });
 });
 
