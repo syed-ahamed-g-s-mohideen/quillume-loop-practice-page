@@ -93,4 +93,14 @@ describe('Store: choosing a phone', () => {
         storePage.leaveCard(lite.id);
         storePage.verifyHighlight(loop.card);
     });
+
+    /**
+     * Test Description: Verifies that a swatch is ringed for the keyboard and not for the mouse.
+     */
+    it('Rings a swatch for the keyboard only', TEST_TAG_REGRESSION, () => {
+        storePage.pressColour('Coral');
+        storePage.verifyFocusRing('none');
+        storePage.keyOnColour('Coral');
+        storePage.verifyFocusRing('solid');
+    });
 });

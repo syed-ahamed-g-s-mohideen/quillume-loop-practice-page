@@ -399,6 +399,13 @@ revealItems.forEach(prepareReveal);
 navLinks.forEach((link) => link.addEventListener('click', closeMenu));
 motionToggle.addEventListener('click', toggleMotion);
 themeToggle.addEventListener('click', toggleTheme);
+// The swatches draw a focus ring for the keyboard only, so the page notes which of the two is in use
+document.addEventListener('pointerdown', () => {
+    root.dataset.input = 'pointer';
+});
+document.addEventListener('keydown', () => {
+    delete root.dataset.input;
+});
 // A click anywhere on a card picks its model; its button also goes on to the buy panel
 modelCards.forEach((card) => {
     card.addEventListener('click', (event) => (event.target.closest('button') ? chooseModel(card.dataset.model) : pickModel(card.dataset.model)));

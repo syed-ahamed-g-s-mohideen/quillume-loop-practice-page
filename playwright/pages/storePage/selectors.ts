@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 const selectors = (page: Page) => ({
     html: page.locator('html'), // Carries the chosen colour
     colourName: page.locator('.colour-name'), // Name of the chosen colour, shown twice
+    swatch: (name: string) => page.locator('.swatch', { hasText: name }), // A colour choice with its label
     buyName: page.locator('#buy-name'),
     buyConfig: page.locator('#buy-config'),
     buyPrice: page.locator('#buy-price'),

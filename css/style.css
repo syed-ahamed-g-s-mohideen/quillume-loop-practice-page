@@ -197,8 +197,8 @@ body {
 .swatch input:checked {
   box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text);
 }
-/* For keyboard users; a mouse click needs no ring */
-.swatch:has(:focus-visible) {
+/* For keyboard users; a mouse click needs no ring. Not :focus-visible, which WebKit drops on arrow keys */
+:root:not([data-input="pointer"]) .swatch:focus-within {
   outline: 3px solid #0d6efd;
   outline-offset: 2px;
 }

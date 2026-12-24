@@ -163,4 +163,20 @@ export class StorePage {
             );
         await expect.poll(outlined).toEqual([card]);
     }
+    /**
+     * Moves on from the chosen colour with an arrow key.
+     * @param colour - Name of the chosen colour.
+     */
+    async arrowFromColour(colour: string) {
+        await this.selectors.colour(colour).press('ArrowRight');
+    }
+
+    /**
+     * Verifies whether a swatch is ringed.
+     * @param colour - Colour name.
+     * @param style - 'solid' with a ring, 'none' without.
+     */
+    async verifyFocusRing(colour: string, style: 'solid' | 'none') {
+        await expect(this.selectors.swatch(colour)).toHaveCSS('outline-style', style);
+    }
 }

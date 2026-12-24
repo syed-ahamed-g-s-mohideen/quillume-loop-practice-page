@@ -1,6 +1,7 @@
 const selectors = {
     colour: (value) => `input[name="colour"][value="${value}"]`, // Colour choice
     colourName: '.colour-name', // Name of the chosen colour, shown twice
+    focusedSwatch: '.swatch:focus-within', // Swatch holding the focus
     model: (id) => `input[name="model"][value="${id}"]`, // Model choice in the buy panel
     chooseModel: (id) => `.choose-model[data-model="${id}"]`, // Button on a model card
     modelCard: '.model-card', // One model

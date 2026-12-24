@@ -93,4 +93,16 @@ test.describe('Store: choosing a phone', () => {
         await storePage.leaveCards();
         await storePage.verifyHighlight(loop.card);
     });
+
+    /**
+     * Test Description: Verifies that a swatch is ringed when reached by keyboard and not when clicked.
+     */
+    test('Rings a swatch for the keyboard only', TEST_TAG_REGRESSION, async ({ storePage }) => {
+        await storePage.open();
+        await storePage.arrowFromColour('Lagoon');
+        await storePage.verifyColour('Graphite');
+        await storePage.verifyFocusRing('Graphite', 'solid');
+        await storePage.chooseColour('Coral');
+        await storePage.verifyFocusRing('Coral', 'none');
+    });
 });

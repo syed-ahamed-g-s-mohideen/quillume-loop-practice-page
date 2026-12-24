@@ -83,6 +83,7 @@ branches, functions or lines fall below 100% (`.nycrc.json`). The latest report:
 
 | File | Statements | Branches | Functions | Lines |
 |---|---|---|---|---|
-| `index.js` | 100% (145/145) | 100% (48/48) | 100% (39/39) | 100% (129/129) |
+| `index.js` | 100% (183/183) | 100% (63/63) | 100% (51/51) | 100% (164/164) |
 
-It covers the page's own script, measured by the Cypress suite. HTML, CSS and Bootstrap are not measured.
+It covers `index.js`, measured by the Cypress suite. The one-line theme script in the page's head, HTML, CSS and
+Bootstrap are not measured.

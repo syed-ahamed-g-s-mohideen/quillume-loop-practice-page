@@ -143,6 +143,30 @@ class StorePage {
             expect(names.filter((name, index) => outlines[index] === 'rgb(79, 209, 197)'), 'outlined cards').to.deep.equal([card]);
         });
     }
+    /**
+     * Presses on a colour as a mouse does.
+     * @param {string} colour - Colour name, e.g. 'Coral'.
+     */
+    pressColour(colour) {
+        cy.get(selectors.colour(colour.toLowerCase())).trigger('pointerdown');
+        cy.get(selectors.colour(colour.toLowerCase())).focus();
+    }
+
+    /**
+     * Sends a key to the focused colour.
+     * @param {string} colour - Colour name.
+     */
+    keyOnColour(colour) {
+        cy.get(selectors.colour(colour.toLowerCase())).trigger('keydown', { key: 'Shift' });
+    }
+
+    /**
+     * Verifies whether the swatch holding the focus is ringed.
+     * @param {'solid'|'none'} style - 'solid' with a ring, 'none' without.
+     */
+    verifyFocusRing(style) {
+        cy.get(selectors.focusedSwatch).should('have.css', 'outline-style', style);
+    }
 }
 
 export default new StorePage();
