@@ -1,12 +1,15 @@
+import { spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { existsSync, globSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import cypress from 'cypress';
 import httpServer from 'http-server';
+import { createInstrumenter } from 'istanbul-lib-instrument';
 
 const ATTEMPTS_DIR = 'cypress/attempts';
-const OUTPUT_DIRS = [ATTEMPTS_DIR, 'cypress/results', 'cypress/screenshots'];
+const OUTPUT_DIRS = [ATTEMPTS_DIR, 'cypress/results', 'cypress/screenshots', '.nyc_output', 'coverage'];
 const SPEC_PATTERN = 'cypress/tests/**/*_spec.js';
 
 const { values } = parseArgs({
@@ -14,9 +17,34 @@ const { values } = parseArgs({
         tag: { type: 'string' },
         spec: { type: 'string' },
         open: { type: 'boolean', default: false },
+        coverage: { type: 'boolean', default: false },
         reruns: { type: 'string', default: '1' },
     },
 });
+
+/**
+ * Builds a server step that answers for index.js with a copy that counts what runs. The file itself stays as it is.
+ * @returns {Function} The step.
+ */
+function serveInstrumentedScript() {
+    const code = createInstrumenter({ produceSourceMap: false }).instrumentSync(readFileSync('index.js', 'utf8'), resolve('index.js'));
+    return (request, response) => {
+        if (request.url.split('?')[0] !== '/index.js') {
+            response.emit('next');
+            return;
+        }
+        response.setHeader('Content-Type', 'text/javascript; charset=utf-8');
+        response.end(code);
+    };
+}
+
+/**
+ * Compares the coverage with the limits in `.nycrc.json`, after the tests passed.
+ * @returns {number} The exit code: 1 when a limit is missed.
+ */
+function checkCoverage() {
+    return spawnSync(process.execPath, ['node_modules/nyc/bin/nyc.js', 'check-coverage'], { stdio: 'inherit' }).status ?? 1;
+}
 
 /**
  * Moves the finished attempt's reports and screenshots aside, since Cypress deletes them before the next run.
@@ -79,8 +107,11 @@ async function runWithReruns() {
 
     console.log(`\nFirst run: ${attempts[0].passed} of ${attempts[0].tests} tests passed`);
     if (flaky.length) console.log(`Passed only on a rerun (flaky): ${flaky.join(', ')}`);
-    if (stillFailing.length) console.log(`Still failing: ${stillFailing.join(', ')}`);
-    return stillFailing.length ? 1 : 0;
+    if (stillFailing.length) {
+        console.log(`Still failing: ${stillFailing.join(', ')}`);
+        return 1;
+    }
+    return values.coverage ? checkCoverage() : 0;
 }
 
 /**
@@ -92,7 +123,9 @@ async function openCypress() {
     return 0;
 }
 
-const site = httpServer.createServer({ root: '.', cache: -1 });
+// Read by the Cypress config.
+process.env.ENABLE_COVERAGE = String(values.coverage);
+const site = httpServer.createServer({ root: '.', cache: -1, before: values.coverage ? [serveInstrumentedScript()] : [] });
 site.listen(4173, '127.0.0.1');
 await once(site.server, 'listening');
 // A run that ends early counts as failed.

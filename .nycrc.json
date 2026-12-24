@@ -1,0 +1,11 @@
+{
+  "all": true,
+  "include": ["index.js"],
+  "reporter": ["html", "lcov", "text", "text-summary"],
+  "report-dir": "coverage",
+  "check-coverage": true,
+  "statements": 100,
+  "branches": 100,
+  "functions": 100,
+  "lines": 100
+}

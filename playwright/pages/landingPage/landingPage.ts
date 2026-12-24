@@ -43,6 +43,14 @@ export class LandingPage {
     }
 
     /**
+     * Sets everything moving again.
+     */
+    async resumeMotion() {
+        await this.selectors.playButton.click();
+        await expect(this.selectors.pauseButton).toHaveAttribute('aria-pressed', 'false');
+    }
+
+    /**
      * Gives the sliders more time than either needs to move on.
      */
     async waitForASliderTurn() {
@@ -133,12 +141,23 @@ export class LandingPage {
     }
 
     /**
-     * Scrolls to the counters and verifies the figures they stop on.
-     * @param figures - Expected figures, in order.
+     * Scrolls to the counters and verifies that each counts up or down to its figure.
+     * @param figures - Expected final figures, in order.
      */
-    async verifyCounters(figures: string[]) {
+    async verifyCountUp(figures: string[]) {
+        // The page already holds the final figures, so record what each counter shows on the way.
+        await this.selectors.counters.evaluateAll((counters) => {
+            counters.forEach((counter) => {
+                const record = () => counter.setAttribute('data-seen', `${counter.getAttribute('data-seen') ?? ''}${counter.textContent};`);
+                new MutationObserver(record).observe(counter, { childList: true });
+            });
+        });
         await this.selectors.counters.first().evaluate((counter) => counter.scrollIntoView({ block: 'center', behavior: 'instant' }));
-        await expect(this.selectors.counters).toHaveText(figures);
+
+        const seen = () =>
+            this.selectors.counters.evaluateAll((counters) => counters.map((counter) => (counter.getAttribute('data-seen') ?? '').split(';').slice(0, -1)));
+        await expect.poll(async () => (await seen()).map((values) => values.at(-1))).toEqual(figures);
+        (await seen()).forEach((values, index) => expect(values[0]).not.toBe(figures[index]));
     }
 
     /**
@@ -156,6 +175,50 @@ export class LandingPage {
     async verifyLean(side: 'left' | 'right') {
         const tilt = () => readStyleNumber(this.selectors.phonePair, '--tilt-y').then(Math.sign);
         await expect.poll(tilt).toBe(side === 'right' ? 1 : -1);
+    }
+
+    /**
+     * Sends a touch move over the first screen.
+     * @param x - Pixels from the left edge.
+     */
+    async touchHero(x: number) {
+        await this.selectors.hero.dispatchEvent('pointermove', { clientX: x, clientY: 300, pointerType: 'touch' });
+    }
+
+    /**
+     * Takes the pointer off the first screen.
+     */
+    async leaveHero() {
+        await this.selectors.hero.dispatchEvent('pointerleave');
+    }
+
+    /**
+     * Verifies that the phones stand straight.
+     */
+    async verifyNoLean() {
+        await expect.poll(() => this.selectors.phonePair.evaluate((pair: HTMLElement) => pair.style.getPropertyValue('--tilt-y'))).toBe('');
+    }
+
+    /**
+     * Scrolls to the very end of the page.
+     */
+    async scrollToBottom() {
+        await this.page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    }
+
+    /**
+     * Verifies how much of the progress bar is filled.
+     * @param share - From 0, empty, to 1, full.
+     */
+    async verifyProgress(share: number) {
+        await expect.poll(() => readStyleNumber(this.selectors.progressBar, '--progress')).toBeCloseTo(share, 2);
+    }
+
+    /**
+     * Makes the window taller than the whole page.
+     */
+    async useTallScreen() {
+        await this.page.setViewportSize({ width: 1280, height: 12000 });
     }
 
     /**

@@ -45,6 +45,7 @@ npx playwright install     # browsers for Playwright, once
 npm run pw:test            # Playwright: Chromium, Firefox, WebKit and a phone
 npm run cy:run             # Cypress, failed specs run once more
 npm run cy:smoke           # critical paths only
+npm run cy:coverage        # Cypress with code coverage, report in coverage/index.html
 npm run lint
 npm run typecheck
 ```
@@ -55,7 +56,7 @@ cypress/
   tests/<module>/<module>_<topic>_spec.js   what is tested, as steps
   support/pages/<name>Page/                 selectors and what a user can do
   support/components/<name>/                navbar, slider, accessibility
-  scripts/run.js                            serves the page, runs, reruns failures
+  scripts/run.js                            serves the page, runs, reruns failures, measures coverage
 playwright/
   tests/<topic>.spec.ts
   pages/, components/, fixtures/, utils/
@@ -63,3 +64,14 @@ playwright/
 
 Needs Node 22, 24 or 26 and later (Cypress 16 does not support Node 25). The site loads Bootstrap from a CDN, so the
 tests need a network connection.
+
+### Code coverage
+
+`npm run cy:coverage` serves a copy of `index.js` that counts what runs, using Istanbul, and fails when statements,
+branches, functions or lines fall below 100% (`.nycrc.json`). The latest report:
+
+| File | Statements | Branches | Functions | Lines |
+|---|---|---|---|---|
+| `index.js` | 100% (133/133) | 100% (50/50) | 100% (33/33) | 100% (123/123) |
+
+It covers the page's own script, measured by the Cypress suite. HTML, CSS and Bootstrap are not measured.

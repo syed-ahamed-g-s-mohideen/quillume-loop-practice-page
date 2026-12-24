@@ -41,4 +41,13 @@ describe('Motion: sliders', () => {
         landingPage.pauseMotion();
         landingPage.verifyBothStayStill();
     });
+
+    /**
+     * Test Description: Pauses, plays again and verifies that the features move on.
+     */
+    it('Moves on again after Play', TEST_TAG_REGRESSION, () => {
+        landingPage.pauseMotion();
+        landingPage.resumeMotion();
+        landingPage.verifyMovesOn('features');
+    });
 });

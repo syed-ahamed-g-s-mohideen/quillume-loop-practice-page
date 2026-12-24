@@ -3,6 +3,7 @@ const selectors = {
     hero: '#home', // First screen
     phonePair: '.phone-pair', // The two phones that lean towards the pointer
     motionToggle: '#motion-toggle', // Pauses everything that moves
+    progressBar: '.scroll-progress', // Shows how far down the page the visitor is
     spin: {
         section: '#spin',
         phone: '#phone-3d', // The phone that turns

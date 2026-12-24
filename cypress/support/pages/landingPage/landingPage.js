@@ -49,6 +49,14 @@ class LandingPage {
     }
 
     /**
+     * Sets everything moving again.
+     */
+    resumeMotion() {
+        cy.get(selectors.motionToggle).click();
+        cy.get(selectors.motionToggle).should('have.attr', 'aria-pressed', 'false').and('have.text', 'Pause motion');
+    }
+
+    /**
      * Gives the sliders more time than either needs to move on.
      */
     waitForASliderTurn() {
@@ -141,24 +149,68 @@ class LandingPage {
     }
 
     /**
-     * Scrolls to the counters and verifies the figures they stop on.
-     * @param {string[]} figures - Expected figures, in order.
+     * Scrolls to the counters and verifies that each counts up or down to its figure.
+     * @param {string[]} figures - Expected final figures, in order.
      */
-    verifyCounters(figures) {
-        cy.get(selectors.counters).first().then(($counter) => {
-            $counter[0].scrollIntoView({ block: 'center', behavior: 'instant' });
-        });
-        cy.get(selectors.counters).should(($counters) => {
-            expect([...$counters].map((counter) => counter.textContent)).to.deep.equal(figures);
+    verifyCountUp(figures) {
+        cy.get(selectors.counters).then(($counters) => {
+            // The page already holds the final figures, so record what each counter shows on the way.
+            const seen = [...$counters].map((counter) => {
+                const values = [];
+                const { MutationObserver } = counter.ownerDocument.defaultView;
+                new MutationObserver(() => values.push(counter.textContent)).observe(counter, { childList: true });
+                return values;
+            });
+            $counters[0].scrollIntoView({ block: 'center', behavior: 'instant' });
+            cy.wrap(seen, { log: false }).should(() => {
+                expect(seen.map((values) => values.at(-1)), 'final figures').to.deep.equal(figures);
+                seen.forEach((values, index) => expect(values[0], 'first figure shown').to.not.equal(figures[index]));
+            });
         });
     }
 
     /**
      * Moves the pointer over the first screen.
      * @param {number} x - Pixels from the left edge.
+     * @param {'mouse'|'touch'} [pointerType] - What is pointing.
      */
-    movePointer(x) {
-        cy.get(selectors.hero).trigger('pointermove', { clientX: x, clientY: 300, pointerType: 'mouse' });
+    movePointer(x, pointerType = 'mouse') {
+        cy.get(selectors.hero).trigger('pointermove', { clientX: x, clientY: 300, pointerType });
+    }
+
+    /**
+     * Takes the pointer off the first screen.
+     */
+    leaveHero() {
+        cy.get(selectors.hero).trigger('pointerleave');
+    }
+
+    /**
+     * Verifies that the phones stand straight.
+     */
+    verifyNoLean() {
+        cy.get(selectors.phonePair).should(($pair) => {
+            expect($pair[0].style.getPropertyValue('--tilt-y')).to.equal('');
+        });
+    }
+
+    /**
+     * Scrolls to the very end of the page.
+     */
+    scrollToBottom() {
+        cy.window().then((win) => {
+            win.scrollTo({ top: win.document.body.scrollHeight, behavior: 'instant' });
+        });
+    }
+
+    /**
+     * Verifies how much of the progress bar is filled.
+     * @param {number} share - From 0, empty, to 1, full.
+     */
+    verifyProgress(share) {
+        cy.get(selectors.progressBar).should(($bar) => {
+            expect(Number($bar[0].style.getPropertyValue('--progress'))).to.be.closeTo(share, 0.01);
+        });
     }
 
     /**

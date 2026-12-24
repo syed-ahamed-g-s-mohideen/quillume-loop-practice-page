@@ -14,7 +14,7 @@ const TEST_BLOCKS = 'ExpressionStatement > CallExpression[callee.name=/^(it|befo
 
 export default defineConfig(
     // index.js is the site's own script and keeps its own style.
-    { ignores: ['index.js', 'playwright-report', 'test-results', 'cypress/{attempts,downloads,results,screenshots}/'] },
+    { ignores: ['index.js', 'coverage', '.nyc_output', 'playwright-report', 'test-results', 'cypress/{attempts,downloads,results,screenshots}/'] },
     js.configs.recommended,
     { languageOptions: { globals: globals.node } },
     {

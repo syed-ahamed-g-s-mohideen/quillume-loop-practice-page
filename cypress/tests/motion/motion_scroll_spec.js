@@ -53,10 +53,10 @@ describe('Motion: scroll effects', () => {
         });
 
         /**
-         * Test Description: Verifies that the counters stop on the new figures.
+         * Test Description: Verifies that the counters run from the old figures and stop on the new ones.
          */
-        it('Counts up to the new figures', TEST_TAG_REGRESSION, () => {
-            landingPage.verifyCounters(['5,000', '45', '120', '189']);
+        it('Counts to the new figures', TEST_TAG_REGRESSION, () => {
+            landingPage.verifyCountUp(['5,000', '45', '120', '189']);
         });
 
         /**
@@ -67,6 +67,31 @@ describe('Motion: scroll effects', () => {
             landingPage.verifyLean('right');
             landingPage.movePointer(100);
             landingPage.verifyLean('left');
+            landingPage.leaveHero();
+            landingPage.verifyNoLean();
+        });
+
+        /**
+         * Test Description: Verifies that a finger or a paused page does not tilt the phones.
+         */
+        it('Keeps the phones straight for touch and while paused', TEST_TAG_REGRESSION, () => {
+            // --- Step 1: Touch ---
+            landingPage.movePointer(1200, 'touch');
+            landingPage.verifyNoLean();
+
+            // --- Step 2: Paused ---
+            landingPage.pauseMotion();
+            landingPage.movePointer(1200);
+            landingPage.verifyNoLean();
+        });
+
+        /**
+         * Test Description: Verifies that the progress bar is empty at the top and full at the bottom.
+         */
+        it('Fills the progress bar on the way down', TEST_TAG_REGRESSION, () => {
+            landingPage.verifyProgress(0);
+            landingPage.scrollToBottom();
+            landingPage.verifyProgress(1);
         });
     });
 
@@ -79,6 +104,16 @@ describe('Motion: scroll effects', () => {
             landingPage.verifyNoEffects();
             landingPage.waitForASliderTurn();
             landingPage.verifySlide('features', 'A screen that stays out of the way');
+        });
+    });
+
+    context('Screen taller than the page', { viewportHeight: 12000 }, () => {
+    /**
+     * Test Description: Verifies that the progress bar stays empty when there is nothing to scroll.
+     */
+        it('Shows no progress', TEST_TAG_REGRESSION, () => {
+            landingPage.openWithReducedMotion();
+            landingPage.verifyProgress(0);
         });
     });
 

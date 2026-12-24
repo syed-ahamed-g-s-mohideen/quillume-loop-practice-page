@@ -5,6 +5,7 @@ const selectors = (page: Page) => ({
     hero: page.locator('#home'), // First screen
     phonePair: page.locator('.phone-pair'), // The two phones that lean towards the pointer
     skipLink: page.getByRole('link', { name: 'Skip to content' }), // First stop for a keyboard user
+    progressBar: page.locator('.scroll-progress'), // Shows how far down the page the visitor is
     pauseButton: page.getByRole('button', { name: 'Pause motion' }), // Stops everything that moves
     playButton: page.getByRole('button', { name: 'Play motion' }), // The same button, once paused
     spin: {

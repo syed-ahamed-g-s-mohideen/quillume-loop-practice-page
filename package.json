@@ -11,6 +11,7 @@
     "cy:smoke": "node cypress/scripts/run.js --tag @smoke",
     "cy:regression": "node cypress/scripts/run.js --tag @regression",
     "cy:a11y": "node cypress/scripts/run.js --tag @accessibility",
+    "cy:coverage": "node cypress/scripts/run.js --coverage",
     "pw:test": "playwright test",
     "pw:smoke": "playwright test --grep @smoke --project=chromium",
     "pw:report": "playwright show-report",
@@ -22,6 +23,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@bahmutov/cypress-esbuild-preprocessor": "^2.2.8",
+    "@cypress/code-coverage": "^4.1.4",
     "@cypress/grep": "^7.0.0",
     "@eslint/js": "^10.0.0",
     "@playwright/test": "^1.66.1",
@@ -39,7 +41,9 @@
     "eslint-plugin-unused-imports": "^4.4.1",
     "globals": "^17.15.1",
     "http-server": "^14.1.1",
+    "istanbul-lib-instrument": "^6.0.3",
     "mocha-junit-reporter": "^2.2.1",
+    "nyc": "^18.0.0",
     "prettier": "^3.10.3",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.77.0"

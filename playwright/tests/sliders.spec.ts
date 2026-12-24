@@ -36,4 +36,14 @@ test.describe('Motion: sliders', () => {
         await landingPage.pauseMotion();
         await slider.verifyBothStayStill();
     });
+
+    /**
+     * Test Description: Pauses, plays again and verifies that the features move on.
+     */
+    test('Moves on again after Play', TEST_TAG_REGRESSION, async ({ landingPage, slider }) => {
+        await landingPage.open();
+        await landingPage.pauseMotion();
+        await landingPage.resumeMotion();
+        await slider.verifyMovesOn('features');
+    });
 });
