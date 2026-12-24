@@ -1,21 +1,22 @@
-# Concept Phone practice page
+# Quillume Loop practice page
 
-A single landing page for a concept phone, built in 2021 to practise front-end layout.
+A landing page for a made-up phone, built to practise front-end layout.
 
-> **This is a practice project.** Nothing on it is for sale. Prices and offers shown are placeholder content and are not real offers.
+> **This is a practice project.** Quillume and the Quillume Loop are invented. The prices, specifications and offers are not real, and nothing is for sale.
 
-**Live page:** https://syed-ahamed-g-s-mohideen.github.io/phone-practice-page/
+**Live page:** https://syed-ahamed-g-s-mohideen.github.io/quillume-loop-practice-page/
 
 ## What is on the page
 
-- Fixed navigation bar that collapses into a menu on small screens
-- Hero section
-- Feature carousel (display, camera, frame)
-- Pricing panel and footer
+- Navigation that follows your position and collapses into a menu on small screens
+- Hero section with phone artwork drawn in SVG
+- Feature carousel
+- Colour picker that recolours the phone
+- Specifications, comparison table and pricing panel
 
 ## Built with
 
-HTML, CSS, JavaScript, [Bootstrap 5.1](https://getbootstrap.com/docs/5.1/) and [Font Awesome 5](https://fontawesome.com/v5/search), both loaded from a CDN.
+HTML, CSS, JavaScript and [Bootstrap 5.1](https://getbootstrap.com/docs/5.1/), loaded from a CDN. All artwork is inline SVG.
 
 ## Run it
 

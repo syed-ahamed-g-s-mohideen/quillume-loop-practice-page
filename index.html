@@ -1,25 +1,77 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" data-colour="lagoon">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Practice landing page for a concept phone, built with HTML, CSS, JavaScript and Bootstrap.">
-  <title>Concept phone – practice page</title>
-  <link rel="icon" href="data:,">
+  <meta name="description" content="Practice landing page for a made-up phone, the Quillume Loop, built with HTML, CSS, JavaScript and Bootstrap.">
+  <title>Quillume Loop – practice landing page</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230b0d12'/%3E%3Ccircle cx='20' cy='20' r='11' fill='none' stroke='%234fd1c5' stroke-width='5'/%3E%3C/svg%3E">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet" integrity="sha512-1ycn6IcaQQ40/MKBW2W4Rhis/DbILU74C1vSrLJxCq57o941Ym01SwNsOMqvEBFlcgUa6xLiPY/NS5R+E6ztJQ==" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
   <a class="visually-hidden-focusable skip-link" href="#main">Skip to content</a>
 
+  <!-- Phone drawings, defined once and reused with <use> -->
+  <svg class="svg-library" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="wallpaper" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#0b1026" />
+        <stop offset="0.55" stop-color="#155e75" />
+        <stop offset="1" stop-color="#f08a6e" />
+      </linearGradient>
+      <clipPath id="screen-shape">
+        <rect x="18" y="13" width="184" height="414" rx="27" />
+      </clipPath>
+    </defs>
+
+    <symbol id="phone-back" viewBox="0 0 220 440">
+      <rect x="4" y="120" width="8" height="60" rx="3" fill="var(--phone-edge)" />
+      <rect x="208" y="150" width="8" height="44" rx="3" fill="var(--phone-edge)" />
+      <rect x="10" y="5" width="200" height="430" rx="34" fill="var(--phone-body)" stroke="var(--phone-edge)" stroke-width="4" />
+      <path d="M44 7 H110 L40 433 H38 C22 433 12 420 12 401 V41 C12 20 24 7 44 7 Z" fill="#ffffff" opacity="0.07" />
+      <circle cx="110" cy="112" r="68" fill="#111418" stroke="var(--phone-edge)" stroke-width="7" />
+      <g fill="#05070a" stroke="#3a4150" stroke-width="5">
+        <circle cx="110" cy="80" r="20" />
+        <circle cx="82" cy="130" r="20" />
+        <circle cx="138" cy="130" r="20" />
+      </g>
+      <g fill="#2f5c8a">
+        <circle cx="110" cy="80" r="7" />
+        <circle cx="82" cy="130" r="7" />
+        <circle cx="138" cy="130" r="7" />
+      </g>
+      <circle cx="110" cy="116" r="6" fill="#f5e6b3" />
+      <text x="110" y="392" text-anchor="middle" font-size="17" letter-spacing="4" fill="#ffffff" opacity="0.8">QUILLUME</text>
+    </symbol>
+
+    <symbol id="phone-front" viewBox="0 0 220 440">
+      <rect x="208" y="150" width="8" height="44" rx="3" fill="var(--phone-edge)" />
+      <rect x="10" y="5" width="200" height="430" rx="34" fill="var(--phone-body)" stroke="var(--phone-edge)" stroke-width="4" />
+      <rect x="18" y="13" width="184" height="414" rx="27" fill="url(#wallpaper)" />
+      <g clip-path="url(#screen-shape)" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.3">
+        <circle cx="170" cy="340" r="50" />
+        <circle cx="170" cy="340" r="90" />
+        <circle cx="170" cy="340" r="130" />
+        <circle cx="170" cy="340" r="170" />
+      </g>
+      <circle cx="110" cy="30" r="6" fill="#000000" />
+      <text x="110" y="112" text-anchor="middle" font-size="50" font-weight="300" fill="#ffffff">9:30</text>
+      <text x="110" y="138" text-anchor="middle" font-size="15" fill="#ffffff">Thursday, 24</text>
+      <rect x="75" y="408" width="70" height="4" rx="2" fill="#ffffff" />
+    </symbol>
+  </svg>
+
   <header>
-    <nav class="navbar navbar-expand-md fixed-top navbar-dark top p-3" aria-label="Main">
+    <nav class="navbar navbar-expand-lg fixed-top navbar-dark top p-3" aria-label="Main">
       <div class="container-fluid">
-        <a class="navbar-brand fs-1 me-auto d-flex align-items-center" href="#home">
-          <img src="images/logo.png" alt="" width="40" height="40" class="me-3">Brand
+        <a class="navbar-brand fs-2 me-auto d-flex align-items-center" href="#home">
+          <svg class="me-2" width="36" height="36" viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="15" fill="none" stroke="#4fd1c5" stroke-width="6" />
+            <circle cx="30" cy="31" r="5" fill="#f08a6e" />
+          </svg>Quillume
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav-bar" aria-controls="nav-bar" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
@@ -28,8 +80,10 @@
           <ul class="navbar-nav">
             <li class="nav-item"><a class="nav-link active" href="#home" aria-current="true">Home</a></li>
             <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
-            <li class="nav-item"><a class="nav-link" href="#pricing">Pricing</a></li>
-            <li class="nav-item"><a class="nav-link" href="#copyright">About</a></li>
+            <li class="nav-item"><a class="nav-link" href="#colours">Colours</a></li>
+            <li class="nav-item"><a class="nav-link" href="#specs">Specs</a></li>
+            <li class="nav-item"><a class="nav-link" href="#compare">Compare</a></li>
+            <li class="nav-item"><a class="nav-link" href="#pricing">Buy</a></li>
           </ul>
         </div>
       </div>
@@ -37,15 +91,24 @@
   </header>
 
   <main id="main">
-    <section id="home" class="first-container">
-      <div class="row mx-0 align-items-center">
-        <div class="col-md-6 fs-4 hero-text">
-          <h1 class="fs-1 fw-normal">Concept Phone</h1>
-          <p>Concept Smartphone</p>
-          <p class="fs-6 text-muted">A practice page.</p>
-        </div>
-        <div class="col-md-6 col-lg-4 text-center">
-          <img src="images/phone.png" alt="Placeholder image" class="main-img">
+    <section id="home" class="hero">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-md-6 hero-text">
+            <h1 class="display-4">Quillume Loop</h1>
+            <p class="fs-4">Three cameras. One circle. A phone designed around a single shape.</p>
+            <p>
+              <a class="btn btn-light btn-lg m-1" href="#colours">Pick a colour</a>
+              <a class="btn btn-outline-light btn-lg m-1" href="#specs">See the specs</a>
+            </p>
+            <p class="hero-note">A practice page for a made-up phone. Nothing is for sale.</p>
+          </div>
+          <div class="col-md-6">
+            <div class="phone-pair">
+              <svg class="phone" viewBox="0 0 220 440" role="img" aria-label="Back of the Quillume Loop with its round camera ring"><use href="#phone-back" /></svg>
+              <svg class="phone" viewBox="0 0 220 440" role="img" aria-label="Front of the Quillume Loop showing the lock screen"><use href="#phone-front" /></svg>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -54,45 +117,64 @@
       <div id="feature-carousel" class="carousel slide" data-bs-interval="false">
         <div class="carousel-inner">
           <div class="carousel-item active">
-            <div class="second-container">
+            <div class="slide-panel">
               <div class="row mx-0 align-items-center">
-                <div class="col-md-6 pic-pad">
-                  <img src="images/features1.jpg" alt="Placeholder image" class="w-100">
+                <div class="col-md-6 text-center">
+                  <svg class="phone slide-art" viewBox="0 0 220 440" aria-hidden="true"><use href="#phone-front" /></svg>
                 </div>
-                <div class="col-md-6 col-lg-5 text-pad">
-                  <h2 class="fs-3 fw-normal">Display</h2>
-                  <p>Placeholder text about the screen.</p>
-                  <p>More placeholder text about the screen.</p>
-                  <p>A closing line about the screen.</p>
+                <div class="col-md-6 col-lg-5 slide-text">
+                  <h2>A screen that stays out of the way</h2>
+                  <p>A 6.5-inch OLED with a 120 Hz refresh rate. Scrolling stays smooth, and the slim frame keeps your attention on what you are reading.</p>
                 </div>
               </div>
             </div>
           </div>
 
           <div class="carousel-item">
-            <div class="second-container">
+            <div class="slide-panel">
               <div class="row mx-0 align-items-center">
-                <div class="col-md-6 col-lg-5 text-pad features-text">
-                  <h2 class="fs-3 fw-normal">Camera</h2>
-                  <p>A camera tagline.</p>
-                  <p>Placeholder text about the camera.</p>
+                <div class="col-md-6 col-lg-5 offset-lg-1 slide-text">
+                  <h2>Three cameras, one loop</h2>
+                  <p>Main, ultra-wide and 3x telephoto cameras sit inside a single ring in the middle of the back, so the phone rests level on a table.</p>
                 </div>
-                <div class="col-md-6 pic-pad">
-                  <img src="images/features2.jpg" alt="Placeholder image" class="w-100">
+                <div class="col-md-6 text-center">
+                  <svg class="slide-art wide-art" viewBox="0 0 300 300" aria-hidden="true">
+                    <circle cx="150" cy="150" r="140" fill="#111418" stroke="#4fd1c5" stroke-width="8" />
+                    <g fill="#05070a" stroke="#3a4150" stroke-width="10">
+                      <circle cx="150" cy="84" r="42" />
+                      <circle cx="92" cy="186" r="42" />
+                      <circle cx="208" cy="186" r="42" />
+                    </g>
+                    <g fill="#2f5c8a">
+                      <circle cx="150" cy="84" r="17" />
+                      <circle cx="92" cy="186" r="17" />
+                      <circle cx="208" cy="186" r="17" />
+                    </g>
+                    <g fill="#ffffff" opacity="0.7">
+                      <circle cx="158" cy="76" r="5" />
+                      <circle cx="100" cy="178" r="5" />
+                      <circle cx="216" cy="178" r="5" />
+                    </g>
+                    <circle cx="150" cy="154" r="11" fill="#f5e6b3" />
+                  </svg>
                 </div>
               </div>
             </div>
           </div>
 
           <div class="carousel-item">
-            <div class="second-container">
+            <div class="slide-panel">
               <div class="row mx-0 align-items-center">
-                <div class="col-md-6 pic-pad">
-                  <img src="images/features3.jpg" alt="Placeholder image" class="w-100">
+                <div class="col-md-6 text-center">
+                  <svg class="slide-art wide-art" viewBox="0 0 300 300" aria-hidden="true">
+                    <circle cx="150" cy="150" r="125" fill="none" stroke="#232a36" stroke-width="22" />
+                    <circle cx="150" cy="150" r="125" fill="none" stroke="#4fd1c5" stroke-width="22" stroke-linecap="round" stroke-dasharray="640 786" transform="rotate(-90 150 150)" />
+                    <path d="M168 66 L112 162 H146 L132 234 L190 134 H154 Z" fill="#f08a6e" />
+                  </svg>
                 </div>
-                <div class="col-md-6 col-lg-5 text-pad">
-                  <h2 class="fs-3 fw-normal">Frame</h2>
-                  <p>Placeholder text about the frame.</p>
+                <div class="col-md-6 col-lg-5 slide-text">
+                  <h2>Power for the long day</h2>
+                  <p>A 5,000 mAh battery with 45 W charging. Plug in over breakfast and leave with most of the day covered.</p>
                 </div>
               </div>
             </div>
@@ -109,48 +191,92 @@
       </div>
     </section>
 
-    <section id="pricing" class="third-container">
-      <div class="row mx-0">
-        <div class="col-md-5 text-center">
-          <img src="images/phone.png" alt="" class="price-img mb-5">
+    <section id="colours" class="section-pad light-panel text-center">
+      <div class="container" data-reveal>
+        <h2>Pick your colour</h2>
+        <svg class="phone picker-phone" viewBox="0 0 220 440" aria-hidden="true"><use href="#phone-back" /></svg>
+        <fieldset class="swatches">
+          <legend class="visually-hidden">Phone colour</legend>
+          <label class="swatch"><input type="radio" name="colour" value="lagoon" checked> Lagoon</label>
+          <label class="swatch"><input type="radio" name="colour" value="graphite"> Graphite</label>
+          <label class="swatch"><input type="radio" name="colour" value="coral"> Coral</label>
+          <label class="swatch"><input type="radio" name="colour" value="sand"> Sand</label>
+        </fieldset>
+        <p class="mb-0" role="status">Selected colour: <strong class="colour-name">Lagoon</strong></p>
+      </div>
+    </section>
+
+    <section id="specs" class="section-pad">
+      <div class="container" data-reveal>
+        <h2 class="text-center mb-4">Specifications</h2>
+        <dl class="row spec-grid">
+          <div class="col-sm-6 col-lg-4"><dt>Display</dt><dd>6.5-inch OLED, 120 Hz</dd></div>
+          <div class="col-sm-6 col-lg-4"><dt>Cameras</dt><dd>50 MP main, 12 MP ultra-wide, 8 MP 3x telephoto</dd></div>
+          <div class="col-sm-6 col-lg-4"><dt>Battery</dt><dd>5,000 mAh, 45 W wired charging</dd></div>
+          <div class="col-sm-6 col-lg-4"><dt>Memory and storage</dt><dd>12 GB RAM, 256 GB storage</dd></div>
+          <div class="col-sm-6 col-lg-4"><dt>Build</dt><dd>Recycled aluminium frame, matte glass back</dd></div>
+          <div class="col-sm-6 col-lg-4"><dt>Weight</dt><dd>189 g</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="compare" class="section-pad light-panel">
+      <div class="container" data-reveal>
+        <h2 class="text-center mb-4">Compare the range</h2>
+        <div class="table-responsive">
+          <table class="table compare-table">
+            <caption class="visually-hidden">Quillume Loop compared with Quillume Loop Lite</caption>
+            <thead>
+              <tr>
+                <th scope="col">Feature</th>
+                <th scope="col">Loop</th>
+                <th scope="col">Loop Lite</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Display</th><td>6.5-inch, 120 Hz</td><td>6.3-inch, 90 Hz</td></tr>
+              <tr><th scope="row">Cameras</th><td>Three</td><td>Two</td></tr>
+              <tr><th scope="row">Battery</th><td>5,000 mAh</td><td>4,500 mAh</td></tr>
+              <tr><th scope="row">Charging</th><td>45 W</td><td>25 W</td></tr>
+              <tr><th scope="row">Storage</th><td>256 GB</td><td>128 GB</td></tr>
+              <tr><th scope="row">Price</th><td>$649</td><td>$449</td></tr>
+            </tbody>
+          </table>
         </div>
-        <div class="col-md-7 col-lg-6 fs-4 price-details">
-          <h2 class="fs-1 fw-normal">Brand Concept Phone</h2>
-          <p>12GB+256GB, Black</p>
-          <p>$999</p>
-          <hr class="third my-5">
-          <ul class="third fs-6">
-            <li>Save up to $100 with Exchange</li>
-            <li>Cover your phone's screen against accidental &amp; liquid damage with Screen Cover. 2 claims per year!</li>
-            <li>Get a free membership</li>
-          </ul>
-          <hr class="third my-5">
-          <ul class="row third perks fs-6">
-            <li class="col-sm-6 mb-3"><img src="images/tick.png" alt="" width="20" height="20"> Compare</li>
-            <li class="col-sm-6 mb-3"><img src="images/tick.png" alt="" width="20" height="20"> Free Delivery</li>
-            <li class="col-sm-6 mb-3"><img src="images/tick.png" alt="" width="20" height="20"> 10-Day Replacement Policy</li>
-            <li class="col-sm-6 mb-3"><img src="images/tick.png" alt="" width="20" height="20"> Exchange</li>
-          </ul>
-          <hr class="third my-5">
-          <button type="button" class="btn btn-dark third btn-lg" id="buy-now">Buy Now</button>
-          <p class="fs-6 mt-3" id="buy-message" role="status"></p>
-          <hr class="third my-5">
+      </div>
+    </section>
+
+    <section id="pricing" class="section-pad">
+      <div class="container" data-reveal>
+        <div class="row align-items-center">
+          <div class="col-md-5 text-center">
+            <svg class="phone picker-phone" viewBox="0 0 220 440" aria-hidden="true"><use href="#phone-back" /></svg>
+          </div>
+          <div class="col-md-7">
+            <h2 class="display-6">Quillume Loop</h2>
+            <p class="fs-5">12 GB + 256 GB, <span class="colour-name">Lagoon</span></p>
+            <p class="fs-3">$649</p>
+            <hr>
+            <ul class="row perks">
+              <li class="col-sm-6">Free delivery</li>
+              <li class="col-sm-6">10-day replacement</li>
+              <li class="col-sm-6">1-year warranty</li>
+              <li class="col-sm-6">Trade-in offer</li>
+            </ul>
+            <hr>
+            <button type="button" class="btn btn-dark btn-lg w-100" id="buy-now">Buy Now</button>
+            <p class="mt-3 mb-0" id="buy-message" role="status"></p>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer id="copyright">
-    <hr>
-    <ul class="list-inline mb-0">
-      <li class="list-inline-item mx-3"><a class="social" href="#" aria-label="Twitter"><i class="fab fa-twitter" aria-hidden="true"></i></a></li>
-      <li class="list-inline-item mx-3"><a class="social" href="#" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a></li>
-      <li class="list-inline-item mx-3"><a class="social" href="#" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a></li>
-      <li class="list-inline-item mx-3"><a class="social" href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i></a></li>
-    </ul>
-    <p class="mt-4 px-3">This is a practice project, and nothing on it is for sale.</p>
-    <p>Made by Syed Ahamed</p>
-    <hr>
+  <footer class="top">
+    <div class="container">
+      <p>Quillume and the Quillume Loop are made up for this practice project. Prices, specifications and offers are not real, and nothing is for sale.</p>
+      <p class="mb-0">Made by Syed Ahamed</p>
+    </div>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous"></script>

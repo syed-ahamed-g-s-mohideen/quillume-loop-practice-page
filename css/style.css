@@ -1,3 +1,19 @@
+:root {
+  --phone-body: #1f7a82;
+  --phone-edge: #4fd1c5;
+}
+:root[data-colour="graphite"] {
+  --phone-body: #2f3237;
+  --phone-edge: #7b818c;
+}
+:root[data-colour="coral"] {
+  --phone-body: #d9604f;
+  --phone-edge: #f7a392;
+}
+:root[data-colour="sand"] {
+  --phone-body: #a88f66;
+  --phone-edge: #dcc9a3;
+}
 html {
   scroll-padding-top: 82px;
 }
@@ -9,82 +25,179 @@ html {
   padding: 8px 16px;
   background-color: #ffffff;
 }
-.top {
-  background-color: #000000;
+.svg-library {
+  position: absolute;
 }
-.first-container {
-  background-color: #FBFBFD;
-  padding: 140px 0 48px;
+.top {
+  background-color: #0b0d12;
+}
+.hero {
+  color: #ffffff;
+  background: radial-gradient(circle at 75% 40%, #16414b, #0b0d12 65%);
+  padding: 130px 0 56px;
 }
 .hero-text {
   text-align: center;
+  margin-bottom: 32px;
 }
-.main-img {
-  width: 80%;
-  max-width: 420px;
+.hero-note {
+  color: #aab3c2;
+  font-size: 0.9rem;
+}
+.phone {
+  width: 100%;
+  max-width: 220px;
   height: auto;
+  aspect-ratio: 1 / 2;
 }
-.second-container {
+.phone-pair {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+}
+.phone-pair .phone {
+  width: 45%;
+}
+.phone-pair .phone:last-child {
+  margin-top: 48px;
+}
+.slide-panel {
   color: #ffffff;
   background-color: #000000;
-  min-height: 640px;
+  min-height: 680px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding: 48px 44px;
 }
-.pic-pad,
-.text-pad {
-  padding-top: 16px;
-  padding-bottom: 16px;
+.slide-art {
+  max-width: 190px;
+}
+.wide-art {
+  width: 80%;
+  max-width: 300px;
+  height: auto;
+  aspect-ratio: 1;
+}
+.slide-text {
+  padding-top: 24px;
+  padding-bottom: 24px;
 }
 .carousel-control-prev,
 .carousel-control-next {
   width: 48px;
 }
-.price-img {
-  width: 80%;
-  max-width: 420px;
-  height: auto;
+.section-pad {
+  padding: 64px 0;
 }
-.price-details {
-  background-color: #FBFBFD;
-  padding: 48px 24px 0;
+.light-panel {
+  background-color: #f4f6f8;
 }
-/* phone.png has more empty space on its right side than on its left */
-.main-img,
-.price-img {
-  transform: translateX(8.5%);
+.picker-phone {
+  max-width: 200px;
+  margin: 16px 0;
 }
-.third {
-  width: 90%;
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.swatch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 2px solid #c6ccd5;
+  border-radius: 999px;
+  background-color: #ffffff;
+  cursor: pointer;
+}
+.swatch input {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border-radius: 50%;
+}
+.swatch input[value="lagoon"] {
+  background-color: #1f7a82;
+}
+.swatch input[value="graphite"] {
+  background-color: #2f3237;
+}
+.swatch input[value="coral"] {
+  background-color: #d9604f;
+}
+.swatch input[value="sand"] {
+  background-color: #a88f66;
+}
+.swatch input:checked {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #0b0d12;
+}
+.swatch:focus-within {
+  outline: 3px solid #0d6efd;
+  outline-offset: 2px;
+}
+.spec-grid > div {
+  margin-bottom: 24px;
+}
+.spec-grid dt {
+  border-top: 3px solid var(--phone-body);
+  padding-top: 12px;
+}
+.spec-grid dd {
+  color: #4a5160;
+}
+.compare-table {
+  text-align: center;
+  background-color: #ffffff;
 }
 .perks {
   list-style: none;
   padding-left: 0;
-  margin-left: 0;
 }
 .perks li {
-  padding-left: 0;
+  margin-bottom: 8px;
+}
+.perks li::before {
+  content: "✓";
+  margin-right: 8px;
+  font-weight: 700;
 }
 footer {
+  color: #c9d0dc;
   text-align: center;
-  padding: 25px 0;
+  padding: 32px 0;
 }
-.social {
-  display: inline-block;
-  min-width: 44px;
-  font-size: 2rem;
-  color: #000;
+
+/* Sections fade in as they are scrolled to; index.js adds these classes */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
 }
-.social:hover,
-.social:focus {
-  color: #444;
+.reveal.shown {
+  opacity: 1;
+  transform: none;
 }
 
 @media (min-width: 768px) {
+  .hero-text {
+    text-align: left;
+    margin-bottom: 0;
+  }
+  .slide-panel {
+    min-height: 640px;
+    padding: 80px 64px 48px;
+  }
+}
+
+@media (min-width: 992px) {
   html {
-    scroll-padding-top: 100px;
+    scroll-padding-top: 92px;
   }
   .nav-item {
     display: flex;
@@ -95,28 +208,5 @@ footer {
     content: "|" / "";
     color: #ffffff;
     padding: 0 0.75rem;
-  }
-  .first-container {
-    padding: 15% 0 10%;
-  }
-  .hero-text {
-    text-align: left;
-    padding-left: 10.5%;
-  }
-  .second-container {
-    min-height: 800px;
-    padding: 110px 64px 48px;
-  }
-  .price-img {
-    margin-top: 135px;
-  }
-  .price-details {
-    padding: 48px 48px 0;
-  }
-}
-
-@media (min-width: 992px) {
-  .features-text {
-    padding-right: 8%;
   }
 }
