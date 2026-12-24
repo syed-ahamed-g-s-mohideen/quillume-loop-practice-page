@@ -23,14 +23,19 @@
         <stop offset="1" stop-color="#f08a6e" />
       </linearGradient>
       <clipPath id="screen-shape">
-        <rect x="18" y="13" width="184" height="414" rx="27" />
+        <use href="#screen" />
       </clipPath>
+      <rect id="screen" x="18" y="13" width="184" height="414" rx="27" />
+      <rect id="side-button" x="208" y="150" width="8" height="44" rx="3" fill="var(--phone-edge)" />
+      <rect id="volume-button" x="4" y="120" width="8" height="60" rx="3" fill="var(--phone-edge)" />
+      <rect id="phone-shell" x="10" y="5" width="200" height="430" rx="34" fill="var(--phone-body)" stroke="var(--phone-edge)" stroke-width="4" />
+      <text id="brand-mark" x="110" y="392" text-anchor="middle" font-size="17" letter-spacing="4" fill="#ffffff" opacity="0.8">QUILLUME</text>
     </defs>
 
     <symbol id="phone-back" viewBox="0 0 220 440">
-      <rect x="4" y="120" width="8" height="60" rx="3" fill="var(--phone-edge)" />
-      <rect x="208" y="150" width="8" height="44" rx="3" fill="var(--phone-edge)" />
-      <rect x="10" y="5" width="200" height="430" rx="34" fill="var(--phone-body)" stroke="var(--phone-edge)" stroke-width="4" />
+      <use href="#volume-button" />
+      <use href="#side-button" />
+      <use href="#phone-shell" />
       <path d="M44 7 H110 L40 433 H38 C22 433 12 420 12 401 V41 C12 20 24 7 44 7 Z" fill="#ffffff" opacity="0.07" />
       <circle cx="110" cy="112" r="68" fill="#111418" stroke="var(--phone-edge)" stroke-width="7" />
       <g fill="#05070a" stroke="#3a4150" stroke-width="5">
@@ -44,12 +49,12 @@
         <circle cx="138" cy="130" r="7" />
       </g>
       <circle cx="110" cy="116" r="6" fill="#f5e6b3" />
-      <text x="110" y="392" text-anchor="middle" font-size="17" letter-spacing="4" fill="#ffffff" opacity="0.8">QUILLUME</text>
+      <use href="#brand-mark" />
     </symbol>
 
     <symbol id="phone-back-lite" viewBox="0 0 220 440">
-      <rect x="208" y="150" width="8" height="44" rx="3" fill="var(--phone-edge)" />
-      <rect x="10" y="5" width="200" height="430" rx="34" fill="var(--phone-body)" stroke="var(--phone-edge)" stroke-width="4" />
+      <use href="#side-button" />
+      <use href="#phone-shell" />
       <circle cx="110" cy="112" r="56" fill="#111418" stroke="var(--phone-edge)" stroke-width="7" />
       <g fill="#05070a" stroke="#3a4150" stroke-width="5">
         <circle cx="86" cy="112" r="20" />
@@ -60,13 +65,13 @@
         <circle cx="134" cy="112" r="7" />
       </g>
       <circle cx="110" cy="146" r="5" fill="#f5e6b3" />
-      <text x="110" y="392" text-anchor="middle" font-size="17" letter-spacing="4" fill="#ffffff" opacity="0.8">QUILLUME</text>
+      <use href="#brand-mark" />
     </symbol>
 
     <symbol id="phone-back-pro" viewBox="0 0 220 440">
-      <rect x="4" y="120" width="8" height="60" rx="3" fill="var(--phone-edge)" />
-      <rect x="208" y="150" width="8" height="44" rx="3" fill="var(--phone-edge)" />
-      <rect x="10" y="5" width="200" height="430" rx="34" fill="var(--phone-body)" stroke="var(--phone-edge)" stroke-width="4" />
+      <use href="#volume-button" />
+      <use href="#side-button" />
+      <use href="#phone-shell" />
       <circle cx="110" cy="122" r="82" fill="#111418" stroke="var(--phone-edge)" stroke-width="7" />
       <g fill="#05070a" stroke="#3a4150" stroke-width="5">
         <circle cx="110" cy="78" r="22" />
@@ -81,13 +86,13 @@
         <circle cx="110" cy="166" r="8" />
       </g>
       <circle cx="110" cy="122" r="7" fill="#f5e6b3" />
-      <text x="110" y="392" text-anchor="middle" font-size="17" letter-spacing="4" fill="#ffffff" opacity="0.8">QUILLUME</text>
+      <use href="#brand-mark" />
     </symbol>
 
     <symbol id="phone-front" viewBox="0 0 220 440">
-      <rect x="208" y="150" width="8" height="44" rx="3" fill="var(--phone-edge)" />
-      <rect x="10" y="5" width="200" height="430" rx="34" fill="var(--phone-body)" stroke="var(--phone-edge)" stroke-width="4" />
-      <rect x="18" y="13" width="184" height="414" rx="27" fill="url(#wallpaper)" />
+      <use href="#side-button" />
+      <use href="#phone-shell" />
+      <use href="#screen" fill="url(#wallpaper)" />
       <g clip-path="url(#screen-shape)" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.3">
         <circle cx="170" cy="340" r="50" />
         <circle cx="170" cy="340" r="90" />
@@ -157,22 +162,11 @@
       </div>
     </section>
 
-    <section id="spin" class="stunt spin" aria-labelledby="spin-title">
+    <section id="spin" class="stunt" aria-labelledby="spin-title">
       <div class="stage">
         <h2 id="spin-title">Every side of the Loop</h2>
         <div class="scene" aria-hidden="true">
           <div class="phone-3d" id="phone-3d">
-            <div class="slice" style="--z: -5"></div>
-            <div class="slice" style="--z: -4"></div>
-            <div class="slice" style="--z: -3"></div>
-            <div class="slice" style="--z: -2"></div>
-            <div class="slice" style="--z: -1"></div>
-            <div class="slice" style="--z: 0"></div>
-            <div class="slice" style="--z: 1"></div>
-            <div class="slice" style="--z: 2"></div>
-            <div class="slice" style="--z: 3"></div>
-            <div class="slice" style="--z: 4"></div>
-            <div class="slice" style="--z: 5"></div>
             <div class="side side-left"></div>
             <div class="side side-right"></div>
             <svg class="face face-front" viewBox="0 0 220 440"><use href="#phone-front" /></svg>
@@ -180,7 +174,7 @@
           </div>
           <div class="floor-shadow"></div>
         </div>
-        <ul class="captions">
+        <ul class="list-unstyled captions">
           <li class="current"><strong>A clear front.</strong> A 6.5-inch screen with one small camera hole.</li>
           <li><strong>A slim side.</strong> A recycled aluminium frame you can grip.</li>
           <li><strong>The loop.</strong> Three cameras inside a single ring.</li>
@@ -222,21 +216,21 @@
                   <svg class="slide-art wide-art" viewBox="0 0 300 300" aria-hidden="true">
                     <circle cx="150" cy="150" r="140" fill="#111418" stroke="#4fd1c5" stroke-width="8" />
                     <g class="lens-ring">
-                    <g fill="#05070a" stroke="#3a4150" stroke-width="10">
-                      <circle cx="150" cy="84" r="42" />
-                      <circle cx="92" cy="186" r="42" />
-                      <circle cx="208" cy="186" r="42" />
-                    </g>
-                    <g fill="#2f5c8a">
-                      <circle cx="150" cy="84" r="17" />
-                      <circle cx="92" cy="186" r="17" />
-                      <circle cx="208" cy="186" r="17" />
-                    </g>
-                    <g fill="#ffffff" opacity="0.7">
-                      <circle cx="158" cy="76" r="5" />
-                      <circle cx="100" cy="178" r="5" />
-                      <circle cx="216" cy="178" r="5" />
-                    </g>
+                      <g fill="#05070a" stroke="#3a4150" stroke-width="10">
+                        <circle cx="150" cy="84" r="42" />
+                        <circle cx="92" cy="186" r="42" />
+                        <circle cx="208" cy="186" r="42" />
+                      </g>
+                      <g fill="#2f5c8a">
+                        <circle cx="150" cy="84" r="17" />
+                        <circle cx="92" cy="186" r="17" />
+                        <circle cx="208" cy="186" r="17" />
+                      </g>
+                      <g fill="#ffffff" opacity="0.7">
+                        <circle cx="158" cy="76" r="5" />
+                        <circle cx="100" cy="178" r="5" />
+                        <circle cx="216" cy="178" r="5" />
+                      </g>
                     </g>
                     <circle cx="150" cy="154" r="11" fill="#f5e6b3" />
                   </svg>
@@ -302,7 +296,7 @@
             <svg class="layer" style="--level: 2" viewBox="0 0 220 440"><use href="#phone-front" /></svg>
           </div>
         </div>
-        <ul class="captions">
+        <ul class="list-unstyled captions">
           <li class="current"><strong>Built in layers.</strong> Keep scrolling to take it apart.</li>
           <li><strong>Display and frame.</strong> The 120 Hz panel sits in an aluminium ring.</li>
           <li><strong>Board and battery.</strong> A compact board leaves room for 5,000 mAh.</li>
@@ -315,7 +309,7 @@
       <div class="container">
         <h2 data-reveal class="text-center mb-2">What's new</h2>
         <p data-reveal class="text-center text-muted mb-4">Quillume Loop compared with the first-generation Loop</p>
-        <ul class="row upgrades">
+        <ul class="row list-unstyled upgrades">
           <li class="col-6 col-lg-3" data-reveal><div class="upgrade"><h3>Battery</h3><p class="now"><span class="count" data-from="4300" data-to="5000">5,000</span> mAh</p><p class="before">was 4,300 mAh</p></div></li>
           <li class="col-6 col-lg-3" data-reveal><div class="upgrade"><h3>Charging</h3><p class="now"><span class="count" data-from="30" data-to="45">45</span> W</p><p class="before">was 30 W</p></div></li>
           <li class="col-6 col-lg-3" data-reveal><div class="upgrade"><h3>Refresh rate</h3><p class="now"><span class="count" data-from="90" data-to="120">120</span> Hz</p><p class="before">was 90 Hz</p></div></li>
@@ -349,7 +343,7 @@
               <h3>Loop Lite</h3>
               <p class="price">$449</p>
               <p>8 GB + 128 GB</p>
-              <ul>
+              <ul class="list-unstyled">
                 <li>6.3-inch, 90 Hz screen</li>
                 <li>Two cameras</li>
                 <li>4,500 mAh, 25 W</li>
@@ -363,7 +357,7 @@
               <h3>Loop</h3>
               <p class="price">$649</p>
               <p>12 GB + 256 GB</p>
-              <ul>
+              <ul class="list-unstyled">
                 <li>6.5-inch, 120 Hz screen</li>
                 <li>Adds a 3x telephoto camera</li>
                 <li>5,000 mAh, 45 W</li>
@@ -377,7 +371,7 @@
               <h3>Loop Pro</h3>
               <p class="price">$849</p>
               <p>16 GB + 512 GB</p>
-              <ul>
+              <ul class="list-unstyled">
                 <li>6.7-inch, 120 Hz screen</li>
                 <li>Adds a macro camera</li>
                 <li>5,500 mAh, 80 W</li>
@@ -501,7 +495,7 @@
             <svg class="phone picker-phone" viewBox="0 0 220 440" aria-hidden="true"><use id="buy-phone" href="#phone-back" /></svg>
           </div>
           <div class="col-md-7" data-reveal>
-            <h2 data-reveal class="display-6" id="buy-name">Quillume Loop</h2>
+            <h2 class="display-6" id="buy-name">Quillume Loop</h2>
             <fieldset class="swatches models-choice">
               <legend class="visually-hidden">Model</legend>
               <label class="swatch"><input type="radio" name="model" value="lite" data-name="Quillume Loop Lite" data-config="8 GB + 128 GB" data-price="$449" data-art="#phone-back-lite"> Lite</label>
@@ -511,7 +505,7 @@
             <p class="fs-5"><span id="buy-config">12 GB + 256 GB</span>, <span class="colour-name">Lagoon</span></p>
             <p class="fs-3" id="buy-price">$649</p>
             <hr>
-            <ul class="row perks">
+            <ul class="row list-unstyled perks">
               <li class="col-sm-6">Free delivery</li>
               <li class="col-sm-6">10-day replacement</li>
               <li class="col-sm-6">1-year warranty</li>
@@ -526,7 +520,7 @@
     </section>
   </main>
 
-  <footer class="top">
+  <footer>
     <div class="container">
       <p>Quillume and the Quillume Loop are made up for this practice project. Prices, specifications and offers are not real, and nothing is for sale.</p>
       <p class="mb-0">Made by Syed Ahamed</p>

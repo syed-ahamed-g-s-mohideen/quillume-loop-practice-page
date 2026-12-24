@@ -1,16 +1,29 @@
 :root {
+  --ink: #0b0d12;
+  --accent: #4fd1c5;
+  --warm: #f08a6e;
+  --panel: #f4f6f8;
+  --text-soft: #4a5160;
+  --text-muted: #5c656e;
+}
+/* The phone's colours, set on the page by the picker and on each swatch for its own dot */
+:root,
+.swatch input[value="lagoon"] {
   --phone-body: #1f7a82;
   --phone-edge: #4fd1c5;
 }
-:root[data-colour="graphite"] {
+:root[data-colour="graphite"],
+.swatch input[value="graphite"] {
   --phone-body: #2f3237;
   --phone-edge: #7b818c;
 }
-:root[data-colour="coral"] {
+:root[data-colour="coral"],
+.swatch input[value="coral"] {
   --phone-body: #d9604f;
   --phone-edge: #f7a392;
 }
-:root[data-colour="sand"] {
+:root[data-colour="sand"],
+.swatch input[value="sand"] {
   --phone-body: #a88f66;
   --phone-edge: #dcc9a3;
 }
@@ -28,13 +41,11 @@ html {
 .svg-library {
   position: absolute;
 }
-.top {
-  background-color: #0b0d12;
-}
 .hero {
   color: #ffffff;
-  background: radial-gradient(circle at 75% 40%, #16414b, #0b0d12 65%);
+  background: radial-gradient(circle at 75% 40%, #16414b, var(--ink) 65%);
   padding: 130px 0 56px;
+  overflow: hidden;
 }
 .hero-text {
   text-align: center;
@@ -55,6 +66,9 @@ html {
   justify-content: center;
   align-items: center;
   gap: 24px;
+  /* Leans towards the pointer */
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.2s ease-out;
 }
 .slide-panel {
   color: #ffffff;
@@ -86,7 +100,7 @@ html {
   padding: 64px 0;
 }
 .light-panel {
-  background-color: #f4f6f8;
+  background-color: var(--panel);
 }
 .picker-phone {
   max-width: 200px;
@@ -116,20 +130,11 @@ html {
   margin: 0;
   border-radius: 50%;
 }
-.swatch input[value="lagoon"] {
-  background-color: #1f7a82;
-}
-.swatch input[value="graphite"] {
-  background-color: #2f3237;
-}
-.swatch input[value="coral"] {
-  background-color: #d9604f;
-}
-.swatch input[value="sand"] {
-  background-color: #a88f66;
+.swatch input[name="colour"] {
+  background-color: var(--phone-body);
 }
 .swatch input:checked {
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #0b0d12;
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--ink);
 }
 .swatch:focus-within {
   outline: 3px solid #0d6efd;
@@ -143,16 +148,12 @@ html {
   padding-top: 12px;
 }
 .spec-grid dd {
-  color: #4a5160;
+  color: var(--text-soft);
 }
 .compare-table {
   text-align: center;
   background-color: #ffffff;
   font-size: 0.85rem;
-}
-.upgrades {
-  list-style: none;
-  padding-left: 0;
 }
 .upgrades li {
   margin-bottom: 24px;
@@ -161,12 +162,12 @@ html {
   height: 100%;
   padding: 20px 12px;
   border-radius: 16px;
-  background-color: #f4f6f8;
+  background-color: var(--panel);
   text-align: center;
 }
 .upgrade h3 {
   font-size: 1rem;
-  color: #4a5160;
+  color: var(--text-soft);
 }
 .upgrade .now {
   margin-bottom: 4px;
@@ -175,7 +176,7 @@ html {
 }
 .upgrade .before {
   margin-bottom: 0;
-  color: #6c757d;
+  color: var(--text-muted);
   font-size: 0.875rem;
 }
 .model-card,
@@ -194,11 +195,7 @@ html {
   text-align: center;
 }
 .model-card.featured {
-  border: 2px solid #0b0d12;
-}
-.model-card ul {
-  list-style: none;
-  padding-left: 0;
+  border: 2px solid var(--ink);
 }
 .model-card .btn {
   margin-top: auto;
@@ -206,6 +203,7 @@ html {
 .model-phone {
   max-width: 110px;
   margin-bottom: 16px;
+  transition: transform 0.6s ease;
 }
 .price {
   font-size: 1.75rem;
@@ -215,7 +213,7 @@ html {
   color: #9a6700;
 }
 .rating {
-  color: #4a5160;
+  color: var(--text-soft);
   font-size: 0.875rem;
 }
 .review figcaption {
@@ -233,11 +231,7 @@ html {
   border: 2px solid #6c757d;
 }
 .models-choice .swatch input:checked {
-  background-color: #0b0d12;
-}
-.perks {
-  list-style: none;
-  padding-left: 0;
+  background-color: var(--ink);
 }
 .perks li {
   margin-bottom: 8px;
@@ -249,6 +243,7 @@ html {
 }
 footer {
   color: #c9d0dc;
+  background-color: var(--ink);
   text-align: center;
   padding: 32px 0 64px;
 }
@@ -303,8 +298,8 @@ footer {
   color: #ffffff;
 }
 .site-nav .navbar-nav .nav-cta.nav-link {
-  background-color: #4fd1c5;
-  color: #0b0d12;
+  background-color: var(--accent);
+  color: var(--ink);
   font-weight: 600;
   text-align: center;
 }
@@ -330,15 +325,12 @@ footer {
   top: 0;
   width: 100%;
   height: 3px;
-  background: linear-gradient(90deg, #4fd1c5, #f08a6e);
+  background: linear-gradient(90deg, var(--accent), var(--warm));
   transform: scaleX(var(--progress, 0));
   transform-origin: left;
 }
 
 /* Hero */
-.hero {
-  overflow: hidden;
-}
 .hero-text > * {
   animation: rise 0.9s ease both;
 }
@@ -360,8 +352,11 @@ footer {
   margin-top: 48px;
   animation-name: from-right;
 }
-.phone-slot .phone {
+.phone-slot .phone,
+.picker-phone {
   animation: float 6s ease-in-out infinite;
+}
+.phone-slot .phone {
   filter: drop-shadow(0 24px 24px rgba(0, 0, 0, 0.45));
 }
 .phone-slot:last-child .phone {
@@ -378,15 +373,17 @@ footer {
 .carousel-item.active .slide-art {
   animation: zoom-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both, float 6s ease-in-out 0.9s infinite;
 }
-.lens-ring {
+.lens-ring,
+.bolt {
   transform-origin: 150px 150px;
+}
+.lens-ring {
   animation: spin 18s linear infinite;
 }
 .carousel-item.active .charge-ring {
   animation: charge 2.4s ease-out both;
 }
 .bolt {
-  transform-origin: 150px 150px;
   animation: pulse 1.8s ease-in-out infinite;
 }
 #feature-carousel .carousel-indicators [data-bs-target] {
@@ -398,7 +395,7 @@ footer {
   content: "";
   display: block;
   height: 100%;
-  background-color: #4fd1c5;
+  background-color: var(--accent);
   animation: fill 5s linear both;
 }
 
@@ -429,17 +426,8 @@ footer {
 .btn:hover {
   transform: translateY(-2px);
 }
-.model-phone {
-  transition: transform 0.6s ease;
-}
 .model-card:hover .model-phone {
   transform: rotate(-6deg) scale(1.08);
-}
-.picker-phone {
-  animation: float 6s ease-in-out infinite;
-}
-.picker-phone use {
-  transition: fill 0.4s ease;
 }
 
 .motion-toggle {
@@ -487,10 +475,8 @@ footer {
   text-align: center;
 }
 .captions {
-  list-style: none;
   max-width: 420px;
   margin: 0;
-  padding: 0;
   text-align: center;
 }
 .captions li {
@@ -528,11 +514,15 @@ footer {
   transform-style: preserve-3d;
   transform: rotateY(var(--turn, -30deg)) rotateX(var(--lean, 6deg));
 }
-.face {
+/* Drawings stacked on top of each other */
+.face,
+.layer {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+.face {
   backface-visibility: hidden;
 }
 .face-front {
@@ -596,18 +586,8 @@ footer {
   transform: rotateX(56deg) rotateZ(-38deg);
 }
 .layer {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
   transform: translateZ(calc(var(--level) * var(--spread, 0.5) * var(--height) * 0.2));
   filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.5));
-}
-
-/* Hero phones lean towards the pointer */
-.phone-pair {
-  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-  transition: transform 0.2s ease-out;
 }
 
 @keyframes rise {
@@ -680,9 +660,6 @@ footer {
     min-height: 640px;
     padding: 80px 64px 48px;
   }
-}
-
-@media (min-width: 768px) {
   .model-card ul {
     min-height: 90px;
   }
@@ -717,7 +694,6 @@ footer {
 }
 
 /* Bootstrap's muted grey is too faint on the light panels */
-.light-panel .text-muted,
-.upgrade .before {
-  color: #5c656e !important;
+.light-panel .text-muted {
+  color: var(--text-muted) !important;
 }

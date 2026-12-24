@@ -24,6 +24,9 @@ A landing page for a made-up phone, built to practise front-end layout.
 
 HTML, CSS, JavaScript and [Bootstrap 5.1](https://getbootstrap.com/docs/5.1/), loaded from a CDN. All artwork is inline SVG.
 
+The behaviour is in `index.js`, one JSDoc-commented function per job (`npm run lint` checks the comments). Shared
+colours are custom properties in `css/style.css`, and the phone drawings reuse their common parts.
+
 ## Run it
 
 There is no build step. Open `index.html` in a browser, or serve the folder:
@@ -72,6 +75,6 @@ branches, functions or lines fall below 100% (`.nycrc.json`). The latest report:
 
 | File | Statements | Branches | Functions | Lines |
 |---|---|---|---|---|
-| `index.js` | 100% (133/133) | 100% (50/50) | 100% (33/33) | 100% (123/123) |
+| `index.js` | 100% (145/145) | 100% (48/48) | 100% (39/39) | 100% (129/129) |
 
 It covers the page's own script, measured by the Cypress suite. HTML, CSS and Bootstrap are not measured.

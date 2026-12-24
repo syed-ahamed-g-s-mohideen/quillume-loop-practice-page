@@ -1,6 +1,5 @@
-# The site's own files keep their style
+# The page's markup and styles are formatted by hand
 index.html
-index.js
 css/
 package-lock.json
 playwright-report/

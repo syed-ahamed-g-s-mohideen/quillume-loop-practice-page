@@ -13,10 +13,15 @@ import tseslint from 'typescript-eslint';
 const TEST_BLOCKS = 'ExpressionStatement > CallExpression[callee.name=/^(it|before|beforeEach|after|afterEach)$/]';
 
 export default defineConfig(
-    // index.js is the site's own script and keeps its own style.
-    { ignores: ['index.js', 'coverage', '.nyc_output', 'playwright-report', 'test-results', 'cypress/{attempts,downloads,results,screenshots}/'] },
+    { ignores: ['coverage', '.nyc_output', 'playwright-report', 'test-results', 'cypress/{attempts,downloads,results,screenshots}/'] },
     js.configs.recommended,
     { languageOptions: { globals: globals.node } },
+    {
+        // The page's own script runs in the browser as a plain script, after Bootstrap.
+        files: ['index.js'],
+        extends: [jsdoc.configs['flat/recommended-error']],
+        languageOptions: { sourceType: 'script', globals: { ...globals.browser, bootstrap: 'readonly' } },
+    },
     {
         files: ['cypress/{support,tests}/**/*.js'],
         extends: [cypress.configs.recommended, jsdoc.configs['flat/recommended-error']],

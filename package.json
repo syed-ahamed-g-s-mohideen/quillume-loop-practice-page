@@ -18,7 +18,7 @@
     "test": "npm run cy:run && npm run pw:test",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
-    "format:check": "prettier --check \"playwright/**/*.ts\" playwright.config.ts"
+    "format:check": "prettier --check index.js \"playwright/**/*.ts\" playwright.config.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
