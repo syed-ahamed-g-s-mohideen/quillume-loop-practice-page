@@ -52,6 +52,7 @@ jobs:
         with:
           name: cypress-smoke-results
           path: |
+            cypress/attempts/
             cypress/results/
             cypress/screenshots/
 
@@ -98,6 +99,7 @@ jobs:
           name: cypress-results
           path: |
             coverage/
+            cypress/attempts/
             cypress/results/
             cypress/screenshots/
 
