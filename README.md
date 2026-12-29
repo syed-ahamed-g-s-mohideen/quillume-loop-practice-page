@@ -1,6 +1,6 @@
 # Quillume Loop practice page
 
-[![Weekly tests](https://github.com/syed-ahamed-g-s-mohideen/quillume-loop-practice-page/actions/workflows/weekly-tests.yml/badge.svg)](https://github.com/syed-ahamed-g-s-mohideen/quillume-loop-practice-page/actions/workflows/weekly-tests.yml)
+[![Tests](https://github.com/syed-ahamed-g-s-mohideen/quillume-loop-practice-page/actions/workflows/tests.yml/badge.svg)](https://github.com/syed-ahamed-g-s-mohideen/quillume-loop-practice-page/actions/workflows/tests.yml)
 
 A landing page for a made-up phone, built to practise front-end layout.
 
@@ -58,8 +58,9 @@ npm run typecheck
 ```
 
 Both suites include accessibility checks in both themes. A GitHub Actions workflow
-([weekly-tests.yml](.github/workflows/weekly-tests.yml)) runs lint, type checks, Cypress with coverage and Playwright
-every Monday, and on demand from the Actions tab.
+([tests.yml](.github/workflows/tests.yml)) runs lint, type checks and smoke tests on every pull request, and the full
+Cypress (with coverage) and Playwright suites on pushes to `main`, every Monday, and on demand from the Actions tab.
+GitHub Pages deploys only after the full suites pass on `main`.
 
 ```text
 testData/                                   the three models, used by both suites
