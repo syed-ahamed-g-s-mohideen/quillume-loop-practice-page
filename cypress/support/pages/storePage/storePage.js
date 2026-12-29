@@ -26,13 +26,18 @@ class StorePage {
 
     /**
      * Verifies that the whole page took the colour.
-     * @param {string} colour - Colour name.
+     * @param {object} colour - Colour from the test data.
      */
     verifyColour(colour) {
-        cy.get('html').should('have.attr', 'data-colour', colour.toLowerCase());
+        cy.get('html')
+            .should('have.attr', 'data-colour', colour.id)
+            .and(($html) => {
+                expect($html[0].ownerDocument.defaultView.getComputedStyle($html[0]).getPropertyValue('--phone-body').trim()).to.equal(colour.body);
+            });
         cy.get(selectors.colourName).should(($names) => {
-            expect([...$names].map((name) => name.textContent)).to.deep.equal([colour, colour]);
+            expect([...$names].map((name) => name.textContent)).to.deep.equal([colour.name, colour.name]);
         });
+        cy.get(selectors.phoneShell).should('have.css', 'fill', colour.fill);
     }
 
     /**

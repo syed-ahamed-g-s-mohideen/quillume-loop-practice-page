@@ -1,9 +1,9 @@
 import storePage from '@pages/storePage/storePage';
+import colours from '@testData/colours.json';
 import models from '@testData/models.json';
 import { TEST_TAG_REGRESSION, TEST_TAG_SMOKE } from '@utils/tags';
 
 describe('Store: choosing a phone', () => {
-    const colours = ['Graphite', 'Coral', 'Sand', 'Lagoon'];
     const notForSale = 'Quillume is a made-up brand, so nothing is for sale.';
 
     /**
@@ -17,8 +17,8 @@ describe('Store: choosing a phone', () => {
     /**
      * Test Description: Picks the colour and verifies that the page takes it.
      */
-        it(`Shows the page in ${colour}`, TEST_TAG_REGRESSION, () => {
-            storePage.chooseColour(colour);
+        it(`Shows the page in ${colour.name}`, TEST_TAG_REGRESSION, () => {
+            storePage.chooseColour(colour.name);
             storePage.verifyColour(colour);
         });
     });
