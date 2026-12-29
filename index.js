@@ -34,6 +34,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 const revealItems = reduceMotion ? [] : [...document.querySelectorAll('[data-reveal]')];
 // Until this time, wheel turns belong to the step to a feature that is already under way
 let wheelBusyUntil = 0;
+let reviewSlider;
 
 /**
  * Tells whether the page is scrolled to its very end.
@@ -79,8 +80,6 @@ function startSlider(id, interval) {
     return slider;
 }
 
-const reviewSlider = startSlider('review-carousel', 4000);
-
 /**
  * Pauses or resumes everything that moves.
  */
@@ -88,9 +87,9 @@ function toggleMotion() {
     const paused = root.classList.toggle('paused');
     motionToggle.textContent = paused ? 'Play motion' : 'Pause motion';
     if (paused) {
-        reviewSlider.pause();
+        reviewSlider?.pause();
     } else {
-        reviewSlider.cycle();
+        reviewSlider?.cycle();
     }
 }
 
@@ -421,3 +420,5 @@ if (!reduceMotion) {
 window.addEventListener('scroll', onScroll, { passive: true });
 window.addEventListener('resize', onScroll);
 onScroll();
+// Start the slider last so a missing Bootstrap script cannot break the other controls.
+if (typeof bootstrap !== 'undefined') reviewSlider = startSlider('review-carousel', 4000);

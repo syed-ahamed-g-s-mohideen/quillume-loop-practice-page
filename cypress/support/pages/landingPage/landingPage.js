@@ -287,6 +287,13 @@ class LandingPage {
             cy.stub(win.Storage.prototype, 'setItem').throws(new Error('Storage is blocked'));
         });
     }
+
+    /**
+     * Blocks Bootstrap's script from loading before the next page load.
+     */
+    blockBootstrap() {
+        cy.intercept('**/bootstrap.bundle.min.js', { statusCode: 404 }).as('blockedBootstrap');
+    }
 }
 
 export default new LandingPage();

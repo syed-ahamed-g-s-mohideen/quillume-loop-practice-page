@@ -38,4 +38,16 @@ describe('Theme', () => {
         landingPage.switchTheme();
         landingPage.verifyTheme('light');
     });
+
+    /**
+     * Test Description: Blocks Bootstrap's script and verifies that theme and motion controls still work.
+     */
+    it('Keeps controls working without Bootstrap', TEST_TAG_REGRESSION, () => {
+        landingPage.blockBootstrap();
+        landingPage.open();
+        landingPage.switchTheme();
+        landingPage.verifyTheme('light');
+        landingPage.pauseMotion();
+        landingPage.resumeMotion();
+    });
 });

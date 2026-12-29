@@ -144,7 +144,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html index.js _site/
-          cp -r css _site/
+          cp -r css vendor _site/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
