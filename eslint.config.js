@@ -13,7 +13,7 @@ import tseslint from 'typescript-eslint';
 const TEST_BLOCKS = 'ExpressionStatement > CallExpression[callee.name=/^(it|before|beforeEach|after|afterEach)$/]';
 
 export default defineConfig(
-    { ignores: ['coverage', '.nyc_output', 'playwright-report', 'test-results', 'cypress/{attempts,downloads,results,screenshots}/'] },
+    { ignores: ['coverage', '.nyc_output', 'playwright-report', 'test-results', 'vendor', 'cypress/{attempts,downloads,results,screenshots}/'] },
     js.configs.recommended,
     { languageOptions: { globals: globals.node } },
     {

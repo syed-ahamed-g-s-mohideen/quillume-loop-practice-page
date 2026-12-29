@@ -26,7 +26,7 @@ A landing page for a made-up phone, built to practise front-end layout.
 
 ## Built with
 
-HTML, CSS, JavaScript and [Bootstrap 5.1](https://getbootstrap.com/docs/5.1/), loaded from a CDN. All artwork is inline SVG.
+HTML, CSS, JavaScript and [Bootstrap 5.1](https://getbootstrap.com/docs/5.1/), vendored locally in `vendor/bootstrap/`. All artwork is inline SVG.
 
 The behaviour is in `index.js`, one JSDoc-commented function per job (`npm run lint` checks the comments). Shared
 colours are custom properties in `css/style.css`, and the phone drawings reuse their common parts.
@@ -74,8 +74,8 @@ playwright/
   pages/, components/, fixtures/, utils/
 ```
 
-Needs Node 22, 24 or 26 and later (Cypress 16 does not support Node 25). The site loads Bootstrap from a CDN, so the
-tests need a network connection.
+Needs Node 22, 24 or 26 and later (Cypress 16 does not support Node 25). Bootstrap is bundled locally, so the
+tests run without a network connection.
 
 ### Code coverage
 

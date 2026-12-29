@@ -292,4 +292,11 @@ export class LandingPage {
             };
         });
     }
+
+    /**
+     * Blocks Bootstrap's script from loading before the next page load.
+     */
+    async blockBootstrap() {
+        await this.page.route('**/bootstrap.bundle.min.js', (route) => route.abort());
+    }
 }
