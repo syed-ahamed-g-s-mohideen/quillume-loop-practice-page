@@ -1,18 +1,18 @@
 import { test } from '@fixtures/uiTest';
+import colours from '@testData/colours.json' with { type: 'json' };
 import models from '@testData/models.json' with { type: 'json' };
 import { TEST_TAG_REGRESSION, TEST_TAG_SMOKE } from '@utils/tags';
 
-const COLOURS = ['Graphite', 'Coral', 'Sand', 'Lagoon'];
 const NOT_FOR_SALE = 'Quillume is a made-up brand, so nothing is for sale.';
 
 test.describe('Store: choosing a phone', () => {
-    for (const colour of COLOURS) {
+    for (const colour of colours) {
         /**
          * Test Description: Picks the colour and verifies that the page takes it.
          */
-        test(`Shows the page in ${colour}`, TEST_TAG_REGRESSION, async ({ storePage }) => {
+        test(`Shows the page in ${colour.name}`, TEST_TAG_REGRESSION, async ({ storePage }) => {
             await storePage.open();
-            await storePage.chooseColour(colour);
+            await storePage.chooseColour(colour.name);
             await storePage.verifyColour(colour);
         });
     }
@@ -100,7 +100,7 @@ test.describe('Store: choosing a phone', () => {
     test('Rings a swatch for the keyboard only', TEST_TAG_REGRESSION, async ({ storePage }) => {
         await storePage.open();
         await storePage.arrowFromColour('Lagoon');
-        await storePage.verifyColour('Graphite');
+        await storePage.verifyColour(colours[0]);
         await storePage.verifyFocusRing('Graphite', 'solid');
         await storePage.chooseColour('Coral');
         await storePage.verifyFocusRing('Coral', 'none');

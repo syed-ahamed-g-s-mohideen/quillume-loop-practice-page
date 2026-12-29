@@ -1,0 +1,6 @@
+[
+    { "id": "graphite", "name": "Graphite", "body": "#2f3237", "fill": "rgb(47, 50, 55)" },
+    { "id": "coral", "name": "Coral", "body": "#d9604f", "fill": "rgb(217, 96, 79)" },
+    { "id": "sand", "name": "Sand", "body": "#a88f66", "fill": "rgb(168, 143, 102)" },
+    { "id": "lagoon", "name": "Lagoon", "body": "#1f7a82", "fill": "rgb(31, 122, 130)" }
+]

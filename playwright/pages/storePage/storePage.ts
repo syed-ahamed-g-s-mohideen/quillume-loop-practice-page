@@ -1,6 +1,14 @@
 import { expect, type Page } from '@playwright/test';
 import selectors from './selectors';
 
+/** One colour, as the test data describes it. */
+export type Colour = {
+    id: string;
+    name: string;
+    body: string;
+    fill: string;
+};
+
 /** One model, as the test data describes it. */
 export type Model = {
     id: string;
@@ -47,11 +55,13 @@ export class StorePage {
 
     /**
      * Verifies that the whole page took the colour.
-     * @param colour - Colour name.
+     * @param colour - Colour from the test data.
      */
-    async verifyColour(colour: string) {
-        await expect(this.selectors.html).toHaveAttribute('data-colour', colour.toLowerCase());
-        await expect(this.selectors.colourName).toHaveText([colour, colour]);
+    async verifyColour(colour: Colour) {
+        await expect(this.selectors.html).toHaveAttribute('data-colour', colour.id);
+        await expect.poll(() => this.selectors.html.evaluate((html) => getComputedStyle(html).getPropertyValue('--phone-body').trim())).toBe(colour.body);
+        await expect(this.selectors.colourName).toHaveText([colour.name, colour.name]);
+        await expect(this.selectors.phoneShell).toHaveCSS('fill', colour.fill);
     }
 
     /**
