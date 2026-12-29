@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { existsSync, globSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, globSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
@@ -106,7 +106,14 @@ async function runWithReruns() {
     writeFileSync('cypress/results/summary.json', JSON.stringify({ tag: values.tag ?? 'all', attempts, flaky, stillFailing }, null, 2));
 
     console.log(`\nFirst run: ${attempts[0].passed} of ${attempts[0].tests} tests passed`);
-    if (flaky.length) console.log(`Passed only on a rerun (flaky): ${flaky.join(', ')}`);
+    if (flaky.length) {
+        console.log(`Passed only on a rerun (flaky): ${flaky.join(', ')}`);
+        console.log(`::warning title=Flaky Cypress specs::Passed only on a rerun: ${flaky.join(', ')}`);
+        if (process.env.GITHUB_STEP_SUMMARY) {
+            const list = flaky.map((spec) => `- \`${spec}\``).join('\n');
+            appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Flaky Cypress specs\n\nPassed only on a rerun:\n\n${list}\n`);
+        }
+    }
     if (stillFailing.length) {
         console.log(`Still failing: ${stillFailing.join(', ')}`);
         return 1;
