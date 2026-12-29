@@ -289,6 +289,20 @@ class LandingPage {
     }
 
     /**
+     * Waits until hero entrance animations and initial reveal transitions have finished, with no fixed wait.
+     */
+    waitForSettled() {
+        cy.get(`${selectors.reveal}, ${selectors.hero} .hero-text > *`).should(($items) => {
+            const view = $items[0].ownerDocument.defaultView;
+            const settled = [...$items].every((element) => {
+                const { opacity } = view.getComputedStyle(element);
+                return element.matches(selectors.reveal) ? opacity === '0' || opacity === '1' : opacity === '1';
+            });
+            expect(settled, 'all animations settled').to.equal(true);
+        });
+    }
+
+    /**
      * Blocks Bootstrap's script from loading before the next page load.
      */
     blockBootstrap() {

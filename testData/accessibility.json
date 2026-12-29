@@ -1,0 +1,15 @@
+{
+    "tags": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+    "allowedIncomplete": {
+        "color-contrast": [
+            ".site-nav .navbar-brand",
+            ".site-nav .nav-link",
+            "#home .hero-text",
+            "#spin",
+            "#inside",
+            "#features .feature:first-child .feature-text h2",
+            "#review-carousel",
+            "#motion-toggle"
+        ]
+    }
+}
