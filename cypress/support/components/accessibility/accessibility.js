@@ -1,18 +1,59 @@
+import accessibility from '@testData/accessibility.json';
+
+/**
+ * Formats axe results as "impact id: element" lines.
+ * @param {object[]} results - Results from axe.run (violations or incomplete).
+ * @param {string} [prefix] - Optional label prefix, e.g. 'incomplete '.
+ * @returns {string[]} Formatted entries.
+ */
+function formatResults(results, prefix = '') {
+    return results.flatMap(({ id, impact, nodes }) =>
+        nodes.map((node) => `${prefix}${impact ?? 'unknown'} ${id}: ${node.target.join(' ')}`),
+    );
+}
+
+/**
+ * Filters incomplete axe results down to those not covered by the known allowlist.
+ * @param {Document} doc - The document being scanned.
+ * @param {object[]} incomplete - Incomplete entries from axe.run.
+ * @returns {object[]} Unexpected incomplete entries.
+ */
+function findUnexpectedIncomplete(doc, incomplete) {
+    return incomplete.flatMap(({ id, impact, nodes }) => {
+        const allowed = accessibility.allowedIncomplete[id] ?? [];
+        const unexpected = nodes.filter((node) => {
+            const element = doc.querySelector(node.target[0]);
+            return !allowed.some((container) => element?.closest(container));
+        });
+        return unexpected.length ? [{ id, impact, nodes: unexpected }] : [];
+    });
+}
+
 /**
  * Accessibility checks shared by every page.
  */
 class Accessibility {
     /**
-     * Verifies that the page breaks no rule of the given impact. Every breach is written to the Cypress log.
-     * @param {object} [options] - How strict the check is.
-     * @param {string[]} [options.impacts] - Impacts that fail the test.
+     * Verifies that the page breaks no WCAG 2.0/2.1/2.2 A or AA rule of any impact, and has no unexpected
+     * incomplete results outside the known gradient, overlap and non-text containers.
      */
-    verifyAccessibility({ impacts = ['critical', 'serious'] } = {}) {
+    verifyAccessibility() {
         cy.injectAxe();
-        cy.checkA11y(null, { includedImpacts: impacts }, (violations) => {
-            cy.task('log', violations.map(({ id, impact, nodes }) => `${impact} ${id}: ${nodes.map((node) => node.target).join(' ; ')}`).join('\n'));
-        });
+        cy.window().then((win) =>
+            win.axe.run(win.document, { runOnly: { type: 'tag', values: accessibility.tags } }).then((results) => {
+                const violations = formatResults(results.violations);
+                const allIncomplete = formatResults(results.incomplete, 'incomplete ');
+                const unexpectedIncomplete = formatResults(findUnexpectedIncomplete(win.document, results.incomplete), 'incomplete ');
+                if (allIncomplete.length) cy.task('log', allIncomplete.join('\n'));
+                if (violations.length || unexpectedIncomplete.length) {
+                    cy.task('log', [...violations, ...unexpectedIncomplete].join('\n'));
+                }
+                expect(violations, 'accessibility violations').to.deep.equal([]);
+                expect(unexpectedIncomplete, 'unexpected incomplete accessibility checks').to.deep.equal([]);
+            }),
+        );
     }
+
     /**
      * Verifies the contrast of text that sits on a gradient, which axe cannot judge. Each text colour is compared
      * with both ends of each gradient it can sit on.

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
+import accessibility from '@testData/accessibility.json' with { type: 'json' };
 
 /**
  * Reads a custom property the page script set on an element.
@@ -12,14 +13,45 @@ export function readStyleNumber(element: Locator, name: string) {
 }
 
 /**
- * Runs an accessibility scan of the open page against WCAG 2 A and AA.
+ * Runs an accessibility scan of the open page against WCAG 2.0, 2.1 and 2.2 A and AA, failing on every impact.
+ * Reports each rule and element, plus any incomplete results outside the known allowlist.
  * @param page - The page under test.
- * @returns The ids of the rules that are broken, sorted.
+ * @returns Formatted violation and unexpected incomplete entries, sorted.
  */
 export async function findAccessibilityViolations(page: Page) {
-    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    const { violations, incomplete } = await new AxeBuilder({ page }).withTags(accessibility.tags).analyze();
 
-    return violations.map((violation) => violation.id).sort();
+    const violationEntries = violations.flatMap(({ id, impact, nodes }) =>
+        nodes.map((node) => `${impact ?? 'unknown'} ${id}: ${node.target.map((part) => String(part)).join(' ')}`),
+    );
+
+    const allowedMap: Record<string, string[]> = accessibility.allowedIncomplete;
+    const incompleteEntries = await page.evaluate(
+        ({ results, allowed }) => {
+            const entries: string[] = [];
+            for (const { id, impact, nodes } of results) {
+                const containers = allowed[id] ?? [];
+                for (const node of nodes) {
+                    const selector = node.target[0];
+                    const element = document.querySelector(selector);
+                    if (!containers.some((container) => element?.closest(container))) {
+                        entries.push(`incomplete ${impact ?? 'unknown'} ${id}: ${node.target.join(' ')}`);
+                    }
+                }
+            }
+            return entries;
+        },
+        {
+            results: incomplete.map(({ id, impact, nodes }) => ({
+                id,
+                impact,
+                nodes: nodes.map((node) => ({ target: node.target.map((part) => String(part)) })),
+            })),
+            allowed: allowedMap,
+        },
+    );
+
+    return [...violationEntries, ...incompleteEntries].sort();
 }
 
 /**

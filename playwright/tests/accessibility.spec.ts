@@ -26,7 +26,7 @@ for (const theme of THEMES) {
         });
 
         /**
-         * Test Description: Scans the whole page against WCAG 2 A and AA.
+         * Test Description: Scans the whole page against WCAG 2.0, 2.1 and 2.2 A/AA with every impact failing.
          */
         test('Breaks no accessibility rule', TEST_TAG_REGRESSION, async ({ page }) => {
             expect(await findAccessibilityViolations(page)).toEqual([]);
@@ -50,3 +50,15 @@ for (const theme of THEMES) {
         });
     });
 }
+
+test.describe('Accessibility: motion on', () => {
+    /**
+     * Test Description: Scans the pinned layout once entrance animations and initial reveal transitions settle.
+     */
+    test('Breaks no accessibility rule with the pinned layout', TEST_TAG_REGRESSION, async ({ page, landingPage }) => {
+        await landingPage.open();
+        await landingPage.waitForSettled();
+
+        expect(await findAccessibilityViolations(page)).toEqual([]);
+    });
+});

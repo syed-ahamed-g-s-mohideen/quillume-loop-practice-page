@@ -294,6 +294,24 @@ export class LandingPage {
     }
 
     /**
+     * Waits until hero entrance animations and initial reveal transitions have finished, with no fixed wait.
+     */
+    async waitForSettled() {
+        await expect
+            .poll(() =>
+                this.page.evaluate(() => {
+                    const reveals = [...document.querySelectorAll('.reveal')];
+                    const heroItems = [...document.querySelectorAll('#home .hero-text > *')];
+                    return (
+                        reveals.every((element) => ['0', '1'].includes(getComputedStyle(element).opacity)) &&
+                        heroItems.every((element) => getComputedStyle(element).opacity === '1')
+                    );
+                }),
+            )
+            .toBe(true);
+    }
+
+    /**
      * Blocks Bootstrap's script from loading before the next page load.
      */
     async blockBootstrap() {

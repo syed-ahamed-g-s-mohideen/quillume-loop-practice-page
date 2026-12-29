@@ -13,9 +13,9 @@ import { TEST_TAG_ACCESSIBILITY } from '@utils/tags';
         });
 
         /**
-         * Test Description: Scans the whole page for critical and serious problems.
+         * Test Description: Scans the whole page against WCAG 2.0, 2.1 and 2.2 A/AA with every impact failing.
          */
-        it('Has no critical or serious problem', TEST_TAG_ACCESSIBILITY, () => {
+        it('Breaks no accessibility rule', TEST_TAG_ACCESSIBILITY, () => {
             landingPage.verifyAccessibility();
         });
 
@@ -35,5 +35,16 @@ import { TEST_TAG_ACCESSIBILITY } from '@utils/tags';
                 landingPage.verifyAccessibility();
             });
         });
+    });
+});
+
+describe('Accessibility: motion on', () => {
+    /**
+     * Test Description: Scans the pinned layout once entrance animations and initial reveal transitions settle.
+     */
+    it('Breaks no accessibility rule with the pinned layout', TEST_TAG_ACCESSIBILITY, () => {
+        landingPage.open();
+        landingPage.waitForSettled();
+        landingPage.verifyAccessibility();
     });
 });

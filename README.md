@@ -57,7 +57,10 @@ npm run lint
 npm run typecheck
 ```
 
-Both suites include accessibility checks in both themes. A GitHub Actions workflow
+Both suites run the same axe-core accessibility checks (`testData/accessibility.json`) against WCAG 2.0, 2.1 and 2.2 A and AA
+(`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`), failing on every impact level and reporting both the rule and element.
+Both also scan with motion on (pinned layout) and allow only the known gradient, overlap and non-text `color-contrast` incomplete
+containers by name. A GitHub Actions workflow
 ([tests.yml](.github/workflows/tests.yml)) runs lint, type checks and smoke tests on every pull request, and the full
 Cypress (with coverage) and Playwright suites on pushes to `main`, every Monday, and on demand from the Actions tab.
 GitHub Pages deploys only after the full suites pass on `main`.
