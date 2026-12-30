@@ -1,5 +1,5 @@
 [
-    { "id": "lite", "name": "Quillume Loop Lite", "card": "Loop Lite", "column": "Lite", "price": "$449", "memory": "8 GB", "storage": "128 GB", "cameras": "Two", "art": "#phone-back-lite" },
-    { "id": "loop", "name": "Quillume Loop", "card": "Loop", "column": "Loop", "price": "$649", "memory": "12 GB", "storage": "256 GB", "cameras": "Three", "art": "#phone-back" },
-    { "id": "pro", "name": "Quillume Loop Pro", "card": "Loop Pro", "column": "Pro", "price": "$849", "memory": "16 GB", "storage": "512 GB", "cameras": "Four", "art": "#phone-back-pro" }
+    { "id": "lite", "name": "Quillume Loop Lite", "card": "Loop Lite", "column": "Lite", "screen": "6.3-inch", "refresh": "90 Hz", "battery": "4,500 mAh", "charging": "25 W", "price": "$449", "memory": "8 GB", "storage": "128 GB", "cameras": "Two", "art": "#phone-back-lite" },
+    { "id": "loop", "name": "Quillume Loop", "card": "Loop", "column": "Loop", "screen": "6.5-inch", "refresh": "120 Hz", "battery": "5,000 mAh", "charging": "45 W", "price": "$649", "memory": "12 GB", "storage": "256 GB", "cameras": "Three", "art": "#phone-back" },
+    { "id": "pro", "name": "Quillume Loop Pro", "card": "Loop Pro", "column": "Pro", "screen": "6.7-inch", "refresh": "120 Hz", "battery": "5,500 mAh", "charging": "80 W", "price": "$849", "memory": "16 GB", "storage": "512 GB", "cameras": "Four", "art": "#phone-back-pro" }
 ]

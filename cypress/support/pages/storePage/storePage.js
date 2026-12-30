@@ -69,18 +69,40 @@ class StorePage {
     }
 
     /**
-     * Verifies that a model's card and its column in the comparison agree.
+     * Verifies that a model's card, comparison column, and (for Loop) Specifications section agree.
      * @param {object} model - Model from the test data.
      */
     verifyFigures(model) {
         const title = new RegExp(`^${model.card}$`);
-        cy.contains(`${selectors.modelCard} h3`, title).closest(selectors.modelCard).should('contain.text', `${model.memory} + ${model.storage}`).find(selectors.cardPrice).should('have.text', model.price);
+        cy.contains(`${selectors.modelCard} h3`, title)
+            .closest(selectors.modelCard)
+            .should('contain.text', `${model.memory} + ${model.storage}`)
+            .and('contain.text', `${model.screen}, ${model.refresh} screen`)
+            .and('contain.text', `${model.battery}, ${model.charging}`)
+            .find(selectors.cardPrice)
+            .should('have.text', model.price);
         cy.get(selectors.tableHeads).then(($heads) => {
             const column = [...$heads].map((head) => head.textContent).indexOf(model.column);
-            [['Price', model.price], ['Memory', model.memory], ['Storage', model.storage], ['Cameras', model.cameras]].forEach(([row, value]) => {
+            [
+                ['Screen', model.screen],
+                ['Refresh', model.refresh],
+                ['Cameras', model.cameras],
+                ['Battery', model.battery],
+                ['Charging', model.charging],
+                ['Memory', model.memory],
+                ['Storage', model.storage],
+                ['Price', model.price],
+            ].forEach(([row, value]) => {
                 cy.contains(selectors.tableRows, row).children().eq(column).should('have.text', value);
             });
         });
+        if (model.id === 'loop') {
+            cy.get(selectors.specs)
+                .should('contain.text', model.screen)
+                .and('contain.text', model.refresh)
+                .and('contain.text', `${model.battery}, ${model.charging}`)
+                .and('contain.text', `${model.memory} RAM, ${model.storage} storage`);
+        }
     }
 
     /**

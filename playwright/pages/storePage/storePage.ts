@@ -15,6 +15,10 @@ export type Model = {
     name: string;
     card: string;
     column: string;
+    screen: string;
+    refresh: string;
+    battery: string;
+    charging: string;
     price: string;
     memory: string;
     storage: string;
@@ -94,16 +98,35 @@ export class StorePage {
     }
 
     /**
-     * Verifies that a model's card and its column in the comparison agree.
+     * Verifies that a model's card, comparison column, and (for Loop) Specifications section agree.
      * @param model - Model from the test data.
      */
     async verifyFigures(model: Model) {
-        await expect(this.selectors.card(model.card)).toContainText(model.price);
-        await expect(this.selectors.card(model.card)).toContainText(`${model.memory} + ${model.storage}`);
+        const card = this.selectors.card(model.card);
+        await expect(card).toContainText(model.price);
+        await expect(card).toContainText(`${model.memory} + ${model.storage}`);
+        await expect(card).toContainText(`${model.screen}, ${model.refresh} screen`);
+        await expect(card).toContainText(`${model.battery}, ${model.charging}`);
 
         const column = (await this.selectors.tableHeads.allTextContents()).indexOf(model.column);
-        const rows = { Price: model.price, Memory: model.memory, Storage: model.storage, Cameras: model.cameras };
+        const rows = {
+            Screen: model.screen,
+            Refresh: model.refresh,
+            Cameras: model.cameras,
+            Battery: model.battery,
+            Charging: model.charging,
+            Memory: model.memory,
+            Storage: model.storage,
+            Price: model.price,
+        };
         for (const [name, value] of Object.entries(rows)) await expect(this.selectors.row(name).nth(column)).toHaveText(value);
+
+        if (model.id === 'loop') {
+            await expect(this.selectors.specs).toContainText(model.screen);
+            await expect(this.selectors.specs).toContainText(model.refresh);
+            await expect(this.selectors.specs).toContainText(`${model.battery}, ${model.charging}`);
+            await expect(this.selectors.specs).toContainText(`${model.memory} RAM, ${model.storage} storage`);
+        }
     }
 
     /**
