@@ -171,12 +171,30 @@ class LandingPage {
     }
 
     /**
-     * Moves the pointer over the first screen.
-     * @param {number} x - Pixels from the left edge.
+     * Verifies that the counters show their final figures immediately when motion is paused.
+     * @param {string[]} figures - Expected final figures, in order.
+     */
+    verifyCountersImmediate(figures) {
+        cy.get(selectors.counters).then(($counters) => {
+            $counters.each((_, counter) => {
+                counter.textContent = counter.dataset.from;
+            });
+            $counters[0].scrollIntoView({ block: 'center', behavior: 'instant' });
+        });
+        cy.get(selectors.counters).should(($counters) => {
+            expect([...$counters].map((counter) => counter.textContent)).to.deep.equal(figures);
+        });
+    }
+
+    /**
+     * Moves the pointer over the first screen at a horizontal fraction of the viewport width.
+     * @param {number} fraction - Horizontal position from 0 (left) to 1 (right).
      * @param {'mouse'|'touch'} [pointerType] - What is pointing.
      */
-    movePointer(x, pointerType = 'mouse') {
-        cy.get(selectors.hero).trigger('pointermove', { clientX: x, clientY: 300, pointerType });
+    movePointer(fraction, pointerType = 'mouse') {
+        cy.window().then((win) => {
+            cy.get(selectors.hero).trigger('pointermove', { clientX: Math.round(win.innerWidth * fraction), clientY: 300, pointerType });
+        });
     }
 
     /**
@@ -226,6 +244,58 @@ class LandingPage {
     }
 
     /**
+     * Sets the viewport size and waits for the browser to deliver the resize event.
+     * @param {number} width - Pixels.
+     * @param {number} height - Pixels.
+     */
+    setViewport(width, height) {
+        cy.window().then((win) => {
+            const resized = new Promise((resolve) => win.addEventListener('resize', resolve, { once: true }));
+            cy.viewport(width, height);
+            cy.wrap(resized, { log: false });
+        });
+    }
+
+    /**
+     * Verifies how many sections are currently pinned.
+     * @param {number} count - Expected number of pinned sections.
+     */
+    verifyPinnedCount(count) {
+        cy.get(selectors.pinned).should('have.length', count);
+    }
+
+    /**
+     * Passes the current document scrollHeight to a callback.
+     * @param {(height: number) => void} check - Receives the scrollHeight in pixels.
+     */
+    withScrollHeight(check) {
+        cy.document().then((document) => check(document.documentElement.scrollHeight));
+    }
+
+    /**
+     * Verifies that the document height did not jump sharply after a height-only resize.
+     * @param {number} previous - Previous scrollHeight in pixels.
+     * @param {number} [tolerance] - Maximum allowed pixel change.
+     */
+    verifyScrollHeightNear(previous, tolerance = 500) {
+        cy.document().should((document) => {
+            expect(Math.abs(document.documentElement.scrollHeight - previous), 'scrollHeight change').to.be.lessThan(tolerance);
+        });
+    }
+
+    /**
+     * Verifies that the specs heading sits within the viewport.
+     */
+    verifyHeadingInViewport() {
+        cy.get(selectors.fadingHeading).should(($heading) => {
+            const box = $heading[0].getBoundingClientRect();
+            const { innerHeight } = $heading[0].ownerDocument.defaultView;
+            expect(box.top, 'heading top').to.be.lessThan(innerHeight);
+            expect(box.bottom, 'heading bottom').to.be.greaterThan(0);
+        });
+    }
+
+    /**
      * Verifies that the page cannot be scrolled sideways.
      */
     verifyNoSidewaysScroll() {
@@ -247,11 +317,19 @@ class LandingPage {
     }
 
     /**
-     * Turns the mouse wheel over the features.
-     * @param {object} [turn] - What the wheel reports: `deltaY`, and `ctrlKey` while zooming.
+     * Turns the mouse wheel over the features and optionally verifies whether the page prevented default scrolling.
+     * @param {object} [turn] - What the wheel reports: `deltaY`, `ctrlKey` while zooming, and optional `at` timestamp in ms.
+     * @param {boolean} [prevented] - When set, asserts `event.defaultPrevented`.
      */
-    turnWheel(turn = {}) {
-        cy.get(selectors.feature).first().trigger('wheel', { eventConstructor: 'WheelEvent', deltaY: 100, bubbles: true, cancelable: true, force: true, ...turn });
+    turnWheel(turn = {}, prevented) {
+        const { at, ...init } = turn;
+        cy.get(selectors.feature).first().then(($feature) => {
+            const view = $feature[0].ownerDocument.defaultView;
+            const event = new view.WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true, ...init });
+            if (at !== undefined) Object.defineProperty(event, 'timeStamp', { value: at });
+            $feature[0].dispatchEvent(event);
+            if (prevented !== undefined) expect(event.defaultPrevented, 'wheel event prevented').to.equal(prevented);
+        });
     }
 
     /**
@@ -270,7 +348,7 @@ class LandingPage {
      */
     verifyFeatureAt(index, below = 0) {
         cy.get(selectors.feature).eq(index).should(($feature) => {
-            expect($feature[0].getBoundingClientRect().top).to.be.closeTo(below, 2);
+            expect($feature[0].getBoundingClientRect().top).to.be.closeTo(below, 1);
         });
     }
     /**

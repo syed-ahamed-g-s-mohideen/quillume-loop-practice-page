@@ -34,26 +34,33 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 const revealItems = reduceMotion ? [] : [...document.querySelectorAll('[data-reveal]')];
 // Until this time, wheel turns belong to the step to a feature that is already under way
 let wheelBusyUntil = 0;
+let wheelCap = 0;
 let reviewSlider;
 // Section chosen by clicking a menu link, kept active at page end while still on screen.
 let chosenSection = null;
+// Decided on load and when the width changes, so a phone's address bar moving does not resize the page.
+let lastWidth = window.innerWidth;
+let room = hasRoom();
 
 /**
- * Tells whether the page is scrolled to its very end.
- * @returns {boolean} True within 2px of the bottom.
+ * Measures all layout values needed for a scroll update in one read pass so writes do not force reflows.
+ * @returns {object} Snapshot of window, stunt, section and document measurements.
  */
-function atPageEnd() {
-    return window.innerHeight + window.scrollY >= document.body.scrollHeight - 2;
-}
-
-/**
- * Tells whether a section is currently on screen.
- * @param {HTMLElement} section - Section to check.
- * @returns {boolean} True when any part of it lies within the window.
- */
-function isOnScreen(section) {
-    const box = section.getBoundingClientRect();
-    return box.top < window.innerHeight && box.bottom > 0;
+function measureScroll() {
+    const viewHeight = window.innerHeight;
+    const scrollY = window.scrollY;
+    const scrollHeight = document.body.scrollHeight;
+    const chosenBox = chosenSection ? chosenSection.getBoundingClientRect() : null;
+    return {
+        viewHeight,
+        scrollY,
+        scrollHeight,
+        atEnd: viewHeight + scrollY >= scrollHeight - 2,
+        spin: { height: spin.offsetHeight, top: spin.getBoundingClientRect().top },
+        inside: { height: inside.offsetHeight, top: inside.getBoundingClientRect().top },
+        sectionTops: sections.map((section) => section.getBoundingClientRect().top),
+        chosenOnScreen: Boolean(chosenBox && chosenBox.top < viewHeight && chosenBox.bottom > 0),
+    };
 }
 
 /**
@@ -65,13 +72,15 @@ function clearChosenSection() {
 
 /**
  * Highlights the menu link of the section on screen.
+ * @param {object} metrics - Measurements from `measureScroll`.
  */
-function updateActiveLink() {
+function updateActiveLink(metrics) {
     let current;
-    if (chosenSection && isOnScreen(chosenSection)) {
+    if (chosenSection && metrics.chosenOnScreen) {
         current = chosenSection;
     } else {
-        current = atPageEnd() ? sections.at(-1) : sections.findLast((section) => section.getBoundingClientRect().top <= window.innerHeight / 3);
+        const activeIndex = metrics.sectionTops.findLastIndex((top) => top <= metrics.viewHeight / 3);
+        current = metrics.atEnd ? sections.at(-1) : sections[activeIndex];
     }
 
     navLinks.forEach((link) => {
@@ -219,6 +228,10 @@ function chooseModel(model) {
 function countUp(element) {
     const from = Number(element.dataset.from);
     const to = Number(element.dataset.to);
+    if (root.classList.contains('paused')) {
+        element.textContent = to.toLocaleString('en-US');
+        return;
+    }
     const start = performance.now();
 
     /**
@@ -244,50 +257,34 @@ function prepareReveal(element) {
 }
 
 /**
- * Finds where an element sits in the page, ignoring the movement of its own animation.
- * @param {HTMLElement} element - Element to measure.
- * @returns {number} Pixels from the top of the page.
+ * Shows or hides revealed items as they cross the screen, and starts any counters inside them.
+ * @param {IntersectionObserverEntry[]} entries - Elements whose visibility changed.
  */
-function pageTop(element) {
-    let top = 0;
-    for (let node = element; node; node = node.offsetParent) top += node.offsetTop;
-    return top;
-}
-
-/**
- * Fades content in and out as it enters and leaves the screen, and starts the counters inside it.
- */
-function updateReveal() {
-    const viewTop = window.scrollY + 80;
-    const viewBottom = window.scrollY + window.innerHeight - 40;
-    const atEnd = atPageEnd();
-
-    revealItems.forEach((element) => {
-        const top = pageTop(element);
-        const visible = top + element.offsetHeight > viewTop && (atEnd || top < viewBottom);
-        if (visible && !element.classList.contains('shown')) {
-            element.querySelectorAll('.count').forEach(countUp);
-        }
-        element.classList.toggle('shown', visible);
+function onReveal(entries) {
+    entries.forEach(({ target, isIntersecting }) => {
+        if (isIntersecting) target.querySelectorAll('.count').forEach(countUp);
+        target.classList.toggle('shown', isIntersecting);
     });
 }
 
 /**
  * Fills the progress bar to match how far down the page the visitor is.
+ * @param {object} metrics - Measurements from `measureScroll`.
  */
-function updateProgress() {
+function updateProgress(metrics) {
     // The features fill a screen each, so the page is always taller than the window
-    progressBar.style.setProperty('--progress', window.scrollY / (document.body.scrollHeight - window.innerHeight));
+    progressBar.style.setProperty('--progress', metrics.scrollY / (metrics.scrollHeight - metrics.viewHeight));
 }
 
 /**
- * Finds how far through a pinned section the page is.
- * @param {HTMLElement} section - The pinned section.
+ * Finds how far through a pinned section the page is from its measured height and top.
+ * @param {{height: number, top: number}} section - Measured height and distance from the top of the window.
+ * @param {number} viewHeight - Current window height.
  * @returns {number} From 0 at its start to 1 at its end.
  */
-function stuntProgress(section) {
-    const distance = section.offsetHeight - window.innerHeight;
-    const travelled = -section.getBoundingClientRect().top;
+function stuntProgress(section, viewHeight) {
+    const distance = section.height - viewHeight;
+    const travelled = -section.top;
     return Math.min(Math.max(travelled / distance, 0), 1);
 }
 
@@ -306,9 +303,10 @@ function showCaption(section, progress, round = Math.floor) {
 /**
  * Turns the phone once as its section is scrolled through.
  * @param {boolean} pinned - Whether the section stays on screen.
+ * @param {object} metrics - Measurements from `measureScroll`.
  */
-function updateSpin(pinned) {
-    const turn = pinned ? stuntProgress(spin) : 0;
+function updateSpin(pinned, metrics) {
+    const turn = pinned ? stuntProgress(metrics.spin, metrics.viewHeight) : 0;
     const wave = Math.sin(turn * Math.PI * 2);
     spinPhone.style.setProperty('--turn', pinned ? `${turn * 360}deg` : '-30deg');
     spinPhone.style.setProperty('--lean', `${wave * 10}deg`);
@@ -321,9 +319,10 @@ function updateSpin(pinned) {
 /**
  * Pulls the phone's layers apart as its section is scrolled through.
  * @param {boolean} pinned - Whether the section stays on screen.
+ * @param {object} metrics - Measurements from `measureScroll`.
  */
-function updateLayers(pinned) {
-    const open = pinned ? stuntProgress(inside) : 0;
+function updateLayers(pinned, metrics) {
+    const open = pinned ? stuntProgress(metrics.inside, metrics.viewHeight) : 0;
     layers.style.setProperty('--spread', pinned ? Math.min(open * 1.3, 1) : 0.5);
     showCaption(inside, open);
 }
@@ -338,23 +337,35 @@ function hasRoom() {
 
 /**
  * Pins the two scroll effects where there is room for them and moves them on.
+ * @param {object} metrics - Measurements from `measureScroll`.
  */
-function updateStunts() {
-    const pinned = !reduceMotion && hasRoom();
+function updateStunts(metrics) {
+    const pinned = !reduceMotion && room;
     spin.classList.toggle('pinned', pinned);
     inside.classList.toggle('pinned', pinned);
-    updateSpin(pinned);
-    updateLayers(pinned);
+    updateSpin(pinned, metrics);
+    updateLayers(pinned, metrics);
 }
 
 /**
- * Brings everything that depends on the scroll position up to date.
+ * Brings everything that depends on the scroll position up to date, reading layout before writing styles.
  */
 function onScroll() {
-    updateStunts();
-    updateActiveLink();
-    updateReveal();
-    updateProgress();
+    const metrics = measureScroll();
+    updateStunts(metrics);
+    updateActiveLink(metrics);
+    updateProgress(metrics);
+}
+
+/**
+ * Recomputes whether the scroll effects fit only when the width changes, ignoring mobile address bar resizes.
+ */
+function onResize() {
+    if (window.innerWidth !== lastWidth) {
+        lastWidth = window.innerWidth;
+        room = hasRoom();
+    }
+    onScroll();
 }
 
 /**
@@ -362,12 +373,12 @@ function onScroll() {
  * @param {WheelEvent} event - The turn of the wheel.
  */
 function stepFeatures(event) {
-    // Sideways turns and zooming are left alone
-    if (event.ctrlKey || !event.deltaY) return;
-    // A trackpad goes on sending events after a swipe, so the wait lasts until they stop
+    // Sideways turns, zooming and paused motion leave scrolling to the browser
+    if (event.ctrlKey || !event.deltaY || root.classList.contains('paused')) return;
+    // A trackpad goes on sending events after a swipe; cap the wait so steady scrolling moves on
     if (event.timeStamp < wheelBusyUntil) {
         event.preventDefault();
-        wheelBusyUntil = Math.max(wheelBusyUntil, event.timeStamp + 200);
+        wheelBusyUntil = Math.min(Math.max(wheelBusyUntil, event.timeStamp + 200), wheelCap);
         return;
     }
     const down = event.deltaY > 0;
@@ -375,10 +386,11 @@ function stepFeatures(event) {
         ? features.find((feature) => feature.getBoundingClientRect().top > 1)
         : features.findLast((feature) => feature.getBoundingClientRect().top < -1);
     // Elsewhere on the page, and past the first and last feature, the page scrolls as usual
-    if (!next || !hasRoom() || next.offsetHeight > window.innerHeight + 1) return;
+    if (!next || !room || next.offsetHeight > window.innerHeight + 1) return;
     if (Math.abs(next.getBoundingClientRect().top) > window.innerHeight + 1) return;
     event.preventDefault();
     wheelBusyUntil = event.timeStamp + 700;
+    wheelCap = event.timeStamp + 1000;
     next.scrollIntoView();
 }
 
@@ -417,13 +429,19 @@ spinPhone.prepend(...Array.from({ length: 11 }, (_, index) => createSlice(index 
 showTheme();
 bindChoice('colour', showColour);
 bindChoice('model', showModel);
-revealItems.forEach(prepareReveal);
+if (revealItems.length) {
+    const revealObserver = new IntersectionObserver(onReveal, { rootMargin: '-80px 0px -40px 0px' });
+    revealItems.forEach((element) => {
+        prepareReveal(element);
+        revealObserver.observe(element);
+    });
+}
 
 navLinks.forEach((link) => {
     link.addEventListener('click', () => {
         chosenSection = document.querySelector(link.getAttribute('href'));
         closeMenu();
-        updateActiveLink();
+        updateActiveLink(measureScroll());
     });
 });
 document.querySelector('.navbar-brand').addEventListener('click', () => {
@@ -453,7 +471,7 @@ if (!reduceMotion) {
 }
 window.addEventListener('wheel', clearChosenSection, { passive: true });
 window.addEventListener('scroll', onScroll, { passive: true });
-window.addEventListener('resize', onScroll);
+window.addEventListener('resize', onResize);
 onScroll();
 // Start the slider last so a missing Bootstrap script cannot break the other controls.
 if (typeof bootstrap !== 'undefined') reviewSlider = startSlider('review-carousel', 4000);

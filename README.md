@@ -19,6 +19,17 @@ code coverage.
 | **Cypress**        | Full interactive regression, flaky-spec rerun with preserved first-attempt evidence, Istanbul coverage gate              | 62 tests enforcing **100%** Stmts / Branches / Funcs / Lines on `index.js` |
 | **CI deploy gate** | PRs run lint, typecheck & smoke; pushes to `main` & weekly runs require full Cypress + Playwright before deploying Pages | [tests.yml](.github/workflows/tests.yml)                                   |
 
+### Why both suites exist
+
+| Responsibility                                                   | Cypress | Playwright | Notes                                                                                     |
+| ---------------------------------------------------------------- | :-----: | :--------: | ----------------------------------------------------------------------------------------- |
+| **JavaScript code coverage (100% gate)**                         |   Yes   |     No     | Istanbul instruments `index.js`; `cy:coverage` fails below 100% on any metric             |
+| **Flaky-spec rerun & first-attempt evidence**                    |   Yes   |     No     | `cypress/scripts/run.js` reruns failed specs once and uploads `cypress/attempts/`         |
+| **Cross-browser & mobile device matrix**                         |   No    |    Yes     | Chromium, Firefox, WebKit, and Pixel 7 (touch `scroll-snap` and skip-link behaviour)      |
+| **Offline / blocked-CDN resilience (`page.route` / intercept)**  |   Yes   |    Yes     | Both block `bootstrap.bundle.min.js` and verify controls keep working                     |
+| **WCAG 2.2 AA axe scans + gradient element contrast**            |   Yes   |    Yes     | Shared `testData/accessibility.json` ruleset, motion-off and motion-on scans              |
+| **Core interactive flows (nav, theme, colours, models, stunts)** |   Yes   |    Yes     | Mirrored page objects and smoke/regression tags verify parity across both testing styles  |
+
 ### Bugs caught and fixed via tests
 
 - **Offline resilience (`QUI-06`, [PR #3](https://github.com/syed-ahamed-g-s-mohideen/quillume-loop-practice-page/pull/3)):** Blocking the Bootstrap CDN used to crash `index.js` before attaching theme, colour, model, or menu listeners. Vendored Bootstrap locally and guarded the carousel so controls still work even without Bootstrap.

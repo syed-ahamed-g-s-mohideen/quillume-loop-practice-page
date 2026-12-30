@@ -38,6 +38,17 @@ test.describe('Motion: features', () => {
         await landingPage.turnWheel(100);
         await landingPage.verifyFeatureAt(2, -100);
     });
+
+    /**
+     * Test Description: Verifies that pausing motion stops wheel hijacking over the features.
+     */
+    test('Leaves the wheel alone while motion is paused', TEST_TAG_REGRESSION, async ({ landingPage }) => {
+        await landingPage.open();
+        await landingPage.pauseMotion();
+        await landingPage.scrollToFeature(0, 200);
+        await landingPage.turnWheel(100);
+        await landingPage.verifyFeatureAt(0, 100);
+    });
 });
 
 test.describe('Motion: phone feature snap', () => {

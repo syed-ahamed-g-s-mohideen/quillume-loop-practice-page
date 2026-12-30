@@ -55,28 +55,39 @@ class Accessibility {
     }
 
     /**
-     * Verifies the contrast of text that sits on a gradient, which axe cannot judge. Each text colour is compared
-     * with both ends of each gradient it can sit on.
+     * Verifies the contrast of actual text elements sitting on gradients, which axe cannot judge. Each element's
+     * computed text colour is compared with both ends of the gradient behind it.
      */
     verifyGradientContrast() {
         const pairs = [
-            ['--text', '--hero-glow'],
-            ['--text', '--page'],
-            ['--text-muted', '--hero-glow'],
-            ['--text-muted', '--page'],
-            ['--text', '--stage-glow'],
-            ['--text', '--stage-edge'],
+            ['#home h1', '--hero-glow'],
+            ['#home h1', '--page'],
+            ['#home .hero-note', '--hero-glow'],
+            ['#home .hero-note', '--page'],
+            ['#spin-title', '--stage-glow'],
+            ['#spin-title', '--stage-edge'],
+            ['#spin .captions .current', '--stage-glow'],
+            ['#spin .captions .current', '--stage-edge'],
+            ['#inside-title', '--stage-glow'],
+            ['#inside-title', '--stage-edge'],
+            ['#inside .captions .current', '--stage-glow'],
+            ['#inside .captions .current', '--stage-edge'],
         ];
         cy.window().then((win) => {
-            const style = win.getComputedStyle(win.document.documentElement);
-            const luminance = (name) => {
-                const channels = style.getPropertyValue(name).trim().match(/[0-9a-f]{2}/gi).map((hex) => parseInt(hex, 16) / 255);
+            const rootStyle = win.getComputedStyle(win.document.documentElement);
+            const luminance = (colour) => {
+                const channels = colour.startsWith('#')
+                    ? colour.match(/[0-9a-f]{2}/gi).map((hex) => parseInt(hex, 16) / 255)
+                    : colour.match(/\d+(\.\d+)?/g).slice(0, 3).map((value) => Number(value) / 255);
                 const [red, green, blue] = channels.map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
                 return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
             };
-            pairs.forEach(([text, background]) => {
-                const [dim, bright] = [luminance(text), luminance(background)].sort((a, b) => a - b);
-                expect((bright + 0.05) / (dim + 0.05), `${text} on ${background}`).to.be.at.least(4.5);
+            pairs.forEach(([selector, background]) => {
+                const element = win.document.querySelector(selector);
+                expect(element, `element ${selector}`).to.not.equal(null);
+                const foreground = win.getComputedStyle(element).color;
+                const [dim, bright] = [luminance(foreground), luminance(rootStyle.getPropertyValue(background).trim())].sort((a, b) => a - b);
+                expect((bright + 0.05) / (dim + 0.05), `${selector} on ${background}`).to.be.at.least(4.5);
             });
         });
     }

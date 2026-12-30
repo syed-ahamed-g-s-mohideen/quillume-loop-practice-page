@@ -162,11 +162,26 @@ export class LandingPage {
     }
 
     /**
-     * Moves the pointer over the first screen.
-     * @param x - Pixels from the left edge.
+     * Verifies that the counters show their final figures immediately when motion is paused.
+     * @param figures - Expected final figures, in order.
      */
-    async movePointer(x: number) {
-        await this.page.mouse.move(x, 300);
+    async verifyCountersImmediate(figures: string[]) {
+        await this.selectors.counters.evaluateAll((counters) => {
+            counters.forEach((counter) => {
+                counter.textContent = (counter as HTMLElement).dataset.from ?? '';
+            });
+            counters[0].scrollIntoView({ block: 'center', behavior: 'instant' });
+        });
+        await expect(this.selectors.counters).toHaveText(figures);
+    }
+
+    /**
+     * Moves the pointer over the first screen at a horizontal fraction of the viewport width.
+     * @param fraction - Horizontal position from 0 (left) to 1 (right).
+     */
+    async movePointerAt(fraction: number) {
+        const width = this.page.viewportSize()?.width ?? 1280;
+        await this.page.mouse.move(Math.round(width * fraction), 300);
     }
 
     /**
@@ -179,11 +194,12 @@ export class LandingPage {
     }
 
     /**
-     * Sends a touch move over the first screen.
-     * @param x - Pixels from the left edge.
+     * Sends a touch move over the first screen at a horizontal fraction of the viewport width.
+     * @param fraction - Horizontal position from 0 (left) to 1 (right).
      */
-    async touchHero(x: number) {
-        await this.selectors.hero.dispatchEvent('pointermove', { clientX: x, clientY: 300, pointerType: 'touch' });
+    async touchHeroAt(fraction: number) {
+        const width = this.page.viewportSize()?.width ?? 1280;
+        await this.selectors.hero.dispatchEvent('pointermove', { clientX: Math.round(width * fraction), clientY: 300, pointerType: 'touch' });
     }
 
     /**
@@ -221,6 +237,48 @@ export class LandingPage {
      */
     async setWidth(width: number) {
         await this.page.setViewportSize({ width, height: 800 });
+    }
+
+    /**
+     * Sets the width and height of the window.
+     * @param width - Pixels.
+     * @param height - Pixels.
+     */
+    async setViewport(width: number, height: number) {
+        await this.page.setViewportSize({ width, height });
+    }
+
+    /**
+     * Reads the total scrollable height of the document.
+     * @returns Document height in pixels.
+     */
+    readScrollHeight() {
+        return this.page.evaluate(() => document.documentElement.scrollHeight);
+    }
+
+    /**
+     * Verifies how many sections are currently pinned.
+     * @param count - Expected number of pinned sections.
+     */
+    async verifyPinnedCount(count: number) {
+        await expect(this.selectors.pinned).toHaveCount(count);
+    }
+
+    /**
+     * Verifies that the document height did not jump sharply after a height-only resize.
+     * @param expected - Previous scrollHeight in pixels.
+     * @param tolerance - Maximum allowed pixel change.
+     */
+    async verifyScrollHeightNear(expected: number, tolerance = 500) {
+        const diff = () => this.page.evaluate((previous) => Math.abs(document.documentElement.scrollHeight - previous), expected);
+        await expect.poll(diff).toBeLessThan(tolerance);
+    }
+
+    /**
+     * Verifies that the specs heading is visible on screen.
+     */
+    async verifyHeadingInViewport() {
+        await expect(this.selectors.fadingHeading).toBeInViewport();
     }
 
     /**

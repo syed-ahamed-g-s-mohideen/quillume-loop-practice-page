@@ -35,3 +35,25 @@ test.describe('Layout', () => {
         });
     }
 });
+
+test.describe('Layout: height-only resize', () => {
+    test.use({ viewport: { width: 375, height: 553 } });
+
+    /**
+     * Test Description: Verifies that crossing 560px height at the same width does not toggle pinned sections or jump page height.
+     */
+    test('Keeps the layout steady when the height crosses 560px', TEST_TAG_REGRESSION, async ({ landingPage }) => {
+        await landingPage.open();
+        await landingPage.verifyPinnedCount(0);
+        await landingPage.scrollToHeading();
+        const beforeHeight = await landingPage.readScrollHeight();
+
+        await landingPage.setViewport(375, 630);
+        await landingPage.verifyPinnedCount(0);
+        await landingPage.verifyScrollHeightNear(beforeHeight);
+        await landingPage.verifyHeadingInViewport();
+
+        await landingPage.setViewport(812, 630);
+        await landingPage.verifyPinnedCount(2);
+    });
+});

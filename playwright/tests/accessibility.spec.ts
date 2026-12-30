@@ -4,14 +4,20 @@ import { TEST_TAG_REGRESSION } from '@utils/tags';
 
 const THEMES = ['dark', 'light'] as const;
 
-/** Text colours and both ends of the gradients they can sit on. */
+/** Actual text elements and both ends of the gradients they sit on. */
 const ON_GRADIENTS: [string, string][] = [
-    ['--text', '--hero-glow'],
-    ['--text', '--page'],
-    ['--text-muted', '--hero-glow'],
-    ['--text-muted', '--page'],
-    ['--text', '--stage-glow'],
-    ['--text', '--stage-edge'],
+    ['#home h1', '--hero-glow'],
+    ['#home h1', '--page'],
+    ['#home .hero-note', '--hero-glow'],
+    ['#home .hero-note', '--page'],
+    ['#spin-title', '--stage-glow'],
+    ['#spin-title', '--stage-edge'],
+    ['#spin .captions .current', '--stage-glow'],
+    ['#spin .captions .current', '--stage-edge'],
+    ['#inside-title', '--stage-glow'],
+    ['#inside-title', '--stage-edge'],
+    ['#inside .captions .current', '--stage-glow'],
+    ['#inside .captions .current', '--stage-edge'],
 ];
 
 for (const theme of THEMES) {

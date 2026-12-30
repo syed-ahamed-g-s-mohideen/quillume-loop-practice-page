@@ -87,7 +87,8 @@ test.describe('Navigation: tall window', () => {
     /**
      * Test Description: Follows every link on a tall screen where the last sections share the bottom, and verifies each stays current.
      */
-    test('Marks each clicked link even at the bottom of the page', TEST_TAG_REGRESSION, async ({ landingPage, navbar }) => {
+    test('Marks each clicked link even at the bottom of the page', TEST_TAG_REGRESSION, async ({ landingPage, navbar, browserName }) => {
+        test.slow(browserName === 'webkit', 'WebKit smooth-scrolls nine sections sequentially');
         await landingPage.open();
         for (const { label, id } of SECTIONS) {
             await navbar.goToSection(label);

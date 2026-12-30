@@ -2,9 +2,7 @@ import { test } from '@fixtures/uiTest';
 import { TEST_TAG_REGRESSION, TEST_TAG_SMOKE } from '@utils/tags';
 
 const VIEWS = [
-    { progress: 0, degrees: 0, caption: 'A clear front.' },
     { progress: 0.25, degrees: 90, caption: 'A slim side.' },
-    { progress: 0.5, degrees: 180, caption: 'The loop.' },
     { progress: 0.75, degrees: 270, caption: 'All the way round.' },
 ];
 
@@ -20,6 +18,19 @@ test.describe('Motion: scroll effects', () => {
             await landingPage.verifyCaption('spin', caption);
         });
     }
+
+    /**
+     * Test Description: Scrolls to the back of the phone and back to the front, verifying angle and caption both ways.
+     */
+    test('Turns the phone 180 degrees and back to 0', TEST_TAG_SMOKE, async ({ landingPage }) => {
+        await landingPage.open();
+        await landingPage.scrollThrough('spin', 0.5);
+        await landingPage.verifyTurn(180);
+        await landingPage.verifyCaption('spin', 'The loop.');
+        await landingPage.scrollThrough('spin', 0);
+        await landingPage.verifyTurn(0);
+        await landingPage.verifyCaption('spin', 'A clear front.');
+    });
 
     /**
      * Test Description: Scrolls through the exploded view and verifies that the layers come apart.
@@ -62,27 +73,39 @@ test.describe('Motion: scroll effects', () => {
         test.skip(isMobile, 'A touch screen has no pointer to follow');
 
         await landingPage.open();
-        await landingPage.movePointer(1200);
+        await landingPage.movePointerAt(0.9);
         await landingPage.verifyLean('right');
-        await landingPage.movePointer(100);
+        await landingPage.movePointerAt(0.1);
         await landingPage.verifyLean('left');
         await landingPage.leaveHero();
         await landingPage.verifyNoLean();
     });
 
     /**
-     * Test Description: Verifies that a finger or a paused page does not tilt the phones.
+     * Test Description: Verifies that a touch move does not tilt the phones.
      */
-    test('Keeps the phones straight for touch and while paused', TEST_TAG_REGRESSION, async ({ landingPage }) => {
-        // --- Step 1: Touch ---
+    test('Keeps the phones straight for touch', TEST_TAG_REGRESSION, async ({ landingPage }) => {
         await landingPage.open();
-        await landingPage.touchHero(1200);
+        await landingPage.touchHeroAt(0.9);
+        await landingPage.verifyNoLean();
+    });
+
+    /**
+     * Test Description: Proves phones lean, then verifies pausing stops lean and snaps counters to their final values.
+     */
+    test('Keeps the phones straight while paused', TEST_TAG_REGRESSION, async ({ landingPage, isMobile }) => {
+        test.skip(isMobile, 'A touch screen has no pointer to follow');
+
+        await landingPage.open();
+        await landingPage.movePointerAt(0.9);
+        await landingPage.verifyLean('right');
+        await landingPage.leaveHero();
         await landingPage.verifyNoLean();
 
-        // --- Step 2: Paused ---
         await landingPage.pauseMotion();
-        await landingPage.movePointer(1200);
+        await landingPage.movePointerAt(0.9);
         await landingPage.verifyNoLean();
+        await landingPage.verifyCountersImmediate(['5,000', '45', '120', '189']);
     });
 
     /**
