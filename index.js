@@ -396,6 +396,7 @@ bindChoice('model', showModel);
 revealItems.forEach(prepareReveal);
 
 navLinks.forEach((link) => link.addEventListener('click', closeMenu));
+document.querySelector('.navbar-brand').addEventListener('click', closeMenu);
 motionToggle.addEventListener('click', toggleMotion);
 themeToggle.addEventListener('click', toggleTheme);
 // The swatches draw a focus ring for the keyboard only, so the page notes which of the two is in use

@@ -13,6 +13,13 @@ class Navbar {
     }
 
     /**
+     * Follows the logo link back to the top.
+     */
+    clickLogo() {
+        cy.get(selectors.logo).click();
+    }
+
+    /**
      * Follows a link to a section.
      * @param {string} label - Link text.
      */
