@@ -80,3 +80,20 @@ test.describe('Navigation: small screen held sideways', () => {
         await navbar.verifyCurrentSection('Buy', 'pricing');
     });
 });
+
+test.describe('Navigation: tall window', () => {
+    test.use({ viewport: { width: 1080, height: 1800 } });
+
+    /**
+     * Test Description: Follows every link on a tall screen where the last sections share the bottom, and verifies each stays current.
+     */
+    test('Marks each clicked link even at the bottom of the page', TEST_TAG_REGRESSION, async ({ landingPage, navbar }) => {
+        await landingPage.open();
+        for (const { label, id } of SECTIONS) {
+            await navbar.goToSection(label);
+            await navbar.verifyCurrentSection(label, id);
+        }
+        await navbar.goToSection('Features');
+        await navbar.verifyCurrentSection('Features', 'features');
+    });
+});
