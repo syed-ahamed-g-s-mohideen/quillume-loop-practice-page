@@ -12,6 +12,7 @@ const selectors = {
     pressed: '.choose-model[aria-pressed="true"]', // Button of the chosen model
     tableHeads: '.compare-table thead th', // Columns of the comparison
     tableRows: '.compare-table tbody tr', // Rows of the comparison
+    specs: '#specs', // Specifications section for the standard Loop model
     buyName: '#buy-name',
     buyConfig: '#buy-config',
     buyPrice: '#buy-price',

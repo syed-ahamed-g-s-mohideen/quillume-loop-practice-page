@@ -12,6 +12,7 @@ const selectors = (page: Page) => ({
     buyNow: page.getByRole('button', { name: 'Buy now' }),
     buyMessage: page.locator('#buy-message'),
     pricing: page.locator('#pricing'),
+    specs: page.locator('#specs'), // Specifications section for the standard Loop model
     tableHeads: page.locator('.compare-table thead th'), // Columns of the comparison
     chosenHeads: page.locator('.compare-table thead th.selected'), // Heading of the chosen model's column
     pressed: page.locator('.choose-model[aria-pressed="true"]'), // Button of the chosen model
