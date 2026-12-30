@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 
 const selectors = (page: Page) => ({
     bar: page.locator('.site-nav'), // The floating bar itself
+    logo: page.locator('.navbar-brand'), // The Quillume brand link back to the top
     list: page.locator('#nav-bar .navbar-nav'), // The links, which can scroll inside the menu
     html: page.locator('html'), // Carries the theme
     body: page.locator('body'), // Shows the theme's background

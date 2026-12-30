@@ -32,6 +32,13 @@ export class Navbar {
     }
 
     /**
+     * Follows the logo link back to the top.
+     */
+    async clickLogo() {
+        await this.selectors.logo.click();
+    }
+
+    /**
      * Follows a link to a section, opening the menu first where there is one.
      * @param label - Link text.
      */

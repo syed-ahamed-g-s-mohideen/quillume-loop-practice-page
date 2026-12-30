@@ -50,6 +50,20 @@ test.describe('Navigation: small screen', () => {
         await navbar.goToSection('Specs');
         await navbar.verifyMenuClosed();
     });
+
+    /**
+     * Test Description: Opens the menu, clicks the logo and verifies that the menu closes.
+     */
+    test('Closes the menu when the logo is clicked', TEST_TAG_REGRESSION, async ({ landingPage, navbar }) => {
+        // --- Step 1: The menu starts closed ---
+        await landingPage.open();
+        await navbar.verifyMenuClosed();
+
+        // --- Step 2: Open it and click the logo ---
+        await navbar.openMenu();
+        await navbar.clickLogo();
+        await navbar.verifyMenuClosed();
+    });
 });
 
 test.describe('Navigation: small screen held sideways', () => {

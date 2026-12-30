@@ -55,5 +55,18 @@ describe('Navigation', () => {
             landingPage.goToSection('Specs');
             landingPage.verifyMenuClosed();
         });
+
+        /**
+         * Test Description: Opens the menu, clicks the logo and verifies that the menu closes.
+         */
+        it('Closes the menu when the logo is clicked', TEST_TAG_REGRESSION, () => {
+            // --- Step 1: The menu starts closed ---
+            landingPage.verifyMenuClosed();
+
+            // --- Step 2: Open it and click the logo ---
+            landingPage.openMenu();
+            landingPage.clickLogo();
+            landingPage.verifyMenuClosed();
+        });
     });
 });
