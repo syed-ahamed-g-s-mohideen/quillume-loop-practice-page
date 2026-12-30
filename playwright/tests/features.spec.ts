@@ -39,3 +39,18 @@ test.describe('Motion: features', () => {
         await landingPage.verifyFeatureAt(2, -100);
     });
 });
+
+test.describe('Motion: phone feature snap', () => {
+    // CSS scroll-snap-type targets coarse-pointer mobile viewports only.
+    test.skip(({ isMobile }) => !isMobile, 'Desktop uses wheel stepping instead of touch scroll-snap');
+
+    /**
+     * Test Description: Scrolls 60px past the start of the second feature on a phone and verifies
+     * that CSS scroll-snap settles the viewport cleanly onto that feature.
+     */
+    test('Snaps a phone scroll back to the nearest feature', TEST_TAG_REGRESSION, async ({ landingPage }) => {
+        await landingPage.open();
+        await landingPage.scrollToFeature(1, -60);
+        await landingPage.verifyFeatureAt(1);
+    });
+});
