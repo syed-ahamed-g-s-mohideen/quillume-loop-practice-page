@@ -35,6 +35,8 @@ const revealItems = reduceMotion ? [] : [...document.querySelectorAll('[data-rev
 // Until this time, wheel turns belong to the step to a feature that is already under way
 let wheelBusyUntil = 0;
 let reviewSlider;
+// Section chosen by clicking a menu link, kept active at page end while still on screen.
+let chosenSection = null;
 
 /**
  * Tells whether the page is scrolled to its very end.
@@ -45,10 +47,32 @@ function atPageEnd() {
 }
 
 /**
+ * Tells whether a section is currently on screen.
+ * @param {HTMLElement} section - Section to check.
+ * @returns {boolean} True when any part of it lies within the window.
+ */
+function isOnScreen(section) {
+    const box = section.getBoundingClientRect();
+    return box.top < window.innerHeight && box.bottom > 0;
+}
+
+/**
+ * Forgets the last clicked menu section so scrolling controls the highlight again.
+ */
+function clearChosenSection() {
+    chosenSection = null;
+}
+
+/**
  * Highlights the menu link of the section on screen.
  */
 function updateActiveLink() {
-    const current = atPageEnd() ? sections.at(-1) : sections.findLast((section) => section.getBoundingClientRect().top <= window.innerHeight / 3);
+    let current;
+    if (chosenSection && isOnScreen(chosenSection)) {
+        current = chosenSection;
+    } else {
+        current = atPageEnd() ? sections.at(-1) : sections.findLast((section) => section.getBoundingClientRect().top <= window.innerHeight / 3);
+    }
 
     navLinks.forEach((link) => {
         const isActive = link.getAttribute('href') === `#${current?.id}`;
@@ -395,8 +419,17 @@ bindChoice('colour', showColour);
 bindChoice('model', showModel);
 revealItems.forEach(prepareReveal);
 
-navLinks.forEach((link) => link.addEventListener('click', closeMenu));
-document.querySelector('.navbar-brand').addEventListener('click', closeMenu);
+navLinks.forEach((link) => {
+    link.addEventListener('click', () => {
+        chosenSection = document.querySelector(link.getAttribute('href'));
+        closeMenu();
+        updateActiveLink();
+    });
+});
+document.querySelector('.navbar-brand').addEventListener('click', () => {
+    clearChosenSection();
+    closeMenu();
+});
 motionToggle.addEventListener('click', toggleMotion);
 themeToggle.addEventListener('click', toggleTheme);
 // The swatches draw a focus ring for the keyboard only, so the page notes which of the two is in use
@@ -418,6 +451,7 @@ if (!reduceMotion) {
     hero.addEventListener('pointerleave', straightenPhones);
     window.addEventListener('wheel', stepFeatures, { passive: false });
 }
+window.addEventListener('wheel', clearChosenSection, { passive: true });
 window.addEventListener('scroll', onScroll, { passive: true });
 window.addEventListener('resize', onScroll);
 onScroll();

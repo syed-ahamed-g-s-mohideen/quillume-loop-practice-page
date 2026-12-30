@@ -69,4 +69,18 @@ describe('Navigation', () => {
             landingPage.verifyMenuClosed();
         });
     });
+
+    context('Tall window', { viewportWidth: 1080, viewportHeight: 1800 }, () => {
+    /**
+     * Test Description: Follows every link on a tall screen where the last sections share the bottom, and verifies each stays current.
+     */
+        it('Marks each clicked link even at the bottom of the page', TEST_TAG_REGRESSION, () => {
+            sections.forEach(({ label, id }) => {
+                landingPage.goToSection(label);
+                landingPage.verifyCurrentSection(label, id);
+            });
+            landingPage.goToSection('Features');
+            landingPage.verifyCurrentSection('Features', 'features');
+        });
+    });
 });
