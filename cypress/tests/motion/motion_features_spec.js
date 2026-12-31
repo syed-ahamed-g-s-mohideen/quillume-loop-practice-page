@@ -38,8 +38,12 @@ describe('Motion: features', () => {
     it('Counts a burst of turns once', TEST_TAG_REGRESSION, () => {
         landingPage.scrollToFeature(0);
         landingPage.turnWheel({ at: 1000 }, true);
+        landingPage.verifyFeatureAt(1);
+
+        // The page has arrived, so a turn that counted would move it on
         landingPage.turnWheel({ at: 1100 }, true);
         landingPage.turnWheel({ at: 1190 }, true);
+        landingPage.restWheel();
         landingPage.verifyFeatureAt(1);
     });
 

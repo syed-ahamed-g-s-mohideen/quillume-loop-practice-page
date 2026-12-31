@@ -13,29 +13,42 @@ code coverage.
 
 ## Test coverage at a glance
 
-| Suite              | Scope                                                                                                                    | Coverage / browsers                                                        |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| **Playwright**     | Full cross-browser regression, WCAG 2.2 AA axe scans (motion off & on), keyboard focus, offline Bootstrap check          | 239 tests across Chromium, Firefox, WebKit & Pixel 7                       |
-| **Cypress**        | Full interactive regression, flaky-spec rerun with preserved first-attempt evidence, Istanbul coverage gate              | 62 tests enforcing **100%** Stmts / Branches / Funcs / Lines on `index.js` |
-| **CI deploy gate** | PRs run lint, typecheck & smoke; pushes to `main` & weekly runs require full Cypress + Playwright before deploying Pages | [tests.yml](.github/workflows/tests.yml)                                   |
+| Suite              | Scope                                                                                                                  | Runs on                                      |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| **Playwright**     | Every flow, WCAG 2.2 AA axe scans with motion off and on, keyboard focus, a blocked Bootstrap script                   | Chromium, Firefox, WebKit and a Pixel 7      |
+| **Cypress**        | The same flows, a rerun of failed specs that keeps the first attempt's evidence, and the coverage gate                 | Chrome, with **100%** coverage of `index.js` |
+| **CI deploy gate** | Pull requests run lint, types and both smoke suites. A push to `main` runs both suites in full before the site deploys | [tests.yml](.github/workflows/tests.yml)     |
 
-### Why both suites exist
+The weekly run tests everything and deploys nothing. Each run lists its own test counts.
 
-| Responsibility                                                   | Cypress | Playwright | Notes                                                                                     |
-| ---------------------------------------------------------------- | :-----: | :--------: | ----------------------------------------------------------------------------------------- |
-| **JavaScript code coverage (100% gate)**                         |   Yes   |     No     | Istanbul instruments `index.js`; `cy:coverage` fails below 100% on any metric             |
-| **Flaky-spec rerun & first-attempt evidence**                    |   Yes   |     No     | `cypress/scripts/run.js` reruns failed specs once and uploads `cypress/attempts/`         |
-| **Cross-browser & mobile device matrix**                         |   No    |    Yes     | Chromium, Firefox, WebKit, and Pixel 7 (touch `scroll-snap` and skip-link behaviour)      |
-| **Offline / blocked-CDN resilience (`page.route` / intercept)**  |   Yes   |    Yes     | Both block `bootstrap.bundle.min.js` and verify controls keep working                     |
-| **WCAG 2.2 AA axe scans + gradient element contrast**            |   Yes   |    Yes     | Shared `testData/accessibility.json` ruleset, motion-off and motion-on scans              |
-| **Core interactive flows (nav, theme, colours, models, stunts)** |   Yes   |    Yes     | Mirrored page objects and smoke/regression tags verify parity across both testing styles  |
+### Why the flows are tested twice
 
-### Bugs caught and fixed via tests
+This project compares the two tools on one page. The menu, theme, colours, models, sliders and scroll effects are written
+in both on purpose, with the same page objects, so the code and the reports can be read side by side. A team would
+pick one. On a real project I would keep Playwright for these flows, and Cypress only for what the table gives to it.
 
-- **Offline resilience (`QUI-06`, [PR #3](https://github.com/syed-ahamed-g-s-mohideen/quillume-loop-practice-page/pull/3)):** Blocking the Bootstrap CDN used to crash `index.js` before attaching theme, colour, model, or menu listeners. Vendored Bootstrap locally and guarded the carousel so controls still work even without Bootstrap.
-- **Computed colour verification (`QUI-08`, [PR #4](https://github.com/syed-ahamed-g-s-mohideen/quillume-loop-practice-page/pull/4)):** Colour tests now assert the computed `--phone-body` custom property and SVG `#phone-shell` fill, not only DOM attributes.
-- **Unified WCAG 2.2 AA accessibility (`QUI-11`, [PR #5](https://github.com/syed-ahamed-g-s-mohideen/quillume-loop-practice-page/pull/5)):** Both suites share `testData/accessibility.json` (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`), fail on every impact level, report rule + element, verify incomplete containers, and scan with motion on.
-- **Mobile logo closes navigation drawer (`QUI-16`, [PR #6](https://github.com/syed-ahamed-g-s-mohideen/quillume-loop-practice-page/pull/6)):** Tapping `.navbar-brand` on a 375px screen left the mobile menu open; fixed and covered in both Cypress and Playwright.
+| Only here because of the tool            | Cypress | Playwright | Notes                                                                               |
+| ---------------------------------------- | :-----: | :--------: | ----------------------------------------------------------------------------------- |
+| **JavaScript code coverage (100% gate)** |   Yes   |     No     | Istanbul instruments `index.js`, and `cy:coverage` fails below 100% on any metric   |
+| **Wheel turns with a set time stamp**    |   Yes   |     No     | Tests the wait between two turns to the millisecond                                 |
+| **Evidence of the first failed attempt** |   Yes   |     No     | `cypress/scripts/run.js` reruns failed specs once and uploads `cypress/attempts/`   |
+| **More than one browser, and a phone**   |   No    |    Yes     | Chromium, Firefox, WebKit and Pixel 7 (touch `scroll-snap` and skip-link behaviour) |
+
+| Measured in one run on `main` (30 December 2026) | Cypress       | Playwright                              |
+| ------------------------------------------------ | ------------- | --------------------------------------- |
+| Tests                                            | 65, 1 browser | 65 in 4 browsers, 10 skipped by browser |
+| Run time on one GitHub runner                    | 47 seconds    | 4.5 minutes                             |
+
+### Problems found in a review, and the tests added for them
+
+- **Page went dead without Bootstrap ([PR #3](https://github.com/syed-ahamed-g-s-mohideen/quillume-loop-practice-page/pull/3)):** when Bootstrap's CDN was blocked, `index.js` stopped before it set up the theme, colours, models or menu. Bootstrap is now bundled with the page, and the page works without it.
+- **Menu left open ([PR #6](https://github.com/syed-ahamed-g-s-mohideen/quillume-loop-practice-page/pull/6)):** tapping the logo on a small screen did not close the menu.
+- **Content flickered under the header:** a card that left at the top moved down as it faded, came back on screen and faded in again. Content now fades out only at the bottom.
+- **Wrong link marked after scrolling on:** the menu kept marking the link that was tapped last. Now the section on screen decides.
+
+Two gaps in the tests were closed as well: colour tests now check the colour that the phone is painted in
+([PR #4](https://github.com/syed-ahamed-g-s-mohideen/quillume-loop-practice-page/pull/4)), and both suites use one list of WCAG 2.2 AA rules, in `testData/accessibility.json`
+([PR #5](https://github.com/syed-ahamed-g-s-mohideen/quillume-loop-practice-page/pull/5)).
 
 ## Running the tests
 

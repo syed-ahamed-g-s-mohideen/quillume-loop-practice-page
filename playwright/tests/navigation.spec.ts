@@ -66,6 +66,28 @@ test.describe('Navigation: small screen', () => {
     });
 });
 
+test.describe('Navigation: after a link was followed', () => {
+    for (const { screen, viewport } of [
+        { screen: 'phone', viewport: { width: 375, height: 812 } },
+        { screen: 'tall window', viewport: { width: 1080, height: 1800 } },
+    ]) {
+        test.describe(screen, () => {
+            test.use({ viewport });
+
+            /**
+             * Test Description: Follows a link, scrolls up to another section without a mouse wheel and verifies that this one is marked.
+             */
+            test(`Marks the section on screen after scrolling on, ${screen}`, TEST_TAG_REGRESSION, async ({ landingPage, navbar }) => {
+                await landingPage.open();
+                await navbar.goToSection('Specs');
+                await navbar.verifyCurrentSection('Specs', 'specs');
+                await landingPage.dragToSection('models');
+                await navbar.verifyCurrentSection('Models', 'models');
+            });
+        });
+    }
+});
+
 test.describe('Navigation: small screen held sideways', () => {
     test.use({ viewport: { width: 812, height: 375 } });
 

@@ -142,6 +142,38 @@ export class LandingPage {
     }
 
     /**
+     * Stops with the lower edge of the first counter's card just under the top of the window, and verifies that the card
+     * is shown or hidden at most once.
+     * @param below - Pixels between the top of the window and the lower edge of the card.
+     */
+    async verifySteadyAtTopEdge(below: number) {
+        const card = this.selectors.reveal.filter({ has: this.selectors.counters.first() });
+        await card.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await expect(card).toHaveClass(/\bshown\b/);
+        await expect.poll(() => card.evaluate((element) => element.getAnimations().length)).toBe(0);
+
+        const changes = await card.evaluate(async (element, gap) => {
+            let count = 0;
+            new MutationObserver((records) => (count += records.length)).observe(element, { attributeFilter: ['class'] });
+            window.scrollBy({ top: element.getBoundingClientRect().bottom - gap, behavior: 'instant' });
+            // A loop goes on while the page stands still, so only time can show it.
+            await new Promise((resolve) => setTimeout(resolve, 2000));
+            return count;
+        }, below);
+        expect(changes, 'times the card was shown or hidden').toBeLessThanOrEqual(1);
+    }
+
+    /**
+     * Scrolls so that a section starts near the top of the window, as a visitor with a finger or the scrollbar does.
+     * @param id - Id of the section.
+     */
+    async dragToSection(id: string) {
+        await this.page.locator(`#${id}`).evaluate((section) => {
+            window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY - 100, behavior: 'instant' });
+        });
+    }
+
+    /**
      * Scrolls to the counters and verifies that each counts up or down to its figure.
      * @param figures - Expected final figures, in order.
      */

@@ -59,6 +59,14 @@ test.describe('Motion: scroll effects', () => {
     });
 
     /**
+     * Test Description: Stops where the counters are about to leave at the top and verifies that they do not flicker there.
+     */
+    test('Keeps content steady at the top edge', TEST_TAG_REGRESSION, async ({ landingPage }) => {
+        await landingPage.open();
+        await landingPage.verifySteadyAtTopEdge(60);
+    });
+
+    /**
      * Test Description: Verifies that the counters run from the old figures and stop on the new ones.
      */
     test('Counts to the new figures', TEST_TAG_REGRESSION, async ({ landingPage }) => {
@@ -126,6 +134,20 @@ test.describe('Motion: scroll effects', () => {
         await landingPage.verifyNoEffects();
         await landingPage.waitForASliderTurn();
         await slider.verifySlide('Sample user A');
+    });
+});
+
+test.describe('Motion: tall window', () => {
+    test.use({ viewport: { width: 1440, height: 1000 } });
+
+    /**
+     * Test Description: Verifies that the phone faces the visitor before anything has been scrolled.
+     */
+    test('Starts the turn at the front', TEST_TAG_REGRESSION, async ({ landingPage }) => {
+        await landingPage.open();
+        await landingPage.verifyTurn(0);
+        await landingPage.verifyCaption('spin', 'A clear front.');
+        await landingPage.verifySpread(0);
     });
 });
 
