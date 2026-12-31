@@ -168,6 +168,14 @@ export class LandingPage {
      * @param id - Id of the section.
      */
     async dragToSection(id: string) {
+        // A link scrolls smoothly, and the visitor waits for that.
+        let last = -1;
+        const isStill = async () => {
+            const before = last;
+            last = await this.page.evaluate(() => window.scrollY);
+            return last === before;
+        };
+        await expect.poll(isStill, { intervals: [300] }).toBe(true);
         await this.page.locator(`#${id}`).evaluate((section) => {
             window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY - 100, behavior: 'instant' });
         });

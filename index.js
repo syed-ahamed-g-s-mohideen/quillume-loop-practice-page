@@ -36,10 +36,10 @@ const revealItems = reduceMotion ? [] : [...document.querySelectorAll('[data-rev
 let wheelBusyUntil = 0;
 let wheelCap = 0;
 let reviewSlider;
-// Section chosen by clicking a menu link. It counts only at the end of the page, where the last sections cannot reach
-// the top, and is forgotten once the page has been there and moves away.
+// Section chosen by clicking a menu link. It counts until the page has arrived at it and moves on, since on a tall
+// window the next section can be on screen as well.
 let chosenSection = null;
-let chosenWasAtEnd = false;
+let arrivedAt = null;
 // Decided on load and when the width changes, so a phone's address bar moving does not resize the page.
 let lastWidth = window.innerWidth;
 let room = hasRoom();
@@ -52,7 +52,6 @@ function measureScroll() {
     const viewHeight = window.innerHeight;
     const scrollY = window.scrollY;
     const scrollHeight = document.body.scrollHeight;
-    const chosenBox = chosenSection ? chosenSection.getBoundingClientRect() : null;
     return {
         viewHeight,
         scrollY,
@@ -61,7 +60,6 @@ function measureScroll() {
         spin: { height: spin.offsetHeight, top: spin.getBoundingClientRect().top },
         inside: { height: inside.offsetHeight, top: inside.getBoundingClientRect().top },
         sectionTops: sections.map((section) => section.getBoundingClientRect().top),
-        chosenOnScreen: Boolean(chosenBox && chosenBox.top < viewHeight && chosenBox.bottom > 0),
     };
 }
 
@@ -70,7 +68,7 @@ function measureScroll() {
  */
 function clearChosenSection() {
     chosenSection = null;
-    chosenWasAtEnd = false;
+    arrivedAt = null;
 }
 
 /**
@@ -78,14 +76,10 @@ function clearChosenSection() {
  * @param {object} metrics - Measurements from `measureScroll`.
  */
 function updateActiveLink(metrics) {
-    let current;
-    if (metrics.atEnd) {
-        chosenWasAtEnd = true;
-        current = metrics.chosenOnScreen ? chosenSection : sections.at(-1);
-    } else {
-        if (chosenWasAtEnd) clearChosenSection();
-        current = sections[metrics.sectionTops.findLastIndex((top) => top <= metrics.viewHeight / 3)];
-    }
+    if (arrivedAt !== null && Math.abs(metrics.scrollY - arrivedAt) > 2) clearChosenSection();
+
+    const onScreen = sections[metrics.sectionTops.findLastIndex((top) => top <= metrics.viewHeight / 3)];
+    const current = chosenSection ?? (metrics.atEnd ? sections.at(-1) : onScreen);
 
     navLinks.forEach((link) => {
         const isActive = link.getAttribute('href') === `#${current?.id}`;
@@ -447,6 +441,7 @@ if (revealItems.length) {
 
 navLinks.forEach((link) => {
     link.addEventListener('click', () => {
+        clearChosenSection();
         chosenSection = document.querySelector(link.getAttribute('href'));
         closeMenu();
         updateActiveLink(measureScroll());
@@ -481,6 +476,9 @@ if (!reduceMotion) {
 ['wheel', 'touchmove', 'keydown'].forEach((type) => window.addEventListener(type, clearChosenSection, { passive: true }));
 window.addEventListener('scroll', onScroll, { passive: true });
 window.addEventListener('resize', onResize);
+window.addEventListener('scrollend', () => {
+    if (chosenSection) arrivedAt = window.scrollY;
+});
 onScroll();
 // Start the slider last so a missing Bootstrap script cannot break the other controls.
 if (typeof bootstrap !== 'undefined') reviewSlider = startSlider('review-carousel', 4000);

@@ -28,6 +28,20 @@ class Navbar {
     }
 
     /**
+     * Waits until a link's smooth scroll has arrived.
+     */
+    waitForScrollEnd() {
+        cy.window().then((win) => new Cypress.Promise((resolve) => win.addEventListener('scrollend', () => resolve(), { once: true })));
+    }
+
+    /**
+     * Verifies that no link is marked, as at the top of the page.
+     */
+    verifyNoCurrentSection() {
+        cy.get(selectors.current).should('not.exist');
+    }
+
+    /**
      * Verifies that one link, and only that one, is marked as current.
      * @param {string} label - Link text.
      * @param {string} id - Id of the section it leads to.
