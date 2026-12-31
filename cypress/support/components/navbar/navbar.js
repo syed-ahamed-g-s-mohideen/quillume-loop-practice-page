@@ -28,10 +28,13 @@ class Navbar {
     }
 
     /**
-     * Waits until a link's smooth scroll has arrived.
+     * Follows a link to a section and waits until the page has come to rest there.
+     * @param {string} label - Link text.
      */
-    waitForScrollEnd() {
-        cy.window().then((win) => new Cypress.Promise((resolve) => win.addEventListener('scrollend', () => resolve(), { once: true })));
+    goToSectionAndArrive(label) {
+        cy.window().then((win) => win.addEventListener('scrollend', cy.stub().as('scrollEnd')));
+        this.goToSection(label);
+        cy.get('@scrollEnd').should('have.been.called');
     }
 
     /**

@@ -76,6 +76,9 @@ function specsWithTag(tag) {
 async function runOnce(spec) {
     const results = await cypress.run({ spec, expose: values.tag ? { grepTags: values.tag } : {} });
     if (results.status === 'failed') throw new Error(results.message);
+    // The report files hold these too, but a log that says why saves a download
+    results.runs.flatMap((run) => run.tests).filter((test) => test.state === 'failed')
+        .forEach((test) => console.log(`\nFailed: ${test.title.join(' > ')}\n${test.displayError}`));
     return {
         tests: results.totalTests,
         passed: results.totalPassed,

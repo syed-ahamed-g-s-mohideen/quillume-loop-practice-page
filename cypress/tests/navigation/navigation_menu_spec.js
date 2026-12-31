@@ -87,8 +87,7 @@ describe('Navigation', () => {
          * Test Description: Follows a link, scrolls up without a mouse wheel and verifies that the section on screen is marked.
          */
         it('Marks the section on screen after scrolling on', TEST_TAG_REGRESSION, () => {
-            landingPage.goToSection('Specs');
-            landingPage.waitForScrollEnd();
+            landingPage.goToSectionAndArrive('Specs');
             landingPage.verifyCurrentSection('Specs', 'specs');
             landingPage.scrollToTop();
             landingPage.verifyNoCurrentSection();
