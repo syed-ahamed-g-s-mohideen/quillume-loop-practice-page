@@ -32,10 +32,10 @@ export class Slider {
 
     /**
      * Moves the slider with an arrow or a dot.
-     * @param config - Which control to use. Give one of the two.
+     * @param config - Arrow or dot.
      * @param config.direction - The arrow to click.
      * @param config.review - The dot to click, from 1.
-     * @throws {Error} When both are given or the direction is unknown.
+     * @throws {Error} On two controls or an unknown direction.
      * @example
      * await slider.configureSlide({ review: 3 });
      */
@@ -47,13 +47,13 @@ export class Slider {
     }
 
     /**
-     * Checks what the slider shows and whether it moves on by itself.
-     * @param expected - What should be true. A key left out is not checked.
-     * @param expected.author - Text the author line of the review on show must hold.
-     * @param expected.rating - Stars of the review on show, in words.
-     * @param expected.review - Number of the only marked dot, from 1.
-     * @param expected.count - How many reviews and dots there are.
-     * @param expected.movement - Whether it leaves the review it is on without being touched.
+     * Checks the slider's content and movement.
+     * @param expected - Expected state.
+     * @param expected.author - Author text shown.
+     * @param expected.rating - Stars in words.
+     * @param expected.review - Marked dot, from 1.
+     * @param expected.count - Number of reviews.
+     * @param expected.movement - Whether it moves unaided.
      * @throws {Error} When the movement is unknown.
      */
     async checkSlider({ author, rating, review, count, movement }: SliderExpected = {}) {
@@ -69,12 +69,18 @@ export class Slider {
             await expect(this.selectors.slides).toHaveCount(count);
             await expect(this.selectors.indicators).toHaveCount(count);
         }
-        if (movement === 'moves') await this.#checkMovesOn();
-        if (movement === 'still') await this.#checkStaysStill();
+        switch (movement) {
+            case 'moves':
+                await this.#checkMovesOn();
+                break;
+            case 'still':
+                await this.#checkStaysStill();
+                break;
+        }
     }
 
     /**
-     * Checks that the slider leaves the slide it is on without being touched.
+     * Checks the slide changes by itself.
      */
     async #checkMovesOn() {
         const shown = await this.selectors.current.innerText();
@@ -82,10 +88,10 @@ export class Slider {
     }
 
     /**
-     * Checks that the slider does not move for longer than it needs to.
+     * Checks the slide stays.
      */
     async #checkStaysStill() {
-        // Only time can show that nothing moved. A slide already on its way gets a second to arrive.
+        // Only time shows that nothing moved.
         await this.page.waitForTimeout(1000);
         const before = await this.selectors.current.innerText();
         await this.page.waitForTimeout(4500);

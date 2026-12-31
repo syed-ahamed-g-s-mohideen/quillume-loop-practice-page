@@ -12,9 +12,8 @@ class Accessibility {
     /**
      * Checks the page as it is on screen.
      * @param {object} [config] - What to check.
-     * @param {'rules'|'gradients'} [config.audit] - `rules`: the page breaks no WCAG 2.0, 2.1 or 2.2 A or AA rule of
-     * any impact and has no unexpected incomplete result. `gradients`: the text that sits on gradients, which axe
-     * cannot judge, is readable against both ends of each.
+     * @param {'rules'|'gradients'} [config.audit] - `rules` scans for WCAG A and AA; `gradients` checks text on
+     * gradients.
      * @throws {Error} When the audit is unknown.
      * @example
      * landingPage.checkAccessibility({ audit: 'gradients' });
@@ -51,7 +50,7 @@ class Accessibility {
     }
 
     /**
-     * Compares each element's computed text colour with both ends of the gradient behind it.
+     * Checks text contrast against both gradient ends.
      */
     #checkGradientContrast() {
         cy.window().then((win) => {

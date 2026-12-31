@@ -11,17 +11,17 @@ test.describe('Motion: review slider', () => {
     });
 
     /**
-     * Test Description: Waits and verifies that the reviews move on by themselves.
+     * Test Description: Reviews move by themselves.
      */
     test('Moves the reviews on by itself', TEST_TAG_SMOKE, async ({ slider }) => {
         await slider.checkSlider({ count: reviews.length, movement: 'moves' });
     });
 
     /**
-     * Test Description: Moves the slider with its arrows and indicators.
+     * Test Description: Arrows and dots move the slider.
      */
     test('Follows the slider controls', TEST_TAG_REGRESSION, async ({ landingPage, slider }) => {
-        // --- Step 1: Ask for less motion, so only the controls move the slider ---
+        // --- Step 1: Only the controls move it ---
         await landingPage.open({ motion: 'reduce' });
 
         // --- Step 2: Arrows ---
@@ -36,7 +36,7 @@ test.describe('Motion: review slider', () => {
     });
 
     /**
-     * Test Description: Goes back from the first review to the last and on to the first again.
+     * Test Description: The arrows wrap around.
      */
     test('Goes round at both ends', TEST_TAG_REGRESSION, async ({ landingPage, slider }) => {
         await landingPage.open({ motion: 'reduce' });
@@ -47,7 +47,7 @@ test.describe('Motion: review slider', () => {
     });
 
     /**
-     * Test Description: Picks every review from its indicator and verifies its author and stars.
+     * Test Description: Each dot shows its review.
      */
     test('Shows each review from its indicator', TEST_TAG_REGRESSION, async ({ landingPage, slider }) => {
         await landingPage.open({ motion: 'reduce' });
@@ -58,7 +58,7 @@ test.describe('Motion: review slider', () => {
     });
 
     /**
-     * Test Description: Pauses motion and verifies that the slider does not move.
+     * Test Description: Pausing stops the slider.
      */
     test('Stops the slider when paused', TEST_TAG_REGRESSION, async ({ landingPage, slider }) => {
         await landingPage.configureMotion({ isPaused: true, via: 'Enter' });
@@ -66,7 +66,7 @@ test.describe('Motion: review slider', () => {
     });
 
     /**
-     * Test Description: Uses an indicator while paused and verifies that the slider turns and then stays.
+     * Test Description: A paused slider still obeys its dots.
      */
     test('Follows an indicator while paused and stays there', TEST_TAG_REGRESSION, async ({ landingPage, slider }) => {
         await landingPage.configureMotion({ isPaused: true, via: 'Space' });
@@ -76,7 +76,7 @@ test.describe('Motion: review slider', () => {
     });
 
     /**
-     * Test Description: Pauses, plays again and verifies that the reviews move on.
+     * Test Description: Playing again restarts the reviews.
      */
     test('Moves on again after Play', TEST_TAG_REGRESSION, async ({ landingPage, slider }) => {
         await landingPage.configureMotion({ isPaused: true });

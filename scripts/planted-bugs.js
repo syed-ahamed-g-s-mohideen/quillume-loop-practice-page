@@ -1,10 +1,6 @@
 /**
- * Plants one bug at a time in the page, runs a suite and notes whether a test failed.
- *
- * node scripts/planted-bugs.js --tool cypress              every bug with Cypress
- * node scripts/planted-bugs.js --tool playwright --part 1/4  a quarter of them, to share the work between machines
- * node scripts/planted-bugs.js --bug half-turn --tool cypress  one bug
- * node scripts/planted-bugs.js --report                    one table from the saved results
+ * Plants bugs one at a time and checks a suite catches each: node scripts/planted-bugs.js [--tool cypress|playwright]
+ * [--part 1/4] [--bug name] [--report]
  */
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -25,8 +21,8 @@ const { values } = parseArgs({
 const bugs = JSON.parse(readFileSync('scripts/planted-bugs.json', 'utf8'));
 
 /**
- * Collects the names of the failed tests in one Playwright report.
- * @param {object} suite - The report, or one suite inside it.
+ * Collects failed test names.
+ * @param {object} suite - Report or suite.
  * @param {string[]} [names] - Names found so far.
  * @returns {string[]} The names.
  */
@@ -37,8 +33,8 @@ function failedPlaywrightTests(suite, names = []) {
 }
 
 /**
- * Runs the Cypress suite. A failed spec runs once more, so a test that is only unsteady is not taken for a catch.
- * @returns {{passed: boolean, ran: number, failed: string[]}} Whether it passed, how many tests ran and which failed.
+ * Runs Cypress, retrying failed specs once.
+ * @returns {{passed: boolean, ran: number, failed: string[]}} Result, count and failures.
  */
 function runCypress() {
     const { status, stdout } = spawnSync(process.execPath, ['cypress/scripts/run.js'], { encoding: 'utf8', maxBuffer: 2 ** 28 });
@@ -49,8 +45,8 @@ function runCypress() {
 }
 
 /**
- * Runs the Playwright suite in desktop Chromium and on the phone, up to the first test that fails twice.
- * @returns {{passed: boolean, ran: number, failed: string[]}} Whether it passed, how many tests ran and which failed.
+ * Runs Playwright on desktop and phone.
+ * @returns {{passed: boolean, ran: number, failed: string[]}} Result, count and failures.
  */
 function runPlaywright() {
     rmSync(PLAYWRIGHT_REPORT, { force: true });
@@ -65,15 +61,15 @@ function runPlaywright() {
 }
 
 /**
- * Puts the bug in the page, does the work and puts the page back.
+ * Plants the bug, runs, then restores.
  * @param {object} bug - The bug to plant.
  * @param {string} bug.id - Its short name.
  * @param {string} bug.file - File it goes into.
- * @param {string} bug.find - Text it replaces, which must be there exactly once.
+ * @param {string} bug.find - Text to replace, present once.
  * @param {string} bug.replace - The broken text.
  * @param {() => object} work - Runs while the bug is in place.
  * @returns {object} What the work returned.
- * @throws {Error} When the text to replace is not there exactly once.
+ * @throws {Error} When the text is not there once.
  */
 function withBug({ id, file, find, replace }, work) {
     const original = readFileSync(file, 'utf8');
@@ -87,8 +83,8 @@ function withBug({ id, file, find, replace }, work) {
 }
 
 /**
- * Runs the suite without a bug, then once for each bug of this part.
- * @throws {Error} When the suite fails without a bug, or a run fails with no failed test.
+ * Runs the suite clean, then per bug.
+ * @throws {Error} When a run is unusable.
  */
 function runPart() {
     const run = { cypress: runCypress, playwright: runPlaywright }[values.tool];
@@ -96,7 +92,7 @@ function runPart() {
     const chosen = values.bug ? bugs.filter(({ id }) => id === values.bug) : bugs.filter((_, index) => index % parts === part - 1);
     if (!run || !chosen.length) throw new Error('No such tool, part or bug.');
 
-    // A suite that fails without a bug would seem to catch everything
+    // A failing suite would seem to catch all
     const clean = run();
     if (!clean.passed || !clean.ran) throw new Error(`The suite must pass before a bug is planted. Failed: ${clean.failed.join(', ') || 'no test ran'}`);
     console.log(`Without a bug: ${clean.ran} tests pass\n`);
@@ -112,7 +108,7 @@ function runPart() {
 }
 
 /**
- * Writes one table from all saved parts. Fails when a bug got past both suites, or when one was not tried.
+ * Reports bugs no suite caught.
  */
 function report() {
     const results = globSync(`${RESULTS_DIR}/**/*.json`).flatMap((file) => JSON.parse(readFileSync(file, 'utf8')));
@@ -126,7 +122,7 @@ function report() {
     /**
      * Writes one cell of the table.
      * @param {object} [result] - Saved result.
-     * @returns {string} The first failed test, or why there is none.
+     * @returns {string} First failure or reason.
      */
     const cell = (result) => (result ? result.failed[0] ?? '**missed**' : 'not tried');
     /**

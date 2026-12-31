@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 /**
  * Finds the parts of the slider on a page.
  * @param page - The page under test.
- * @returns A locator for each part, or a function that finds one.
+ * @returns  Locators.
  */
 const selectors = (page: Page) => ({
     slides: page.locator('#review-carousel .carousel-item'), // Every review

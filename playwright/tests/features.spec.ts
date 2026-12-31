@@ -2,7 +2,7 @@ import { test } from '@fixtures/uiTest';
 import { TEST_TAG_REGRESSION, TEST_TAG_SMOKE } from '@utils/tags';
 
 test.describe('Motion: features', () => {
-    // A phone has no mouse wheel; it snaps to each feature with CSS instead.
+    // Phones snap with CSS instead.
     test.skip(({ isMobile }) => isMobile, 'A phone has no mouse wheel');
 
     /**
@@ -13,10 +13,10 @@ test.describe('Motion: features', () => {
     });
 
     /**
-     * Test Description: Turns the wheel and verifies that each turn moves one feature.
+     * Test Description: Each turn moves one feature.
      */
     test('Moves one feature for each turn of the wheel', TEST_TAG_SMOKE, async ({ landingPage }) => {
-        // --- Down one at a time, then back up, resting between turns ---
+        // --- Down, then back up ---
         await landingPage.configureWheel({
             from: { to: 'feature', index: 0, offset: 400 },
             turns: [
@@ -30,7 +30,7 @@ test.describe('Motion: features', () => {
     });
 
     /**
-     * Test Description: Verifies that the page scrolls on as usual past the last feature.
+     * Test Description: The page scrolls past the last feature.
      */
     test('Lets the page scroll on after the last feature', TEST_TAG_REGRESSION, async ({ landingPage }) => {
         await landingPage.configureWheel({
@@ -41,11 +41,10 @@ test.describe('Motion: features', () => {
     });
 
     /**
-     * Test Description: Sends spaced turns within 200ms, as a trackpad burst does, and verifies that they advance
-     * only one feature.
+     * Test Description: A burst of turns moves one feature.
      */
     test('Counts a burst of turns once', TEST_TAG_REGRESSION, async ({ landingPage }) => {
-        // The page has arrived after the first turn, so a later one that counted would move it on
+        // A second counted turn would move on
         await landingPage.configureWheel({
             from: { to: 'feature', index: 0 },
             turns: [
@@ -58,8 +57,7 @@ test.describe('Motion: features', () => {
     });
 
     /**
-     * Test Description: Sends steady turns past the 1000ms cap and verifies scrolling advances to and past the last
-     * feature.
+     * Test Description: Steady turns get past the last feature.
      */
     test('Lets steady scrolling advance past the features', TEST_TAG_REGRESSION, async ({ landingPage }) => {
         const steady = [1000, 1150, 1300, 1450, 1600, 1750].map((at) => ({ at, isPrevented: true }));
@@ -76,7 +74,7 @@ test.describe('Motion: features', () => {
     });
 
     /**
-     * Test Description: Verifies that pausing motion stops wheel hijacking over the features.
+     * Test Description: Paused motion frees the wheel.
      */
     test('Leaves the wheel alone while motion is paused', TEST_TAG_REGRESSION, async ({ landingPage }) => {
         await landingPage.configureMotion({ isPaused: true });
@@ -88,7 +86,7 @@ test.describe('Motion: features', () => {
     });
 
     /**
-     * Test Description: Pauses, plays again and verifies that the wheel steps once more.
+     * Test Description: Playing again restores the steps.
      */
     test('Steps again once motion plays again', TEST_TAG_REGRESSION, async ({ landingPage }) => {
         await landingPage.configureMotion({ isPaused: true });
@@ -98,7 +96,7 @@ test.describe('Motion: features', () => {
     });
 
     /**
-     * Test Description: Turns upwards from between two features and verifies that the one above comes to the top.
+     * Test Description: Turning up reaches the feature above.
      */
     test('Goes back to the top of a feature scrolled past', TEST_TAG_REGRESSION, async ({ landingPage }) => {
         await landingPage.configureWheel({
@@ -109,10 +107,10 @@ test.describe('Motion: features', () => {
     });
 
     /**
-     * Test Description: Verifies that the wheel is left alone past the features, while zooming and for sideways turns.
+     * Test Description: Some turns are left to the browser.
      */
     test('Leaves other turns of the wheel alone', TEST_TAG_REGRESSION, async ({ landingPage }) => {
-        // --- Step 1: Zooming, sideways turns and upwards from the first feature ---
+        // --- Step 1: Turns the page leaves alone ---
         await landingPage.configureWheel({
             from: { to: 'feature', index: 0 },
             turns: [
@@ -137,7 +135,7 @@ test.describe('Motion: features', () => {
         test.use({ viewport: { width: 1280, height: 540 } });
 
         /**
-         * Test Description: Verifies that a screen shorter than 560px scrolls feature 1 as usual.
+         * Test Description: A short screen scrolls as usual.
          */
         test('Does not step on a short screen', TEST_TAG_REGRESSION, async ({ landingPage }) => {
             await landingPage.configureWheel({
@@ -152,8 +150,7 @@ test.describe('Motion: features', () => {
         test.use({ viewport: { width: 360, height: 580 } });
 
         /**
-         * Test Description: Verifies that a feature too tall for the window is scrolled as usual, so none of it is
-         * skipped.
+         * Test Description: A tall feature scrolls as usual.
          */
         test('Does not step past a feature taller than the window', TEST_TAG_REGRESSION, async ({ landingPage }) => {
             await landingPage.configureWheel({
@@ -166,12 +163,11 @@ test.describe('Motion: features', () => {
 });
 
 test.describe('Motion: phone feature snap', () => {
-    // CSS scroll-snap-type targets coarse-pointer mobile viewports only.
+    // Scroll snapping is for touch screens only.
     test.skip(({ isMobile }) => !isMobile, 'Desktop uses wheel stepping instead of touch scroll-snap');
 
     /**
-     * Test Description: Scrolls 60px past the start of the second feature on a phone and verifies
-     * that CSS scroll-snap settles the viewport cleanly onto that feature.
+     * Test Description: A phone snaps to the nearby feature.
      */
     test('Snaps a phone scroll back to the nearest feature', TEST_TAG_REGRESSION, async ({ landingPage }) => {
         await landingPage.open();

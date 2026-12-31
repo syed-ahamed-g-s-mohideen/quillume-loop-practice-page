@@ -18,7 +18,7 @@ const LAYERS = [
 test.describe('Motion: scroll effects', () => {
     for (const { progress, degrees, caption } of VIEWS) {
         /**
-         * Test Description: Scrolls part of the way through the spin and verifies the angle and caption.
+         * Test Description: The spin turns with the scroll.
          */
         test(`Turns the phone ${degrees} degrees`, TEST_TAG_SMOKE, async ({ landingPage }) => {
             await landingPage.open();
@@ -28,7 +28,7 @@ test.describe('Motion: scroll effects', () => {
     }
 
     /**
-     * Test Description: Scrolls to the back of the phone and back to the front, verifying angle and caption both ways.
+     * Test Description: The spin reverses on the way back.
      */
     test('Turns the phone 180 degrees and back to 0', TEST_TAG_SMOKE, async ({ landingPage }) => {
         await landingPage.open();
@@ -39,7 +39,7 @@ test.describe('Motion: scroll effects', () => {
     });
 
     /**
-     * Test Description: Scrolls through the exploded view and verifies that the layers come apart.
+     * Test Description: The layers come apart.
      */
     test('Pulls the layers apart', TEST_TAG_REGRESSION, async ({ landingPage }) => {
         await landingPage.open();
@@ -50,7 +50,7 @@ test.describe('Motion: scroll effects', () => {
     });
 
     /**
-     * Test Description: Verifies that content fades in when reached and out when left.
+     * Test Description: Content fades in and out.
      */
     test('Fades content in and out', TEST_TAG_REGRESSION, async ({ landingPage }) => {
         await landingPage.open();
@@ -62,7 +62,7 @@ test.describe('Motion: scroll effects', () => {
     });
 
     /**
-     * Test Description: Stops where the counters are about to leave at the top and verifies that they do not flicker there.
+     * Test Description: Counters do not flicker at the top.
      */
     test('Keeps content steady at the top edge', TEST_TAG_REGRESSION, async ({ landingPage }) => {
         await landingPage.open();
@@ -70,7 +70,7 @@ test.describe('Motion: scroll effects', () => {
     });
 
     /**
-     * Test Description: Verifies that the counters run from the old figures and stop on the new ones.
+     * Test Description: Counters run up to the new figures.
      */
     test('Counts to the new figures', TEST_TAG_REGRESSION, async ({ landingPage }) => {
         await landingPage.open();
@@ -78,7 +78,7 @@ test.describe('Motion: scroll effects', () => {
     });
 
     /**
-     * Test Description: Moves the pointer across the first screen and verifies that the phones follow.
+     * Test Description: The phones follow the pointer.
      */
     test('Leans the phones towards the pointer', TEST_TAG_REGRESSION, async ({ landingPage, isMobile }) => {
         test.skip(isMobile, 'A touch screen has no pointer to follow');
@@ -93,7 +93,7 @@ test.describe('Motion: scroll effects', () => {
     });
 
     /**
-     * Test Description: Verifies that a touch move does not tilt the phones.
+     * Test Description: Touch does not tilt the phones.
      */
     test('Keeps the phones straight for touch', TEST_TAG_REGRESSION, async ({ landingPage }) => {
         await landingPage.open();
@@ -102,7 +102,7 @@ test.describe('Motion: scroll effects', () => {
     });
 
     /**
-     * Test Description: Proves phones lean, then verifies pausing stops lean and snaps counters to their final values.
+     * Test Description: Pausing stops lean and counters.
      */
     test('Keeps the phones straight while paused', TEST_TAG_REGRESSION, async ({ landingPage, isMobile }) => {
         test.skip(isMobile, 'A touch screen has no pointer to follow');
@@ -120,7 +120,7 @@ test.describe('Motion: scroll effects', () => {
     });
 
     /**
-     * Test Description: Verifies that the progress bar is empty at the top, half full half way and full at the bottom.
+     * Test Description: The progress bar tracks the scroll.
      */
     test('Fills the progress bar on the way down', TEST_TAG_REGRESSION, async ({ landingPage }) => {
         await landingPage.open();
@@ -132,7 +132,7 @@ test.describe('Motion: scroll effects', () => {
     });
 
     /**
-     * Test Description: Verifies that a visitor who asks for less motion gets still sections and sliders.
+     * Test Description: Less motion keeps everything still.
      */
     test('Leaves the page still for reduced motion', TEST_TAG_REGRESSION, async ({ landingPage, slider }) => {
         await landingPage.open({ motion: 'reduce' });
@@ -141,8 +141,7 @@ test.describe('Motion: scroll effects', () => {
     });
 
     /**
-     * Test Description: Verifies that for less motion the phones do not follow the pointer, the figures are there from
-     * the start and the wheel is left alone.
+     * Test Description: Less motion stops pointer and wheel effects.
      */
     test('Leaves the phones and figures still for reduced motion', TEST_TAG_REGRESSION, async ({ landingPage }) => {
         await landingPage.open({ motion: 'reduce' });
@@ -160,7 +159,7 @@ test.describe('Motion: tall window', () => {
     test.use({ viewport: { width: 1440, height: 1000 } });
 
     /**
-     * Test Description: Verifies that the phone faces the visitor before anything has been scrolled.
+     * Test Description: The phone starts facing forward.
      */
     test('Starts the turn at the front', TEST_TAG_REGRESSION, async ({ landingPage }) => {
         await landingPage.open();
@@ -175,7 +174,7 @@ test.describe('Motion: screen held sideways', () => {
     test.use({ viewport: { width: 812, height: 375 } });
 
     /**
-     * Test Description: Verifies that a short screen gets no pinned section.
+     * Test Description: A short screen pins nothing.
      */
     test('Pins nothing', TEST_TAG_REGRESSION, async ({ landingPage }) => {
         await landingPage.open();

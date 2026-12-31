@@ -10,10 +10,10 @@ describe('Motion: features', () => {
     });
 
     /**
-     * Test Description: Turns the wheel and verifies that each turn moves one feature.
+     * Test Description: Each turn moves one feature.
      */
     it('Moves one feature for each turn of the wheel', TEST_TAG_SMOKE, () => {
-        // --- Down one at a time, then back up, resting between turns ---
+        // --- Down, then back up ---
         landingPage.configureWheel({
             from: { to: 'feature', index: 0, offset: 400 },
             turns: [
@@ -26,11 +26,10 @@ describe('Motion: features', () => {
     });
 
     /**
-     * Test Description: Sends spaced turns within 200ms, as a trackpad burst does, and verifies that they advance
-     * only one feature.
+     * Test Description: A burst of turns moves one feature.
      */
     it('Counts a burst of turns once', TEST_TAG_REGRESSION, () => {
-        // The page has arrived after the first turn, so a later one that counted would move it on
+        // A second counted turn would move on
         landingPage.configureWheel({
             from: { to: 'feature', index: 0 },
             turns: [
@@ -43,8 +42,7 @@ describe('Motion: features', () => {
     });
 
     /**
-     * Test Description: Sends steady turns past the 1000ms cap and verifies scrolling advances to and past the last
-     * feature.
+     * Test Description: Steady turns get past the last feature.
      */
     it('Lets steady scrolling advance past the features', TEST_TAG_REGRESSION, () => {
         const steady = [1000, 1150, 1300, 1450, 1600, 1750].map((at) => ({ at, isPrevented: true }));
@@ -61,7 +59,7 @@ describe('Motion: features', () => {
     });
 
     /**
-     * Test Description: Verifies that pausing motion stops wheel hijacking over the features.
+     * Test Description: Paused motion frees the wheel.
      */
     it('Leaves the wheel alone while motion is paused', TEST_TAG_REGRESSION, () => {
         landingPage.configureMotion({ isPaused: true });
@@ -73,7 +71,7 @@ describe('Motion: features', () => {
     });
 
     /**
-     * Test Description: Pauses, plays again and verifies that the wheel steps once more.
+     * Test Description: Playing again restores the steps.
      */
     it('Steps again once motion plays again', TEST_TAG_REGRESSION, () => {
         landingPage.configureMotion({ isPaused: true });
@@ -83,7 +81,7 @@ describe('Motion: features', () => {
     });
 
     /**
-     * Test Description: Turns upwards from between two features and verifies that the one above comes to the top.
+     * Test Description: Turning up reaches the feature above.
      */
     it('Goes back to the top of a feature scrolled past', TEST_TAG_REGRESSION, () => {
         landingPage.configureWheel({
@@ -94,10 +92,10 @@ describe('Motion: features', () => {
     });
 
     /**
-     * Test Description: Verifies that the wheel is left alone past the features, while zooming and for sideways turns.
+     * Test Description: Some turns are left to the browser.
      */
     it('Leaves other turns of the wheel alone', TEST_TAG_REGRESSION, () => {
-        // --- Step 1: Zooming, sideways turns and upwards from the first feature ---
+        // --- Step 1: Turns the page leaves alone ---
         landingPage.configureWheel({
             from: { to: 'feature', index: 0 },
             turns: [
@@ -120,8 +118,7 @@ describe('Motion: features', () => {
 
     context('Short screen', { viewportWidth: 1280, viewportHeight: 540 }, () => {
         /**
-         * Test Description: Verifies that a screen shorter than 560px scrolls feature 1 as usual because room is
-         * false.
+         * Test Description: A short screen scrolls as usual.
          */
         it('Does not step on a short screen', TEST_TAG_REGRESSION, () => {
             landingPage.configureWheel({
@@ -134,8 +131,7 @@ describe('Motion: features', () => {
 
     context('Narrow window', { viewportWidth: 360, viewportHeight: 580 }, () => {
         /**
-         * Test Description: Verifies that a feature too tall for the window is scrolled as usual, so none of it is
-         * skipped.
+         * Test Description: A tall feature scrolls as usual.
          */
         it('Does not step past a feature taller than the window', TEST_TAG_REGRESSION, () => {
             landingPage.configureWheel({

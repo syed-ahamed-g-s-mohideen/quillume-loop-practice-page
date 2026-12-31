@@ -91,6 +91,7 @@ cypress/
   tests/<module>/<module>_<topic>_spec.js   what is tested, as steps
   support/pages/<name>Page/                 selectors and what a user can do
   support/components/<name>/                navbar, slider, accessibility
+  support/utils/                            helpers that belong to no page
   scripts/run.js                            serves the page, runs, reruns failures, measures coverage
 playwright/
   tests/<topic>.spec.ts

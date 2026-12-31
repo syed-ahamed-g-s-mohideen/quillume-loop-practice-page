@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 /**
  * Finds the parts of the navbar on a page.
  * @param page - The page under test.
- * @returns A locator for each part, or a function that finds one.
+ * @returns  Locators.
  */
 const selectors = (page: Page) => ({
     bar: page.locator('.site-nav'), // The floating bar itself
@@ -21,7 +21,7 @@ const selectors = (page: Page) => ({
      * @param label - Link text.
      * @returns Its locator.
      */
-    // Found while the menu is closed too, so that what it says can be checked there
+    // Also found while the menu is closed
     link: (label: string) =>
         page.locator('#nav-bar').getByRole('link', {
             name: label,

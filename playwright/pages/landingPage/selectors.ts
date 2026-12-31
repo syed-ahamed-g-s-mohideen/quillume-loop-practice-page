@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 /**
  * Finds the parts of the landingPage on a page.
  * @param page - The page under test.
- * @returns A locator for each part, or a function that finds one.
+ * @returns  Locators.
  */
 const selectors = (page: Page) => ({
     root: page.locator('html'), // Carries the paused class

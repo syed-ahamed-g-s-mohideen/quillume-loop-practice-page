@@ -1,5 +1,5 @@
 /**
- * Ways to press a control: with the mouse, or with a key while it holds the focus.
+ * Ways to press a control.
  */
 export const WAYS_TO_PRESS = ['mouse', 'Enter', 'Space'];
 
@@ -19,7 +19,7 @@ export function requireOneOf(option, value, allowed) {
 /**
  * Presses a control the way a visitor would.
  * @param {string} selector - The control.
- * @param {'mouse'|'Enter'|'Space'} [via] - Click it, or focus it and press that key.
+ * @param {'mouse'|'Enter'|'Space'} [via] - Click or key.
  * @throws {Error} When `via` is not a way to press.
  */
 export function press(selector, via = 'mouse') {
@@ -30,7 +30,7 @@ export function press(selector, via = 'mouse') {
     }
     cy.get(selector).focus();
     if (via === 'Enter') {
-        // cy.press sends Enter without the text that makes a button act. A control in focus is not clicked first
+        // cy.press Enter sends no text, and its synthetic click does not bubble
         cy.get(selector).type('{enter}');
         return;
     }

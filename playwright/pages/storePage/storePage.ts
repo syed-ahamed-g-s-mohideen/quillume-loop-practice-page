@@ -84,8 +84,7 @@ export class StorePage {
     }
 
     /**
-     * Opens the page with reduced motion, so nothing fades or slides under a click.
-     * The motion itself has its own tests.
+     * Opens the page with reduced motion.
      */
     async open() {
         await this.page.emulateMedia({ reducedMotion: 'reduce' });
@@ -94,16 +93,14 @@ export class StorePage {
     }
 
     /**
-     * Chooses a colour and a model, works a radio group from the keyboard and presses Buy now, as asked.
-     * @param config - What to choose. A key left out is left alone.
+     * Chooses colour and model, and buys, as asked.
+     * @param config - Choices.
      * @param config.colour - Colour name, such as "Coral".
      * @param config.model - Model id.
-     * @param config.via - How the model is chosen: its radio button in the buy panel, the button on its card, the name
-     * on its card, or Enter on that button.
-     * @param config.keyboard - A key to press on a radio button: its `group`, the `value` of the button that holds
-     * the focus and the `key`.
+     * @param config.via - Control that picks the model.
+     * @param config.keyboard - Radio group, focused value and key.
      * @param config.isBought - Press Buy now afterwards.
-     * @throws {Error} When `via` or the group is unknown.
+     * @throws {Error} On an unknown `via` or group.
      * @example
      * await storePage.configurePhone({ colour: 'Coral', model: 'pro', via: 'button', isBought: true });
      */
@@ -114,10 +111,20 @@ export class StorePage {
             await expect(this.selectors.checkedColour).toHaveValue(colour.toLowerCase());
         }
         if (model !== undefined) {
-            if (via === 'panel') await this.selectors.model(model).check();
-            if (via === 'button') await press(this.selectors.chooseModel(model));
-            if (via === 'keyboard') await press(this.selectors.chooseModel(model), 'Enter');
-            if (via === 'card') await this.selectors.cardHeading(model).click();
+            switch (via) {
+                case 'panel':
+                    await this.selectors.model(model).check();
+                    break;
+                case 'button':
+                    await press(this.selectors.chooseModel(model));
+                    break;
+                case 'keyboard':
+                    await press(this.selectors.chooseModel(model), 'Enter');
+                    break;
+                case 'card':
+                    await this.selectors.cardHeading(model).click();
+                    break;
+            }
             await expect(this.selectors.model(model)).toBeChecked();
         }
         if (keyboard !== undefined) await this.#pressOnRadio(keyboard);
@@ -129,25 +136,33 @@ export class StorePage {
 
     /**
      * Takes the keyboard or the mouse to a card, or away from it.
-     * @param config - Which card and what to do there. A key left out is left alone.
+     * @param config - Card and action.
      * @param config.model - Model id.
-     * @param config.isFocused - Whether the button of the card holds the focus.
-     * @param config.isHovered - Whether the mouse rests on the card. False moves it off the cards.
+     * @param config.isFocused - Card button focus.
+     * @param config.isHovered - Mouse rests on the card.
      * @example
      * await storePage.configureCard({ model: 'lite', isHovered: true });
      */
     async configureCard({ model, isFocused, isHovered }: { model: string; isFocused?: boolean; isHovered?: boolean }) {
         const button = this.selectors.chooseModel(model);
-        if (isFocused === true) {
-            await button.focus();
-            await expect(button).toBeFocused();
+        switch (isFocused) {
+            case true:
+                await button.focus();
+                await expect(button).toBeFocused();
+                break;
+            case false:
+                await button.blur();
+                await expect(button).not.toBeFocused();
+                break;
         }
-        if (isFocused === false) {
-            await button.blur();
-            await expect(button).not.toBeFocused();
+        switch (isHovered) {
+            case true:
+                await this.selectors.cardHeading(model).hover();
+                break;
+            case false:
+                await this.page.mouse.move(0, 0);
+                break;
         }
-        if (isHovered === true) await this.selectors.cardHeading(model).hover();
-        if (isHovered === false) await this.page.mouse.move(0, 0);
     }
 
     /**
@@ -164,11 +179,11 @@ export class StorePage {
 
     /**
      * Checks what the buy panel says.
-     * @param expected - What should be true. A key left out is not checked.
-     * @param expected.model - Model from the test data whose name, set-up, price and drawing must show.
-     * @param expected.message - Words under Buy now, empty for none.
+     * @param expected - Expected state.
+     * @param expected.model - Model shown.
+     * @param expected.message - Buy message, or empty.
      * @param expected.isInViewport - Whether the panel is on screen.
-     * @param expected.isFocused - Whether the focus is on the chosen model's radio button.
+     * @param expected.isFocused - Chosen radio is focused.
      * @example
      * await storePage.checkBuyPanel({ model: models[2], message: '', isInViewport: true });
      */
@@ -181,15 +196,21 @@ export class StorePage {
             await expect(this.selectors.buyArt).toHaveAttribute('href', model.art);
         }
         if (message !== undefined) await expect(this.selectors.buyMessage).toHaveText(message);
-        if (isInViewport === true) await expect(this.selectors.pricing).toBeInViewport();
-        if (isInViewport === false) await expect(this.selectors.pricing).not.toBeInViewport();
+        switch (isInViewport) {
+            case true:
+                await expect(this.selectors.pricing).toBeInViewport();
+                break;
+            case false:
+                await expect(this.selectors.pricing).not.toBeInViewport();
+                break;
+        }
         if (isFocused && model !== undefined) await expect(this.selectors.model(model.id)).toBeFocused();
     }
 
     /**
-     * Checks which model is marked as chosen, everywhere the page marks one, and which card is outlined.
-     * @param expected - What should be true. A key left out is not checked.
-     * @param expected.model - Model from the test data that must be marked, and no other.
+     * Checks the marked model and outlined card.
+     * @param expected - Expected state.
+     * @param expected.model - Only marked model.
      * @param expected.outlined - Name on the only outlined card.
      */
     async checkSelection({ model, outlined }: { model?: Model; outlined?: string } = {}) {
@@ -208,7 +229,7 @@ export class StorePage {
     }
 
     /**
-     * Checks that a model's card, comparison column, and (for Loop) Specifications section agree.
+     * Checks a model is marked everywhere.
      * @param model - Model from the test data.
      */
     async checkFigures(model: Model) {
@@ -251,24 +272,25 @@ export class StorePage {
     }
 
     /**
-     * Checks the swatch that holds the focus.
+     * Checks a chosen swatch and its focus ring.
      * @param expected - What should be true.
-     * @param expected.colour - Colour name of the swatch that must hold the focus and be on.
-     * @param expected.ring - 'solid' with a ring, 'none' without.
+     * @param expected.colour - Chosen colour.
+     * @param expected.ring - 'solid' or 'none'.
      */
     async checkSwatch({ colour, ring }: { colour: string; ring: 'solid' | 'none' }) {
-        await expect(this.selectors.colour(colour.toLowerCase())).toBeFocused();
-        await expect(this.selectors.colour(colour.toLowerCase())).toBeChecked();
-        await expect(this.selectors.focusedSwatch).toHaveCSS('outline-style', ring);
+        const value = colour.toLowerCase();
+        await expect(this.selectors.colour(value)).toBeChecked();
+        // A mouse click does not focus a radio button in every browser
+        if (ring === 'solid') await expect(this.selectors.colour(value)).toBeFocused();
+        await expect(this.selectors.swatch(value)).toHaveCSS('outline-style', ring);
     }
 
     /**
-     * Presses a key on a choice of a radio group, as a keyboard user moves through it. An arrow key must leave the
-     * focus on a chosen radio button.
+     * Presses a key on a radio button.
      * @param keyboard - Where and what.
      * @param keyboard.group - The radio group.
-     * @param keyboard.value - Value of the radio button that holds the focus.
-     * @param keyboard.key - Key to press, such as "ArrowRight".
+     * @param keyboard.value - Focused radio.
+     * @param keyboard.key - Key to press.
      * @throws {Error} When the group is unknown.
      */
     async #pressOnRadio({ group, value, key }: RadioKey) {
@@ -278,7 +300,7 @@ export class StorePage {
     }
 
     /**
-     * Checks the buttons, the card and the comparison column that mark the chosen model.
+     * Checks every control marking the model.
      * @param model - Model from the test data.
      */
     async #checkMarks(model: Model) {

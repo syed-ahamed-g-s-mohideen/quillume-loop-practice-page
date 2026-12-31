@@ -14,10 +14,9 @@ export function readStyleNumber(element: Locator, name: string) {
 }
 
 /**
- * Runs an accessibility scan of the open page against WCAG 2.0, 2.1 and 2.2 A and AA, failing on every impact.
- * Reports each rule and element, plus any incomplete results outside the known allowlist.
+ * Scans the page for WCAG A and AA violations.
  * @param page - The page under test.
- * @returns Formatted violation and unexpected incomplete entries, sorted.
+ * @returns  Sorted findings.
  */
 export async function findAccessibilityViolations(page: Page) {
     const { violations, incomplete } = await new AxeBuilder({ page }).withTags(accessibility.tags).analyze();
@@ -56,10 +55,10 @@ export async function findAccessibilityViolations(page: Page) {
 }
 
 /**
- * Works out the contrast between actual page text elements and gradient end colours, which a scan cannot judge.
+ * Checks text contrast on gradients.
  * @param page - The page under test.
- * @param pairs - Element selector paired with the custom property holding a gradient end colour.
- * @returns The pairs that fall short of 4.5 to 1 or whose element is missing.
+ * @param pairs - Selector and gradient colour property.
+ * @returns  Pairs below 4.5 to 1 or missing.
  */
 export async function findWeakContrast(page: Page, pairs: [string, string][]) {
     const colours = await page.evaluate((list) => {
@@ -77,7 +76,7 @@ export async function findWeakContrast(page: Page, pairs: [string, string][]) {
 }
 
 /**
- * Makes saving to local storage fail from the next page load, as a browser with blocked site data does.
+ * Makes saving to storage throw from the next load.
  * @param page - The page under test.
  */
 export async function blockStorage(page: Page) {
@@ -93,10 +92,9 @@ export async function blockStorage(page: Page) {
 }
 
 /**
- * Starts noting everything that goes wrong on a page: script errors, console errors, failed requests and bad
- * responses.
+ * Collects the page's errors.
  * @param page - The page under test.
- * @returns A list that grows while the page is used.
+ * @returns  List that fills later.
  */
 export function collectProblems(page: Page) {
     const problems: string[] = [];

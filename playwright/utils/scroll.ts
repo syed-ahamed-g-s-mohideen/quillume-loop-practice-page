@@ -9,9 +9,9 @@ export async function scrollToCentre(target: Locator) {
 }
 
 /**
- * Scrolls so that an element starts this far below the top of the window.
+ * Scrolls an element to this far below the top.
  * @param target - The element.
- * @param offset - Pixels between the top of the window and the element.
+ * @param offset - Pixels below the top.
  */
 export async function scrollBelow(target: Locator, offset: number) {
     await target.evaluate((element, gap) => {
@@ -20,7 +20,7 @@ export async function scrollBelow(target: Locator, offset: number) {
 }
 
 /**
- * Scrolls a share of the way from the top of the page to its end.
+ * Scrolls a share of the page.
  * @param page - The page under test.
  * @param progress - From 0, the start, to 1, the end.
  */
@@ -31,7 +31,7 @@ export async function scrollPage(page: Page, progress: number) {
 }
 
 /**
- * Scrolls a share of the way through an element taller than the window.
+ * Scrolls a share of a tall element.
  * @param target - The element.
  * @param progress - From 0, its start, to 1, its end.
  */

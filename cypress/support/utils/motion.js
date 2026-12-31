@@ -1,6 +1,5 @@
 /**
- * Tells the browser whether the visitor asked for less motion, so both the styles and the script see it.
- * Works in Chromium browsers, Electron included.
+ * Emulates reduced motion in Chromium.
  * @param {'reduce'|'no-preference'} preference - What the visitor asked for.
  */
 export function setMotionPreference(preference) {

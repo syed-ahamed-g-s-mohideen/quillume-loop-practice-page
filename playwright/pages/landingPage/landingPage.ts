@@ -108,13 +108,13 @@ export class LandingPage {
     }
 
     /**
-     * Loads the page the way a visitor with these settings meets it, and waits for its first screen.
+     * Loads the page and waits for the first screen.
      * @param config - How the visitor arrives.
-     * @param config.motion - What the visitor asked for. Motion is on by default.
+     * @param config.motion - Motion preference.
      * @param config.viewport - Window size to load at.
-     * @param config.isStorageBlocked - Saving to local storage throws, as when site data is blocked.
+     * @param config.isStorageBlocked - Saving to storage throws.
      * @param config.isBootstrapBlocked - Bootstrap's script fails to load.
-     * @param config.isSettled - Also wait until the entrance animations and the first reveals have ended.
+     * @param config.isSettled - Wait for entrance animations.
      * @throws {Error} When `motion` is not a preference.
      * @example
      * await landingPage.open({ motion: 'reduce', isStorageBlocked: true });
@@ -135,10 +135,10 @@ export class LandingPage {
 
     /**
      * Resizes the window of the open page.
-     * @param config - The new size. A side left out stays as it is.
+     * @param config - New size.
      * @param config.width - Pixels.
      * @param config.height - Pixels.
-     * @param config.isScrollHeightKept - Also check that the document stays about as tall as it was.
+     * @param config.isScrollHeightKept - Page height must not change.
      * @example
      * await landingPage.configureViewport({ height: 630, isScrollHeightKept: true });
      */
@@ -157,9 +157,9 @@ export class LandingPage {
     }
 
     /**
-     * Pauses or plays everything that moves, pressing the button only when the page is in the other state.
+     * Pauses or plays motion, if needed.
      * @param config - What the page should be doing.
-     * @param config.isPaused - True to stop the motion, false to set it going. Left out changes nothing.
+     * @param config.isPaused - True to pause.
      * @param config.via - How the button is pressed.
      * @example
      * await landingPage.configureMotion({ isPaused: true, via: 'Space' });
@@ -172,54 +172,78 @@ export class LandingPage {
     }
 
     /**
-     * Checks whether the motion is stopped, on the page and on its button.
+     * Checks whether motion is paused.
      * @param expected - What should be true.
      * @param expected.isPaused - Whether everything stands still.
      */
     async checkMotion({ isPaused }: { isPaused?: boolean } = {}) {
         if (isPaused === undefined) return;
         await expect(this.selectors.root).toHaveClass(isPaused ? /\bpaused\b/ : /^(?!.*\bpaused\b)/);
-        // The button is out of sight in a closed menu and with reduced motion, so only its words are compared
+        // The button may be hidden, so compare its words
         await expect(this.selectors.motionToggle).toHaveText(isPaused ? 'Play motion' : 'Pause motion');
     }
 
     /**
-     * Scrolls to a place on the page at once, as a visitor who drags the scrollbar does.
-     * @param config - Where to go. Without `to` the page stays where it is.
+     * Jumps to a place on the page.
+     * @param config - Target.
      * @param config.to - Kind of place.
-     * @param config.progress - For `page`, `spin` and `inside`: from 0, the start, to 1, the end.
+     * @param config.progress - 0 to 1, for `page`, `spin` and `inside`.
      * @param config.id - For `section`: its id.
      * @param config.index - For `feature`: which one, from 0.
-     * @param config.offset - For `section` and `feature`: pixels between the top of the window and it.
-     * @throws {Error} When the target is unknown or lacks what it needs.
+     * @param config.offset - Pixels above a section or feature.
+     * @throws {Error} On an unknown or incomplete target.
      * @example
      * await landingPage.configureScroll({ to: 'spin', progress: 0.5 });
      */
     async configureScroll({ to, progress, id, index, offset = 0 }: ScrollConfig = {}) {
         requireOneOf('to', to, SCROLL_TARGETS);
         if (to === undefined) return;
-        const needsProgress = to === 'page' || to === 'spin' || to === 'inside';
-        if (needsProgress && !(progress !== undefined && progress >= 0 && progress <= 1)) {
-            throw new Error(`Scrolling to "${to}" needs a progress from 0 to 1, not "${progress}".`);
+        switch (to) {
+            case 'page':
+            case 'spin':
+            case 'inside':
+                if (progress !== undefined && progress >= 0 && progress <= 1) break;
+                throw new Error(`Scrolling to "${to}" needs a progress from 0 to 1, not "${progress}".`);
+            case 'section':
+                if (id) break;
+                throw new Error('Scrolling to a section needs its id.');
+            case 'feature':
+                if (index !== undefined) break;
+                throw new Error('Scrolling to a feature needs its index.');
         }
-        if (to === 'section' && !id) throw new Error('Scrolling to a section needs its id.');
-        if (to === 'feature' && index === undefined) throw new Error('Scrolling to a feature needs its index.');
 
-        if (to === 'top') await scrollPage(this.page, 0);
-        if (to === 'bottom') await scrollPage(this.page, 1);
-        if (to === 'page') await scrollPage(this.page, progress ?? 0);
-        if (to === 'heading') await scrollToCentre(this.selectors.fadingHeading);
-        if (to === 'spin' || to === 'inside') await scrollThrough(this.selectors[to].section, progress ?? 0);
-        if (to === 'section') await scrollBelow(this.selectors.section(id ?? ''), offset);
-        if (to === 'feature') await scrollBelow(this.selectors.features.nth(index ?? 0), offset);
+        switch (to) {
+            case 'top':
+                await scrollPage(this.page, 0);
+                break;
+            case 'bottom':
+                await scrollPage(this.page, 1);
+                break;
+            case 'page':
+                await scrollPage(this.page, progress ?? 0);
+                break;
+            case 'heading':
+                await scrollToCentre(this.selectors.fadingHeading);
+                break;
+            case 'spin':
+            case 'inside':
+                await scrollThrough(this.selectors[to].section, progress ?? 0);
+                break;
+            case 'section':
+                await scrollBelow(this.selectors.section(id ?? ''), offset);
+                break;
+            case 'feature':
+                await scrollBelow(this.selectors.features.nth(index ?? 0), offset);
+                break;
+        }
     }
 
     /**
      * Moves a pointer across the first screen, or takes it off.
      * @param config - What the pointer does.
-     * @param config.x - Horizontal position from 0, the left edge of the window, to 1, the right.
+     * @param config.x - 0 to 1 across the window.
      * @param config.pointerType - What is pointing.
-     * @param config.isOverHero - False takes the pointer off the first screen.
+     * @param config.isOverHero - False leaves the first screen.
      */
     async configurePointer({ x, pointerType = 'mouse', isOverHero = true }: PointerConfig = {}) {
         requireOneOf('pointerType', pointerType, POINTER_TYPES);
@@ -234,19 +258,12 @@ export class LandingPage {
     }
 
     /**
-     * Turns the mouse wheel over the features, one turn after the other, and checks what each turn does.
+     * Turns the wheel over the features and checks each turn.
      * @param config - Where to start and what to turn.
-     * @param config.from - Scroll there first, with the options of `configureScroll`.
-     * @param config.turns - The turns, in order. Each may hold:
-     * `deltaY`, pixels, downwards when positive, 100 when left out;
-     * `ctrlKey`, held while zooming;
-     * `at`, the time stamp in milliseconds, the browser's own when left out;
-     * `isByWheel`, turn the real wheel over the middle of the window, which also scrolls the page;
-     * `isRested`, wait until the page takes turns again before this one;
-     * `isPrevented`, whether the page must have taken the turn over, for a turn that is not by the real wheel;
-     * `index`, the feature that must be at the top after the turn, from 0;
-     * `offset`, with `index`, the pixels between the top of the window and the feature.
-     * @throws {Error} When `isPrevented` is asked of the real wheel, which cannot tell.
+     * @param config.from - Scroll there first.
+     * @param config.turns - Turns: `deltaY`, `ctrlKey`, `at`, `isByWheel` (real wheel), `isRested`, `isPrevented`,
+     * `index` and `offset`.
+     * @throws {Error} When `isPrevented` is asked of the real wheel.
      * @example
      * await landingPage.configureWheel({ from: { to: 'feature', index: 0 }, turns: [{ isByWheel: true, index: 1 }] });
      */
@@ -269,12 +286,12 @@ export class LandingPage {
 
     /**
      * Checks which scroll effects are in place.
-     * @param expected - What should be true. A key left out is not checked.
-     * @param expected.pinnedCount - Sections that stay on screen while the page scrolls.
+     * @param expected - Expected state.
+     * @param expected.pinnedCount - Pinned sections.
      * @param expected.revealCount - Pieces of content that fade in.
-     * @param expected.isPinnedHintVisible - Whether the words about scrolling on are shown.
-     * @param expected.isHeadingShown - Whether the specs heading has faded in.
-     * @param expected.progress - Filled share of the progress bar, from 0 to 1.
+     * @param expected.isPinnedHintVisible - Scroll hint shown.
+     * @param expected.isHeadingShown - Specs heading faded in.
+     * @param expected.progress - Progress bar, 0 to 1.
      */
     async checkEffects(expected: EffectsExpected = {}) {
         const { pinnedCount, revealCount, isPinnedHintVisible, isHeadingShown, progress } = expected;
@@ -292,10 +309,10 @@ export class LandingPage {
     }
 
     /**
-     * Checks what the two pinned sections show at this scroll position.
-     * @param expected - What should be true. A key left out is not checked.
-     * @param expected.spin - Degrees the phone has turned, and the caption.
-     * @param expected.inside - How far apart the layers are, from 0 to 1, and the caption.
+     * Checks the two pinned sections.
+     * @param expected - Expected state.
+     * @param expected.spin - Turn and caption.
+     * @param expected.inside - Layer spread and caption.
      * @example
      * await landingPage.checkPinnedSections({ spin: { turn: 90, caption: 'A slim side.' } });
      */
@@ -317,11 +334,11 @@ export class LandingPage {
 
     /**
      * Checks how the page sits in the window.
-     * @param expected - What should be true. A key left out is not checked.
-     * @param expected.hasSidewaysScroll - Whether the page can be scrolled sideways.
-     * @param expected.isHeadingInViewport - Whether the specs heading is on screen.
-     * @param expected.feature - A feature, from 0, and the pixels between the top of the window and it.
-     * @param expected.scrollY - How far down the page is scrolled, in pixels.
+     * @param expected - Expected state.
+     * @param expected.hasSidewaysScroll - Sideways scrolling.
+     * @param expected.isHeadingInViewport - Specs heading on screen.
+     * @param expected.feature - Feature and offset from the top.
+     * @param expected.scrollY - Scroll position.
      * @example
      * await landingPage.checkLayout({ feature: { index: 1 } });
      */
@@ -338,8 +355,14 @@ export class LandingPage {
                 });
             await expect.poll(async () => (await overflow()) > 0).toBe(hasSidewaysScroll);
         }
-        if (isHeadingInViewport === true) await expect(this.selectors.fadingHeading).toBeInViewport();
-        if (isHeadingInViewport === false) await expect(this.selectors.fadingHeading).not.toBeInViewport();
+        switch (isHeadingInViewport) {
+            case true:
+                await expect(this.selectors.fadingHeading).toBeInViewport();
+                break;
+            case false:
+                await expect(this.selectors.fadingHeading).not.toBeInViewport();
+                break;
+        }
         if (feature !== undefined) {
             const { index, offset = 0 } = feature;
             const target = this.selectors.features.nth(index);
@@ -357,7 +380,7 @@ export class LandingPage {
     /**
      * Checks which way the hero phones face.
      * @param expected - What should be true.
-     * @param expected.lean - The side they turn to, or `none` when they stand straight.
+     * @param expected.lean - Side leaned to, or `none`.
      */
     async checkPhones({ lean }: { lean: (typeof LEANS)[number] }) {
         requireOneOf('lean', lean, LEANS);
@@ -379,27 +402,32 @@ export class LandingPage {
     }
 
     /**
-     * Checks the figures of the counters, and on request how they get there once scrolled to.
+     * Checks the counter figures.
      * @param expected - What should be true.
      * @param expected.figures - Final figures, in order.
-     * @param expected.isCountingUp - True: each runs from another figure to its own. False: each is put back to its old
-     * figure and must show the new one at once. Left out: only the figures shown now are compared.
+     * @param expected.isCountingUp - True counts up, false shows at once.
      */
     async checkCounters({ figures, isCountingUp }: { figures: string[]; isCountingUp?: boolean }) {
-        if (isCountingUp === true) await this.#checkCountUp(figures);
-        if (isCountingUp === false) await this.#showOldFigures();
+        switch (isCountingUp) {
+            case true:
+                await this.#checkCountUp(figures);
+                break;
+            case false:
+                await this.#showOldFigures();
+                break;
+        }
         await expect(this.selectors.counters).toHaveText(figures);
     }
 
     /**
-     * Presses Tab once and checks that the skip link takes the focus and can be clicked, then follows it.
+     * Checks the skip link takes the first Tab.
      * @param expected - What should be true.
-     * @param expected.isFollowed - Press Enter and check that the address points at the content.
+     * @param expected.isFollowed - Also follow it.
      */
     async checkSkipLink({ isFollowed = false }: { isFollowed?: boolean } = {}) {
         await this.page.keyboard.press('Tab');
         await expect(this.selectors.skipLink).toBeFocused();
-        // Focus alone says nothing about the eye: this fails while the link is clipped away or under the header
+        // Focus alone does not show it is visible
         await this.selectors.skipLink.click({ trial: true });
         if (!isFollowed) return;
         await this.page.keyboard.press('Enter');
@@ -407,9 +435,8 @@ export class LandingPage {
     }
 
     /**
-     * Stops with the lower edge of the first counter's card just under the top of the window, and checks that the card
-     * is shown or hidden at most once.
-     * @param below - Pixels between the top of the window and the lower edge of the card.
+     * Checks a counter card does not flicker at the top edge.
+     * @param below - Pixels below the top.
      */
     async checkSteadyAtTopEdge(below: number) {
         const card = this.selectors.firstUpgrade;
@@ -422,7 +449,7 @@ export class LandingPage {
             const observer = new MutationObserver((records) => (count += records.length));
             observer.observe(element, { attributeFilter: ['class'] });
             window.scrollBy({ top: element.getBoundingClientRect().bottom - gap, behavior: 'instant' });
-            // A loop goes on while the page stands still, so only time can show it.
+            // Only time can show a loop.
             await new Promise((resolve) => setTimeout(resolve, 2000));
             return count;
         }, below);
@@ -441,12 +468,12 @@ export class LandingPage {
     }
 
     /**
-     * Sends one turn of the wheel to the first feature as an event, which does not scroll the page by itself.
+     * Dispatches one wheel event at the first feature.
      * @param turn - What the wheel reports.
      * @param turn.deltaY - Pixels, downwards when positive.
      * @param turn.ctrlKey - Held while zooming.
      * @param turn.at - Time stamp in milliseconds.
-     * @param turn.isPrevented - Whether the page must have taken the turn over.
+     * @param turn.isPrevented - The page took the turn over.
      */
     async #sendWheelTurn({ deltaY = 100, ctrlKey = false, at, isPrevented }: WheelTurn) {
         const wasPrevented = await this.selectors.features.first().evaluate(
@@ -462,7 +489,7 @@ export class LandingPage {
     }
 
     /**
-     * Waits until hero entrance animations and initial reveal transitions have finished, with no fixed wait.
+     * Waits for animations and reveals to end.
      */
     async #waitForSettled() {
         await expect
@@ -480,11 +507,11 @@ export class LandingPage {
     }
 
     /**
-     * Records what each counter shows while it runs, scrolls to them and checks where each ends up.
+     * Records the counters as they run.
      * @param figures - Expected final figures, in order.
      */
     async #checkCountUp(figures: string[]) {
-        // The page already holds the final figures, so record what each counter shows on the way.
+        // Records figures, as the page already holds the final ones.
         await this.selectors.counters.evaluateAll((counters) => {
             counters.forEach((counter) => {
                 /**
@@ -501,7 +528,7 @@ export class LandingPage {
 
         /**
          * Reads the figures each counter has shown.
-         * @returns One list for each counter, oldest first.
+         * @returns  Figures per counter.
          */
         const seen = () =>
             this.selectors.counters.evaluateAll((counters) => {
@@ -527,7 +554,7 @@ export class LandingPage {
      * Waits until the page is ready for the next turn of the wheel.
      */
     async #restWheel() {
-        // The page holds back further turns for a moment and shows no sign of when it stops.
+        // The page gives no sign when turns count again.
         await this.page.waitForTimeout(900);
     }
 }

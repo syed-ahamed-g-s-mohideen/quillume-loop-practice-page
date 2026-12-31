@@ -1,6 +1,6 @@
 /**
- * Gives a page the methods of a shared component, so a test calls them on the page itself.
- * @param {object} page - The page that receives the methods.
+ * Adds a component's methods to a page.
+ * @param {object} page - Receiving page.
  * @param {object} component - The component that has them.
  */
 export function attachComponent(page, component) {

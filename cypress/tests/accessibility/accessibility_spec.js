@@ -6,7 +6,7 @@ import { TEST_TAG_ACCESSIBILITY } from '@utils/tags';
 ['dark', 'light'].forEach((theme) => {
     describe(`Accessibility: ${theme} theme`, () => {
         /**
-         * Opens the page in the theme before each test, with everything shown.
+         * Opens the page in the theme.
          */
         beforeEach('Open the page', () => {
             landingPage.open({ motion: 'reduce' });
@@ -15,21 +15,21 @@ import { TEST_TAG_ACCESSIBILITY } from '@utils/tags';
         });
 
         /**
-         * Test Description: Scans the whole page against WCAG 2.0, 2.1 and 2.2 A/AA with every impact failing.
+         * Test Description: The page has no WCAG A or AA violation.
          */
         it('Breaks no accessibility rule', TEST_TAG_ACCESSIBILITY, () => {
             landingPage.checkAccessibility();
         });
 
         /**
-         * Test Description: Checks the text that sits on gradients, which the scan cannot judge.
+         * Test Description: Text on gradients is readable.
          */
         it('Keeps text readable on the gradients', TEST_TAG_ACCESSIBILITY, () => {
             landingPage.checkAccessibility({ audit: 'gradients' });
         });
 
         /**
-         * Test Description: Chooses another colour and model, presses Buy now and scans the page as it then is.
+         * Test Description: The page passes after buying.
          */
         it('Breaks no rule after a choice and Buy now', TEST_TAG_ACCESSIBILITY, () => {
             storePage.configurePhone({ colour: 'Coral', model: models[2].id, isBought: true });
@@ -51,7 +51,7 @@ import { TEST_TAG_ACCESSIBILITY } from '@utils/tags';
 
 describe('Accessibility: motion on', () => {
     /**
-     * Test Description: Scans the pinned layout once entrance animations and initial reveal transitions settle.
+     * Test Description: The pinned layout passes the scan.
      */
     it('Breaks no accessibility rule with the pinned layout', TEST_TAG_ACCESSIBILITY, () => {
         landingPage.open({ isSettled: true });

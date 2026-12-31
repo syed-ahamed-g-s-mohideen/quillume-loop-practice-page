@@ -11,7 +11,7 @@ const BACKGROUNDS = { dark: 'rgb(11, 13, 18)', light: 'rgb(255, 255, 255)' };
  */
 class Navbar {
     /**
-     * Opens or closes the menu of a small screen with its button, pressing it only when needed.
+     * Opens or closes the small screen menu, if needed.
      * @param {object} [config] - What the menu should be.
      * @param {boolean} [config.isOpen] - Left out changes nothing.
      * @param {'mouse'|'Enter'|'Space'} [config.via] - How the button is pressed.
@@ -28,7 +28,7 @@ class Navbar {
     }
 
     /**
-     * Switches to a theme with the switch in the bar, pressing it only when the other theme is on.
+     * Switches theme, if needed.
      * @param {object} [config] - What the page should wear.
      * @param {'dark'|'light'} [config.theme] - Left out changes nothing.
      * @param {'mouse'|'Enter'|'Space'} [config.via] - How the switch is pressed.
@@ -44,13 +44,12 @@ class Navbar {
     }
 
     /**
-     * Follows a link of the bar, opening the menu first where the screen is small, and waits until the address points
-     * where the link does.
-     * @param {object} config - Which link. Give the section or the logo.
+     * Follows a navbar link and waits for the address.
+     * @param {object} config - Section or logo.
      * @param {string} [config.section] - Text of the link to a section.
-     * @param {boolean} [config.isViaLogo] - Follow the logo back to the top instead.
-     * @param {boolean} [config.isArrivalAwaited] - Also wait until the page has come to rest.
-     * @throws {Error} When neither or both of section and logo are given.
+     * @param {boolean} [config.isViaLogo] - Use the logo.
+     * @param {boolean} [config.isArrivalAwaited] - Wait for scrolling to end.
+     * @throws {Error} Unless exactly one of section and logo is given.
      * @example
      * navbar.configureNavigation({ section: 'Specs', isArrivalAwaited: true });
      */
@@ -71,15 +70,14 @@ class Navbar {
     }
 
     /**
-     * Checks the bar: the marked link, the address, the menu and the theme.
-     * @param {object} [expected] - What should be true. A key left out is not checked.
-     * @param {{label: string, id: string}|null} [expected.current] - The only marked link and its section, which must
-     * be on screen. Null when no link may be marked.
-     * @param {string} [expected.hash] - Part of the address after the page, with its `#`, or empty.
-     * @param {boolean} [expected.isMenuOpen] - Whether the menu of a small screen is open.
-     * @param {boolean} [expected.isMenuFitting] - Whether the open menu is on screen with no link out of sight.
-     * @param {'dark'|'light'} [expected.theme] - Theme of the page, its switch and its background.
-     * @param {'dark'|'light'|null} [expected.storedTheme] - Saved choice, or null when nothing is saved.
+     * Checks links, address, menu and theme.
+     * @param {object} [expected] - Expected state.
+     * @param {{label: string, id: string}|null} [expected.current] - Marked link, or null for none.
+     * @param {string} [expected.hash] - Hash with `#`, or empty.
+     * @param {boolean} [expected.isMenuOpen] - Menu is open.
+     * @param {boolean} [expected.isMenuFitting] - Open menu fits the screen.
+     * @param {'dark'|'light'} [expected.theme] - Page theme.
+     * @param {'dark'|'light'|null} [expected.storedTheme] - Saved theme, or null.
      * @example
      * navbar.checkNavbar({ current: { label: 'Specs', id: 'specs' }, hash: '#specs' });
      */
@@ -95,7 +93,7 @@ class Navbar {
     }
 
     /**
-     * Checks that one link, and only that one, is marked, or that none is.
+     * Checks that at most the given link is marked.
      * @param {{label: string, id: string}|null} current - The marked link and its section.
      */
     #checkCurrentLink(current) {
@@ -116,7 +114,7 @@ class Navbar {
     }
 
     /**
-     * Checks that the menu and its button agree on whether it is open.
+     * Checks the menu is open or closed.
      * @param {boolean} isOpen - Whether it should be.
      */
     #checkMenu(isOpen) {
@@ -127,7 +125,7 @@ class Navbar {
     }
 
     /**
-     * Checks that the whole bar, open menu included, is on screen with no link scrolled out of sight.
+     * Checks the whole bar is on screen.
      */
     #checkMenuFits() {
         cy.get(selectors.bar).should(($bar) => {
@@ -140,7 +138,7 @@ class Navbar {
     }
 
     /**
-     * Checks that the page, the switch and the background agree on the theme.
+     * Checks the theme everywhere.
      * @param {'dark'|'light'} theme - Expected theme.
      */
     #checkTheme(theme) {

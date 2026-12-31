@@ -12,7 +12,7 @@ test.describe('Navigation', () => {
 
     for (const { label, id } of sections) {
         /**
-         * Test Description: Follows the link and verifies that only it is marked as current.
+         * Test Description: Only the followed link is marked.
          */
         test(`Marks "${label}" after following it`, TEST_TAG_SMOKE, async ({ navbar }) => {
             await navbar.configureNavigation({ section: label });
@@ -21,7 +21,7 @@ test.describe('Navigation', () => {
     }
 
     /**
-     * Test Description: Verifies that no link is marked before the visitor has gone anywhere.
+     * Test Description: No link is marked at first.
      */
     test('Marks no link at the top of the page', TEST_TAG_REGRESSION, async ({ landingPage, navbar }) => {
         await landingPage.checkLayout({ scrollY: 0 });
@@ -29,7 +29,7 @@ test.describe('Navigation', () => {
     });
 
     /**
-     * Test Description: Follows a link, returns with the logo and verifies that the page is at the top again.
+     * Test Description: The logo returns to the top.
      */
     test('Returns to the top from the logo', TEST_TAG_REGRESSION, async ({ landingPage, navbar }) => {
         await navbar.configureNavigation({ section: 'Specs', isArrivalAwaited: true });
@@ -39,7 +39,7 @@ test.describe('Navigation', () => {
     });
 
     /**
-     * Test Description: Verifies that the first Tab press reaches the skip link, shows it and that Enter follows it.
+     * Test Description: The skip link works by keyboard.
      */
     test('Offers a skip link to keyboard users', TEST_TAG_REGRESSION, async ({ landingPage, browserName }) => {
         test.skip(browserName === 'webkit', 'Safari moves focus to links only with a setting turned on');
@@ -52,7 +52,7 @@ test.describe('Navigation: small screen', () => {
     test.use({ viewport: { width: 375, height: 812 } });
 
     /**
-     * Opens the page before each test and verifies that the menu starts closed.
+     * Opens the page with the menu closed.
      */
     test.beforeEach(async ({ landingPage, navbar }) => {
         await landingPage.open();
@@ -60,7 +60,7 @@ test.describe('Navigation: small screen', () => {
     });
 
     /**
-     * Test Description: Opens the menu, follows a link and verifies that the menu closes.
+     * Test Description: Following a link closes the menu.
      */
     test('Closes the menu after a link is chosen', TEST_TAG_REGRESSION, async ({ navbar }) => {
         await navbar.configureMenu({ isOpen: true });
@@ -69,7 +69,7 @@ test.describe('Navigation: small screen', () => {
     });
 
     /**
-     * Test Description: Opens the menu, clicks the logo and verifies that the menu closes.
+     * Test Description: The logo closes the menu.
      */
     test('Closes the menu when the logo is clicked', TEST_TAG_REGRESSION, async ({ navbar }) => {
         await navbar.configureMenu({ isOpen: true });
@@ -78,7 +78,7 @@ test.describe('Navigation: small screen', () => {
     });
 
     /**
-     * Test Description: Opens and closes the menu with its button, by mouse and by keyboard.
+     * Test Description: The button opens and closes the menu.
      */
     test('Opens and closes the menu with its button', TEST_TAG_REGRESSION, async ({ navbar }) => {
         const presses = [
@@ -103,7 +103,7 @@ test.describe('Navigation: after a link was followed', () => {
             test.use({ viewport });
 
             /**
-             * Test Description: Follows a link, scrolls up to another section without a mouse wheel and verifies that this one is marked.
+             * Test Description: Scrolling up moves the mark.
              */
             test(`Marks the section on screen after scrolling on, ${screen}`, TEST_TAG_REGRESSION, async ({ landingPage, navbar }) => {
                 await landingPage.open();
@@ -120,7 +120,7 @@ test.describe('Navigation: small screen held sideways', () => {
     test.use({ viewport: { width: 812, height: 375 } });
 
     /**
-     * Test Description: Opens the menu on a short screen and verifies that every link can be reached.
+     * Test Description: A short screen reaches every link.
      */
     test('Keeps the open menu on screen', TEST_TAG_REGRESSION, async ({ landingPage, navbar }) => {
         await landingPage.open();
@@ -135,7 +135,7 @@ test.describe('Navigation: tall window', () => {
     test.use({ viewport: { width: 1080, height: 1800 } });
 
     /**
-     * Test Description: Follows every link on a tall screen where the last sections share the bottom, and verifies each stays current.
+     * Test Description: Bottom sections stay marked.
      */
     test('Marks each clicked link even at the bottom of the page', TEST_TAG_REGRESSION, async ({ landingPage, navbar, browserName }) => {
         test.slow(browserName === 'webkit', 'WebKit smooth-scrolls nine sections sequentially');

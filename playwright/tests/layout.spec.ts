@@ -6,14 +6,14 @@ const WIDTHS = [320, 768, 992, 1280];
 
 test.describe('Layout', () => {
     /**
-     * Test Description: Verifies that the page loads without script errors or failed requests.
+     * Test Description: The page loads without errors.
      */
     test('Loads cleanly', TEST_TAG_SMOKE, async ({ landingPage }) => {
         await landingPage.checkCleanLoad();
     });
 
     /**
-     * Test Description: Blocks Bootstrap's script and verifies that theme, motion and buy panel controls still work.
+     * Test Description: Controls work without Bootstrap.
      */
     test('Keeps controls working without Bootstrap', TEST_TAG_REGRESSION, async ({ landingPage, navbar, storePage }) => {
         const pro = models[2];
@@ -30,7 +30,7 @@ test.describe('Layout', () => {
 
     for (const width of WIDTHS) {
         /**
-         * Test Description: Verifies that the page cannot be scrolled sideways at this width.
+         * Test Description: The page never scrolls sideways.
          */
         test(`Fits a ${width}px screen`, TEST_TAG_REGRESSION, async ({ landingPage }) => {
             await landingPage.open({ viewport: { width, height: 800 } });
@@ -43,7 +43,7 @@ test.describe('Layout: height-only resize', () => {
     test.use({ viewport: { width: 375, height: 553 } });
 
     /**
-     * Test Description: Verifies that crossing 560px height at the same width does not toggle pinned sections or jump page height.
+     * Test Description: Only a width change recomputes pinning.
      */
     test('Keeps the layout steady when the height crosses 560px', TEST_TAG_REGRESSION, async ({ landingPage }) => {
         await landingPage.open();

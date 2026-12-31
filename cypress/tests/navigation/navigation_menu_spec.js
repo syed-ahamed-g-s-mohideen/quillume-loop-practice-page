@@ -12,7 +12,7 @@ describe('Navigation', () => {
 
     sections.forEach(({ label, id }) => {
         /**
-         * Test Description: Follows the link and verifies that only it is marked as current.
+         * Test Description: Only the followed link is marked.
          */
         it(`Marks "${label}" after following it`, TEST_TAG_SMOKE, () => {
             landingPage.configureNavigation({ section: label });
@@ -21,7 +21,7 @@ describe('Navigation', () => {
     });
 
     /**
-     * Test Description: Verifies that no link is marked before the visitor has gone anywhere.
+     * Test Description: No link is marked at first.
      */
     it('Marks no link at the top of the page', TEST_TAG_REGRESSION, () => {
         landingPage.checkLayout({ scrollY: 0 });
@@ -29,7 +29,7 @@ describe('Navigation', () => {
     });
 
     /**
-     * Test Description: Follows a link, returns with the logo and verifies that the page is at the top again.
+     * Test Description: The logo returns to the top.
      */
     it('Returns to the top from the logo', TEST_TAG_REGRESSION, () => {
         landingPage.configureNavigation({ section: 'Specs', isArrivalAwaited: true });
@@ -39,7 +39,7 @@ describe('Navigation', () => {
     });
 
     /**
-     * Test Description: Verifies that the first Tab press reaches the skip link, shows it and that Enter follows it.
+     * Test Description: The skip link works by keyboard.
      */
     it('Offers a skip link to keyboard users', TEST_TAG_REGRESSION, () => {
         landingPage.checkSkipLink({ isFollowed: true });
@@ -47,7 +47,7 @@ describe('Navigation', () => {
 
     context('Small screen held sideways', { viewportWidth: 812, viewportHeight: 375 }, () => {
         /**
-         * Test Description: Opens the menu on a short screen and verifies that every link can be reached.
+         * Test Description: A short screen reaches every link.
          */
         it('Keeps the open menu on screen', TEST_TAG_REGRESSION, () => {
             landingPage.configureMenu({ isOpen: true });
@@ -59,7 +59,7 @@ describe('Navigation', () => {
 
     context('Small screen', { viewportWidth: 375, viewportHeight: 812 }, () => {
         /**
-         * Test Description: Opens the menu, follows a link and verifies that the menu closes.
+         * Test Description: Following a link closes the menu.
          */
         it('Closes the menu after a link is chosen', TEST_TAG_REGRESSION, () => {
             // --- Step 1: The menu starts closed ---
@@ -72,7 +72,7 @@ describe('Navigation', () => {
         });
 
         /**
-         * Test Description: Opens the menu, clicks the logo and verifies that the menu closes.
+         * Test Description: The logo closes the menu.
          */
         it('Closes the menu when the logo is clicked', TEST_TAG_REGRESSION, () => {
             // --- Step 1: The menu starts closed ---
@@ -85,7 +85,7 @@ describe('Navigation', () => {
         });
 
         /**
-         * Test Description: Opens and closes the menu with its button, by mouse and by keyboard.
+         * Test Description: The button opens and closes the menu.
          */
         it('Opens and closes the menu with its button', TEST_TAG_REGRESSION, () => {
             [
@@ -100,7 +100,7 @@ describe('Navigation', () => {
         });
 
         /**
-         * Test Description: Follows a link, scrolls to another section without a mouse wheel and verifies the mark.
+         * Test Description: Scrolling moves the mark.
          */
         it('Marks the section on screen after scrolling on, phone', TEST_TAG_REGRESSION, () => {
             landingPage.configureNavigation({ section: 'Specs', isArrivalAwaited: true });
@@ -112,8 +112,7 @@ describe('Navigation', () => {
 
     context('Tall window', { viewportWidth: 1080, viewportHeight: 1800 }, () => {
         /**
-         * Test Description: Follows every link on a tall screen where the last sections share the bottom, and
-         * verifies each stays current.
+         * Test Description: Bottom sections stay marked.
          */
         it('Marks each clicked link even at the bottom of the page', TEST_TAG_REGRESSION, () => {
             sections.forEach(({ label, id }) => {
@@ -125,8 +124,7 @@ describe('Navigation', () => {
         });
 
         /**
-         * Test Description: Follows a link, scrolls up without a mouse wheel and verifies that the section on screen
-         * is marked.
+         * Test Description: Scrolling up marks the section.
          */
         it('Marks the section on screen after scrolling on', TEST_TAG_REGRESSION, () => {
             landingPage.configureNavigation({ section: 'Specs', isArrivalAwaited: true });

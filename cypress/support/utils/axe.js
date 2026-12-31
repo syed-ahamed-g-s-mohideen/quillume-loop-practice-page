@@ -1,7 +1,7 @@
 /**
  * Formats axe results as "impact id: element" lines.
- * @param {object[]} results - Results from axe.run (violations or incomplete).
- * @param {string} [prefix] - Optional label prefix, e.g. 'incomplete '.
+ * @param {object[]} results - axe results.
+ * @param {string} [prefix] - Label prefix.
  * @returns {string[]} Formatted entries.
  */
 export function formatResults(results, prefix = '') {
@@ -11,10 +11,10 @@ export function formatResults(results, prefix = '') {
 }
 
 /**
- * Filters incomplete axe results down to those not covered by the known allowlist.
+ * Drops allowed incomplete results.
  * @param {Document} doc - The document being scanned.
  * @param {object[]} incomplete - Incomplete entries from axe.run.
- * @param {Record<string, string[]>} allowed - Containers that may stay undecided, by rule id.
+ * @param {Record<string, string[]>} allowed - Allowed containers by rule.
  * @returns {object[]} Unexpected incomplete entries.
  */
 export function findUnexpectedIncomplete(doc, incomplete, allowed) {

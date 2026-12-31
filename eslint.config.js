@@ -10,7 +10,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 /**
- * Hooks and tests, which need a comment as much as a method does.
+ * Hooks and tests need comments too.
  */
 const TEST_BLOCKS = 'ExpressionStatement > CallExpression[callee.name=/^(it|before|beforeEach|after|afterEach)$/]';
 
@@ -24,9 +24,9 @@ const PLAYWRIGHT_BLOCKS = [
 ];
 
 /**
- * Asks for a comment on every function and class, constructors included.
+ * Requires a comment on functions and classes.
  * @param {string[]} [contexts] - Other code that needs one too.
- * @returns {Array} The setting of `jsdoc/require-jsdoc`.
+ * @returns {Array} The rule setting.
  */
 const requireJsdoc = (contexts = []) => [
     'error',
@@ -46,7 +46,7 @@ const requireJsdoc = (contexts = []) => [
 ];
 
 /**
- * What a comment must say: what the code does, each option it takes and what it gives back.
+ * What a comment must cover.
  */
 const JSDOC_RULES = {
     'jsdoc/require-jsdoc': requireJsdoc(),
@@ -64,7 +64,7 @@ export default defineConfig(
     js.configs.recommended,
     { languageOptions: { globals: globals.node } },
     {
-        // The page's own script runs in the browser as a plain script, after Bootstrap.
+        // A plain browser script, loaded after Bootstrap.
         files: ['index.js'],
         languageOptions: { sourceType: 'script', globals: { ...globals.browser, bootstrap: 'readonly' } },
     },
@@ -92,7 +92,7 @@ export default defineConfig(
         },
     },
     {
-        // A spec reads as steps. Browser commands belong to page objects and components.
+        // Browser commands belong to page objects.
         files: ['cypress/tests/**/*.js'],
         rules: {
             'jsdoc/require-jsdoc': requireJsdoc([TEST_BLOCKS]),
@@ -114,9 +114,9 @@ export default defineConfig(
         extends: [playwright.configs['flat/recommended']],
         rules: {
             'jsdoc/require-jsdoc': requireJsdoc(PLAYWRIGHT_BLOCKS),
-            // Page objects hold the checks, in methods named "check...".
+            // Checks live in "check..." methods.
             'playwright/expect-expect': ['error', { assertFunctionPatterns: ['^check[A-Z]'] }],
-            // A skip with a condition and a reason says which browser the check does not apply to.
+            // A skip with a reason is allowed.
             'playwright/no-skipped-test': ['warn', { allowConditional: true }],
         },
     },

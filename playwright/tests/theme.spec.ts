@@ -3,7 +3,7 @@ import { TEST_TAG_REGRESSION, TEST_TAG_SMOKE } from '@utils/tags';
 
 test.describe('Theme', () => {
     /**
-     * Test Description: Verifies that the page starts dark, turns light and turns dark again.
+     * Test Description: The switch goes light and back.
      */
     test('Swaps between dark and light', TEST_TAG_SMOKE, async ({ landingPage, navbar }) => {
         await landingPage.open({ motion: 'reduce' });
@@ -15,7 +15,7 @@ test.describe('Theme', () => {
     });
 
     /**
-     * Test Description: Chooses the light theme from the keyboard, reloads and verifies that it is remembered.
+     * Test Description: A light theme is remembered.
      */
     test('Remembers the choice', TEST_TAG_REGRESSION, async ({ landingPage, navbar }) => {
         await landingPage.open({ motion: 'reduce' });
@@ -25,7 +25,7 @@ test.describe('Theme', () => {
     });
 
     /**
-     * Test Description: Goes light and back to dark with the space bar, reloads and verifies that dark is remembered.
+     * Test Description: A dark theme is remembered.
      */
     test('Remembers the dark theme after the light one', TEST_TAG_REGRESSION, async ({ landingPage, navbar }) => {
         await landingPage.open({ motion: 'reduce' });
@@ -36,7 +36,7 @@ test.describe('Theme', () => {
     });
 
     /**
-     * Test Description: Blocks storage and verifies that the switch still works.
+     * Test Description: The switch works without storage.
      */
     test('Switches even when the choice cannot be saved', TEST_TAG_REGRESSION, async ({ landingPage, navbar }) => {
         await landingPage.open({ motion: 'reduce', isStorageBlocked: true });

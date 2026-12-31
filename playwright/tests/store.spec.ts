@@ -17,7 +17,7 @@ test.describe('Store: choosing a phone', () => {
     });
 
     /**
-     * Test Description: Verifies what is chosen before the visitor touches anything.
+     * Test Description: The defaults are chosen.
      */
     test('Starts with the Lagoon Loop chosen', TEST_TAG_REGRESSION, async ({ storePage }) => {
         await storePage.checkColour(lagoon);
@@ -27,7 +27,7 @@ test.describe('Store: choosing a phone', () => {
 
     for (const colour of colours) {
         /**
-         * Test Description: Picks the colour and verifies that the page takes it and keeps the model.
+         * Test Description: A colour keeps the model.
          */
         test(`Shows the page in ${colour.name}`, TEST_TAG_REGRESSION, async ({ storePage }) => {
             await storePage.configurePhone({ colour: colour.name });
@@ -38,7 +38,7 @@ test.describe('Store: choosing a phone', () => {
 
     for (const model of models) {
         /**
-         * Test Description: Picks the model from its card and verifies the buy panel, and that the focus went there.
+         * Test Description: A card fills the buy panel.
          */
         test(`Fills the buy panel for ${model.card}`, TEST_TAG_SMOKE, async ({ storePage }) => {
             await storePage.configurePhone({ model: model.id, via: 'button' });
@@ -47,7 +47,7 @@ test.describe('Store: choosing a phone', () => {
         });
 
         /**
-         * Test Description: Verifies that the card and the comparison give the same figures.
+         * Test Description: Card and comparison figures match.
          */
         test(`Gives one set of figures for ${model.card}`, TEST_TAG_REGRESSION, async ({ storePage }) => {
             await storePage.checkFigures(model);
@@ -55,7 +55,7 @@ test.describe('Store: choosing a phone', () => {
     }
 
     /**
-     * Test Description: Presses Buy now, then changes the model and verifies that the message is cleared.
+     * Test Description: A new model clears the message.
      */
     test('Says nothing is for sale', TEST_TAG_SMOKE, async ({ storePage }) => {
         // --- Step 1: Press Buy now ---
@@ -69,14 +69,14 @@ test.describe('Store: choosing a phone', () => {
     });
 
     /**
-     * Test Description: Verifies that the reviews are labelled as made up.
+     * Test Description: Reviews are labelled made up.
      */
     test('Labels the reviews as samples', TEST_TAG_REGRESSION, async ({ storePage }) => {
         await storePage.checkReviews(reviews);
     });
 
     /**
-     * Test Description: Chooses models in the buy panel and on a card, and verifies that everything marks the same one.
+     * Test Description: Every mark follows the model.
      */
     test('Marks the chosen model everywhere', TEST_TAG_SMOKE, async ({ storePage }) => {
         // --- Step 1: Loop is chosen to begin with ---
@@ -93,7 +93,7 @@ test.describe('Store: choosing a phone', () => {
     });
 
     /**
-     * Test Description: Clicks a card away from its button and verifies that the visitor is not taken elsewhere.
+     * Test Description: A card click stays put.
      */
     test('Stays at the cards when one is clicked away from its button', TEST_TAG_REGRESSION, async ({ storePage }) => {
         await storePage.configurePhone({ model: pro.id, via: 'card' });
@@ -101,7 +101,7 @@ test.describe('Store: choosing a phone', () => {
     });
 
     /**
-     * Test Description: Changes the model after the colour and verifies that the colour stays.
+     * Test Description: A model change keeps the colour.
      */
     test('Keeps the colour when the model changes', TEST_TAG_REGRESSION, async ({ storePage }) => {
         await storePage.configurePhone({ colour: coral.name, model: pro.id });
@@ -113,7 +113,7 @@ test.describe('Store: choosing a phone', () => {
     });
 
     /**
-     * Test Description: Presses Enter on a card's button and verifies that it chooses and leads to the buy panel.
+     * Test Description: Enter on a card button chooses it.
      */
     test('Chooses a model from its card by keyboard', TEST_TAG_REGRESSION, async ({ storePage }) => {
         await storePage.configurePhone({ model: pro.id, via: 'keyboard' });
@@ -122,7 +122,7 @@ test.describe('Store: choosing a phone', () => {
     });
 
     /**
-     * Test Description: Moves through the colours and the models with the arrow keys.
+     * Test Description: Arrow keys change colour and model.
      */
     test('Changes colour and model with the arrow keys', TEST_TAG_REGRESSION, async ({ storePage }) => {
         await storePage.configurePhone({ keyboard: { group: 'colour', value: lagoon.id, key: 'ArrowRight' } });
@@ -135,7 +135,7 @@ test.describe('Store: choosing a phone', () => {
     });
 
     /**
-     * Test Description: Moves the keyboard to another card and verifies that the outline follows it and comes back.
+     * Test Description: The outline follows keyboard focus.
      */
     test('Moves the outline with the keyboard', TEST_TAG_REGRESSION, async ({ storePage }) => {
         await storePage.configureCard({ model: lite.id, isFocused: true });
@@ -145,7 +145,7 @@ test.describe('Store: choosing a phone', () => {
     });
 
     /**
-     * Test Description: Rests the mouse on another card and verifies that the outline follows it and comes back.
+     * Test Description: The outline follows the mouse.
      */
     test('Moves the outline with the mouse', TEST_TAG_REGRESSION, async ({ storePage, isMobile }) => {
         test.skip(isMobile, 'A finger does not hover');
@@ -158,12 +158,14 @@ test.describe('Store: choosing a phone', () => {
     });
 
     /**
-     * Test Description: Verifies that a swatch is ringed for the keyboard and not for the mouse.
+     * Test Description: Only the keyboard rings a swatch.
      */
     test('Rings a swatch for the keyboard only', TEST_TAG_REGRESSION, async ({ storePage }) => {
         await storePage.configurePhone({ colour: coral.name });
         await storePage.checkSwatch({ colour: coral.name, ring: 'none' });
         await storePage.configurePhone({ keyboard: { group: 'colour', value: coral.id, key: 'ArrowRight' } });
         await storePage.checkSwatch({ colour: colours[2].name, ring: 'solid' });
+        await storePage.configurePhone({ colour: graphite.name });
+        await storePage.checkSwatch({ colour: graphite.name, ring: 'none' });
     });
 });

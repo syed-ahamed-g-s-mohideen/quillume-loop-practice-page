@@ -27,13 +27,13 @@ class LandingPage {
     }
 
     /**
-     * Loads the page the way a visitor with these settings meets it, and waits for its first screen.
+     * Loads the page and waits for the first screen.
      * @param {object} [config] - How the visitor arrives.
-     * @param {'reduce'|'no-preference'} [config.motion] - What the visitor asked for. Motion is on by default.
+     * @param {'reduce'|'no-preference'} [config.motion] - Motion preference.
      * @param {{width: number, height: number}} [config.viewport] - Window size to load at.
-     * @param {boolean} [config.isStorageBlocked] - Saving to local storage throws, as when site data is blocked.
+     * @param {boolean} [config.isStorageBlocked] - Saving to storage throws.
      * @param {boolean} [config.isBootstrapBlocked] - Bootstrap's script fails to load.
-     * @param {boolean} [config.isSettled] - Also wait until the entrance animations and the first reveals have ended.
+     * @param {boolean} [config.isSettled] - Wait for entrance animations.
      * @throws {Error} When `motion` is not a preference.
      * @example
      * landingPage.open({ motion: 'reduce', isStorageBlocked: true });
@@ -62,11 +62,11 @@ class LandingPage {
     }
 
     /**
-     * Resizes the window of the open page and waits until the page has heard of it.
-     * @param {object} [config] - The new size. A side left out stays as it is.
+     * Resizes the window.
+     * @param {object} [config] - New size.
      * @param {number} [config.width] - Pixels.
      * @param {number} [config.height] - Pixels.
-     * @param {boolean} [config.isScrollHeightKept] - Also check that the document stays about as tall as it was.
+     * @param {boolean} [config.isScrollHeightKept] - Page height must not change.
      * @example
      * landingPage.configureViewport({ height: 630, isScrollHeightKept: true });
      */
@@ -87,9 +87,9 @@ class LandingPage {
     }
 
     /**
-     * Pauses or plays everything that moves, pressing the button only when the page is in the other state.
+     * Pauses or plays motion, if needed.
      * @param {object} [config] - What the page should be doing.
-     * @param {boolean} [config.isPaused] - True to stop the motion, false to set it going. Left out changes nothing.
+     * @param {boolean} [config.isPaused] - True to pause.
      * @param {'mouse'|'Enter'|'Space'} [config.via] - How the button is pressed.
      * @example
      * landingPage.configureMotion({ isPaused: true, via: 'Space' });
@@ -103,7 +103,7 @@ class LandingPage {
     }
 
     /**
-     * Checks whether the motion is stopped, on the page and on its button.
+     * Checks whether motion is paused.
      * @param {object} [expected] - What should be true.
      * @param {boolean} [expected.isPaused] - Whether everything stands still.
      */
@@ -114,25 +114,33 @@ class LandingPage {
     }
 
     /**
-     * Scrolls to a place on the page at once, as a visitor who drags the scrollbar does.
-     * @param {object} [config] - Where to go. Without `to` the page stays where it is.
+     * Jumps to a place on the page.
+     * @param {object} [config] - Target.
      * @param {'top'|'bottom'|'page'|'heading'|'section'|'spin'|'inside'|'feature'} [config.to] - Kind of place.
-     * @param {number} [config.progress] - For `page`, `spin` and `inside`: from 0, the start, to 1, the end.
+     * @param {number} [config.progress] - 0 to 1, for `page`, `spin` and `inside`.
      * @param {string} [config.id] - For `section`: its id.
      * @param {number} [config.index] - For `feature`: which one, from 0.
-     * @param {number} [config.offset] - For `section` and `feature`: pixels between the window's top and it.
-     * @throws {Error} When the target is unknown or lacks what it needs.
+     * @param {number} [config.offset] - Pixels above a section or feature.
+     * @throws {Error} On an unknown or incomplete target.
      * @example
      * landingPage.configureScroll({ to: 'spin', progress: 0.5 });
      */
     configureScroll({ to, progress, id, index, offset = 0 } = {}) {
         requireOneOf('to', to, SCROLL_TARGETS);
         if (to === undefined) return;
-        if (['page', 'spin', 'inside'].includes(to) && !(progress >= 0 && progress <= 1)) {
-            throw new Error(`Scrolling to "${to}" needs a progress from 0 to 1, not "${progress}".`);
+        switch (to) {
+            case 'page':
+            case 'spin':
+            case 'inside':
+                if (progress >= 0 && progress <= 1) break;
+                throw new Error(`Scrolling to "${to}" needs a progress from 0 to 1, not "${progress}".`);
+            case 'section':
+                if (id) break;
+                throw new Error('Scrolling to a section needs its id.');
+            case 'feature':
+                if (Number.isInteger(index)) break;
+                throw new Error('Scrolling to a feature needs its index.');
         }
-        if (to === 'section' && !id) throw new Error('Scrolling to a section needs its id.');
-        if (to === 'feature' && !Number.isInteger(index)) throw new Error('Scrolling to a feature needs its index.');
 
         cy.window().then((win) => {
             const top = this.#scrollTarget(win, { to, progress, id, index, offset });
@@ -143,9 +151,9 @@ class LandingPage {
     /**
      * Moves a pointer across the first screen, or takes it off.
      * @param {object} [config] - What the pointer does.
-     * @param {number} [config.x] - Horizontal position from 0, the left edge of the window, to 1, the right.
+     * @param {number} [config.x] - 0 to 1 across the window.
      * @param {'mouse'|'touch'} [config.pointerType] - What is pointing.
-     * @param {boolean} [config.isOverHero] - False takes the pointer off the first screen.
+     * @param {boolean} [config.isOverHero] - False leaves the first screen.
      */
     configurePointer({ x, pointerType = 'mouse', isOverHero = true } = {}) {
         requireOneOf('pointerType', pointerType, POINTER_TYPES);
@@ -161,17 +169,11 @@ class LandingPage {
     }
 
     /**
-     * Turns the mouse wheel over the features, one turn after the other, and checks what each turn does.
+     * Turns the wheel over the features and checks each turn.
      * @param {object} [config] - Where to start and what to turn.
-     * @param {object} [config.from] - Scroll there first, with the options of `configureScroll`.
-     * @param {object[]} [config.turns] - The turns, in order.
-     * @param {number} [config.turns[].deltaY] - Pixels, downwards when positive. 100 when left out.
-     * @param {boolean} [config.turns[].ctrlKey] - Held while zooming.
-     * @param {number} [config.turns[].at] - Time stamp in milliseconds. Left out, the browser's own.
-     * @param {boolean} [config.turns[].isRested] - Wait until the page takes turns again before this one.
-     * @param {boolean} [config.turns[].isPrevented] - Whether the page must have taken the turn over.
-     * @param {number} [config.turns[].index] - Feature that must be at the top after the turn, from 0.
-     * @param {number} [config.turns[].offset] - With `index`: pixels between the top of the window and the feature.
+     * @param {object} [config.from] - Scroll there first.
+     * @param {object[]} [config.turns] - Turns: `deltaY`, `ctrlKey`, `at`, `isRested`, `isPrevented`, `index` and
+     * `offset`.
      * @example
      * landingPage.configureWheel({ from: { to: 'feature', index: 0 }, turns: [{ isPrevented: true, index: 1 }] });
      */
@@ -186,12 +188,12 @@ class LandingPage {
 
     /**
      * Checks which scroll effects are in place.
-     * @param {object} [expected] - What should be true. A key left out is not checked.
-     * @param {number} [expected.pinnedCount] - Sections that stay on screen while the page scrolls.
+     * @param {object} [expected] - Expected state.
+     * @param {number} [expected.pinnedCount] - Pinned sections.
      * @param {number} [expected.revealCount] - Pieces of content that fade in.
-     * @param {boolean} [expected.isPinnedHintVisible] - Whether the words about scrolling on are shown.
-     * @param {boolean} [expected.isHeadingShown] - Whether the specs heading has faded in.
-     * @param {number} [expected.progress] - Filled share of the progress bar, from 0 to 1.
+     * @param {boolean} [expected.isPinnedHintVisible] - Scroll hint shown.
+     * @param {boolean} [expected.isHeadingShown] - Specs heading faded in.
+     * @param {number} [expected.progress] - Progress bar, 0 to 1.
      */
     checkEffects({ pinnedCount, revealCount, isPinnedHintVisible, isHeadingShown, progress } = {}) {
         if (pinnedCount !== undefined) cy.get(selectors.pinned).should('have.length', pinnedCount);
@@ -210,11 +212,10 @@ class LandingPage {
     }
 
     /**
-     * Checks what the two pinned sections show at this scroll position.
-     * @param {object} [expected] - What should be true. A key left out is not checked.
-     * @param {{turn?: number, caption?: string}} [expected.spin] - Degrees the phone has turned, and the caption.
-     * @param {{spread?: number, caption?: string}} [expected.inside] - How far apart the layers are, from 0 to 1,
-     * and the caption.
+     * Checks the two pinned sections.
+     * @param {object} [expected] - Expected state.
+     * @param {{turn?: number, caption?: string}} [expected.spin] - Turn and caption.
+     * @param {{spread?: number, caption?: string}} [expected.inside] - Layer spread and caption.
      * @example
      * landingPage.checkPinnedSections({ spin: { turn: 90, caption: 'A slim side.' } });
      */
@@ -235,12 +236,11 @@ class LandingPage {
 
     /**
      * Checks how the page sits in the window.
-     * @param {object} [expected] - What should be true. A key left out is not checked.
-     * @param {boolean} [expected.hasSidewaysScroll] - Whether the page can be scrolled sideways.
-     * @param {boolean} [expected.isHeadingInViewport] - Whether the specs heading is on screen.
-     * @param {{index: number, offset?: number}} [expected.feature] - A feature, from 0, and the pixels between the top
-     * of the window and it.
-     * @param {number} [expected.scrollY] - How far down the page is scrolled, in pixels.
+     * @param {object} [expected] - Expected state.
+     * @param {boolean} [expected.hasSidewaysScroll] - Sideways scrolling.
+     * @param {boolean} [expected.isHeadingInViewport] - Specs heading on screen.
+     * @param {{index: number, offset?: number}} [expected.feature] - Feature and offset from the top.
+     * @param {number} [expected.scrollY] - Scroll position.
      * @example
      * landingPage.checkLayout({ feature: { index: 1 } });
      */
@@ -268,7 +268,7 @@ class LandingPage {
     /**
      * Checks which way the hero phones face.
      * @param {object} expected - What should be true.
-     * @param {'left'|'right'|'none'} expected.lean - The side they turn to, or `none` when they stand straight.
+     * @param {'left'|'right'|'none'} expected.lean - Side leaned to, or `none`.
      */
     checkPhones({ lean }) {
         requireOneOf('lean', lean, LEANS);
@@ -285,24 +285,29 @@ class LandingPage {
     }
 
     /**
-     * Checks the figures of the counters, and on request how they get there once scrolled to.
+     * Checks the counter figures.
      * @param {object} expected - What should be true.
      * @param {string[]} expected.figures - Final figures, in order.
-     * @param {boolean} [expected.isCountingUp] - True: each runs from another figure to its own. False: each is put
-     * back to its old figure and must show the new one at once. Left out: only the figures shown now are compared.
+     * @param {boolean} [expected.isCountingUp] - True counts up, false shows at once.
      */
     checkCounters({ figures, isCountingUp }) {
-        if (isCountingUp === true) this.#checkCountUp(figures);
-        if (isCountingUp === false) this.#showOldFigures();
+        switch (isCountingUp) {
+            case true:
+                this.#checkCountUp(figures);
+                break;
+            case false:
+                this.#showOldFigures();
+                break;
+        }
         cy.get(selectors.counters).should(($counters) => {
             expect([...$counters].map((counter) => counter.textContent)).to.deep.equal(figures);
         });
     }
 
     /**
-     * Presses Tab once and checks that the skip link takes the focus and is drawn on top, then follows it.
+     * Checks the skip link takes the first Tab.
      * @param {object} [expected] - What should be true.
-     * @param {boolean} [expected.isFollowed] - Press Enter and check that the address points at the content.
+     * @param {boolean} [expected.isFollowed] - Also follow it.
      */
     checkSkipLink({ isFollowed = false } = {}) {
         cy.press('Tab');
@@ -325,32 +330,41 @@ class LandingPage {
      * @param {number} [config.progress] - Share of the way, from 0 to 1.
      * @param {string} [config.id] - Id of a section.
      * @param {number} [config.index] - Number of a feature.
-     * @param {number} config.offset - Pixels between the top of the window and the target.
-     * @returns {number} Pixels from the top of the document.
+     * @param {number} config.offset - Pixels above the target.
+     * @returns {number} Scroll position.
      */
     #scrollTarget(win, { to, progress, id, index, offset }) {
         const { document } = win;
-        if (to === 'top') return 0;
-        if (to === 'bottom') return document.body.scrollHeight;
-        if (to === 'page') return (document.body.scrollHeight - win.innerHeight) * progress;
-        if (to === 'section') return topOf(document.querySelector(selectors.section(id))) - offset;
-        if (to === 'feature') return topOf(document.querySelectorAll(selectors.feature)[index]) - offset;
-        if (to === 'heading') {
-            const heading = document.querySelector(selectors.fadingHeading);
-            return topOf(heading) - (win.innerHeight - heading.offsetHeight) / 2;
+        switch (to) {
+            case 'top':
+                return 0;
+            case 'bottom':
+                return document.body.scrollHeight;
+            case 'page':
+                return (document.body.scrollHeight - win.innerHeight) * progress;
+            case 'section':
+                return topOf(document.querySelector(selectors.section(id))) - offset;
+            case 'feature':
+                return topOf(document.querySelectorAll(selectors.feature)[index]) - offset;
+            case 'heading': {
+                const heading = document.querySelector(selectors.fadingHeading);
+                return topOf(heading) - (win.innerHeight - heading.offsetHeight) / 2;
+            }
+            default: {
+                // Part of the way through a pinned section
+                const section = document.querySelector(selectors[to].section);
+                return topOf(section) + (section.offsetHeight - win.innerHeight) * progress;
+            }
         }
-        // Part of the way through a pinned section
-        const section = document.querySelector(selectors[to].section);
-        return topOf(section) + (section.offsetHeight - win.innerHeight) * progress;
     }
 
     /**
-     * Sends one turn of the wheel to the first feature as an event, which does not scroll the page by itself.
+     * Dispatches one wheel event at the first feature.
      * @param {object} turn - What the wheel reports.
      * @param {number} [turn.deltaY] - Pixels, downwards when positive.
      * @param {boolean} [turn.ctrlKey] - Held while zooming.
      * @param {number} [turn.at] - Time stamp in milliseconds.
-     * @param {boolean} [turn.isPrevented] - Whether the page must have taken the turn over.
+     * @param {boolean} [turn.isPrevented] - The page took the turn over.
      */
     #sendWheelTurn({ deltaY = 100, ctrlKey = false, at, isPrevented }) {
         cy.get(selectors.feature).first().then(($feature) => {
@@ -364,7 +378,7 @@ class LandingPage {
     }
 
     /**
-     * Waits until hero entrance animations and initial reveal transitions have finished, with no fixed wait.
+     * Waits for animations and reveals to end.
      */
     #waitForSettled() {
         cy.get(`${selectors.reveal}, ${selectors.heroItems}`).should(($items) => {
@@ -378,12 +392,12 @@ class LandingPage {
     }
 
     /**
-     * Records what each counter shows while it runs, scrolls to them and checks where each ends up.
+     * Records the counters as they run.
      * @param {string[]} figures - Expected final figures, in order.
      */
     #checkCountUp(figures) {
         cy.get(selectors.counters).then(($counters) => {
-            // The page already holds the final figures, so record what each counter shows on the way.
+            // Records figures, as the page already holds the final ones.
             const seen = [...$counters].map((counter) => {
                 const values = [];
                 const { MutationObserver } = counter.ownerDocument.defaultView;
@@ -399,7 +413,7 @@ class LandingPage {
     }
 
     /**
-     * Puts every counter back to its old figure and scrolls to them.
+     * Puts the counters back to the old figures and scrolls to them.
      */
     #showOldFigures() {
         cy.get(selectors.counters).then(($counters) => {
@@ -414,7 +428,7 @@ class LandingPage {
      * Waits until the page is ready for the next turn of the wheel.
      */
     #restWheel() {
-        // The page holds back further turns for a moment and shows no sign of when it stops.
+        // The page gives no sign when turns count again.
         // eslint-disable-next-line cypress/no-unnecessary-waiting
         cy.wait(900);
     }

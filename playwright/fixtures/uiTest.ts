@@ -16,7 +16,7 @@ export const test = base.extend<Pages>({
      * Gives a test the landing page.
      * @param fixtures - What Playwright already set up.
      * @param fixtures.page - The page under test.
-     * @param use - Runs the test with the LandingPage.
+     * @param use - Runs the test.
      */
     landingPage: async ({ page }, use) => {
         await use(new LandingPage(page));

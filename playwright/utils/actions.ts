@@ -1,7 +1,7 @@
 import type { Locator } from '@playwright/test';
 
 /**
- * Ways to press a control: with the mouse, or with a key while it holds the focus.
+ * Ways to press a control.
  */
 export const WAYS_TO_PRESS = ['mouse', 'Enter', 'Space'] as const;
 
@@ -26,7 +26,7 @@ export function requireOneOf<T>(option: string, value: T | undefined, allowed: r
 /**
  * Presses a control the way a visitor would.
  * @param control - The control.
- * @param via - Click it, or focus it and press that key.
+ * @param via - Click or key.
  * @throws {Error} When `via` is not a way to press.
  */
 export async function press(control: Locator, via: PressWith = 'mouse') {

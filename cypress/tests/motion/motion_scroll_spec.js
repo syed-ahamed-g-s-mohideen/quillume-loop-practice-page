@@ -24,7 +24,7 @@ describe('Motion: scroll effects', () => {
 
         views.forEach(({ progress, degrees, caption }) => {
             /**
-             * Test Description: Scrolls part of the way through the spin and verifies the angle and caption.
+             * Test Description: The spin turns with the scroll.
              */
             it(`Turns the phone ${degrees} degrees`, TEST_TAG_SMOKE, () => {
                 landingPage.configureScroll({ to: 'spin', progress });
@@ -33,8 +33,7 @@ describe('Motion: scroll effects', () => {
         });
 
         /**
-         * Test Description: Scrolls to the back of the phone and back to the front, verifying angle and caption both
-         * ways.
+         * Test Description: The spin reverses on the way back.
          */
         it('Turns the phone 180 degrees and back to 0', TEST_TAG_SMOKE, () => {
             landingPage.configureScroll({ to: 'spin', progress: 0.5 });
@@ -44,7 +43,7 @@ describe('Motion: scroll effects', () => {
         });
 
         /**
-         * Test Description: Scrolls through the exploded view and verifies that the layers come apart.
+         * Test Description: The layers come apart.
          */
         it('Pulls the layers apart', TEST_TAG_REGRESSION, () => {
             layers.forEach(({ progress, spread, caption }) => {
@@ -54,7 +53,7 @@ describe('Motion: scroll effects', () => {
         });
 
         /**
-         * Test Description: Verifies that content fades in when reached and out when left.
+         * Test Description: Content fades in and out.
          */
         it('Fades content in and out', TEST_TAG_REGRESSION, () => {
             landingPage.checkEffects({ isHeadingShown: false });
@@ -65,14 +64,14 @@ describe('Motion: scroll effects', () => {
         });
 
         /**
-         * Test Description: Verifies that the counters run from the old figures and stop on the new ones.
+         * Test Description: Counters run up to the new figures.
          */
         it('Counts to the new figures', TEST_TAG_REGRESSION, () => {
             landingPage.checkCounters({ figures, isCountingUp: true });
         });
 
         /**
-         * Test Description: Moves the pointer across the first screen and verifies that the phones follow.
+         * Test Description: The phones follow the pointer.
          */
         it('Leans the phones towards the pointer', TEST_TAG_REGRESSION, () => {
             landingPage.configurePointer({ x: 0.9 });
@@ -84,8 +83,7 @@ describe('Motion: scroll effects', () => {
         });
 
         /**
-         * Test Description: Verifies that touch ignores lean, pausing stops lean after proving it works, and paused
-         * counters show final values.
+         * Test Description: Touch and pause stop the lean.
          */
         it('Keeps the phones straight for touch and while paused', TEST_TAG_REGRESSION, () => {
             // --- Step 1: Touch ---
@@ -106,8 +104,7 @@ describe('Motion: scroll effects', () => {
         });
 
         /**
-         * Test Description: Verifies that the progress bar is empty at the top, half full half way and full at the
-         * bottom.
+         * Test Description: The progress bar tracks the scroll.
          */
         it('Fills the progress bar on the way down', TEST_TAG_REGRESSION, () => {
             landingPage.checkEffects({ progress: 0 });
@@ -120,7 +117,7 @@ describe('Motion: scroll effects', () => {
 
     context('Reduced motion', () => {
         /**
-         * Test Description: Verifies that a visitor who asks for less motion gets still sections and sliders.
+         * Test Description: Less motion keeps everything still.
          */
         it('Leaves the page still', TEST_TAG_REGRESSION, () => {
             landingPage.open({ motion: 'reduce' });
@@ -129,7 +126,7 @@ describe('Motion: scroll effects', () => {
         });
 
         /**
-         * Test Description: Verifies that the phones stay straight and the figures are there from the start.
+         * Test Description: Phones stand straight with final figures.
          */
         it('Leaves the phones and figures still', TEST_TAG_REGRESSION, () => {
             landingPage.open({ motion: 'reduce' });
@@ -145,7 +142,7 @@ describe('Motion: scroll effects', () => {
 
     context('Tall window', { viewportWidth: 1440, viewportHeight: 1000 }, () => {
         /**
-         * Test Description: Verifies that the phone faces the visitor before anything has been scrolled.
+         * Test Description: The phone starts facing forward.
          */
         it('Starts the turn at the front', TEST_TAG_REGRESSION, () => {
             landingPage.open();
@@ -158,7 +155,7 @@ describe('Motion: scroll effects', () => {
 
     context('Screen held sideways', { viewportWidth: 812, viewportHeight: 375 }, () => {
         /**
-         * Test Description: Verifies that a short screen gets no pinned section.
+         * Test Description: A short screen pins nothing.
          */
         it('Pins nothing', TEST_TAG_REGRESSION, () => {
             landingPage.open();
@@ -168,8 +165,7 @@ describe('Motion: scroll effects', () => {
 
     context('Height-only resize', { viewportWidth: 375, viewportHeight: 553 }, () => {
         /**
-         * Test Description: Verifies that crossing 560px height at the same width does not toggle pinned sections,
-         * while changing the width recomputes the pinned layout.
+         * Test Description: Only a width change recomputes pinning.
          */
         it('Ignores height-only resizes until the width changes', TEST_TAG_REGRESSION, () => {
             landingPage.open();
@@ -186,7 +182,7 @@ describe('Motion: scroll effects', () => {
     context('Layout', () => {
         [320, 768, 992, 1280].forEach((width) => {
             /**
-             * Test Description: Verifies that the page cannot be scrolled sideways at this width.
+             * Test Description: The page never scrolls sideways.
              */
             it(`Fits a ${width}px screen`, { ...TEST_TAG_REGRESSION, viewportWidth: width }, () => {
                 landingPage.open();

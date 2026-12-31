@@ -11,10 +11,10 @@ const MOVEMENTS = ['moves', 'still'];
 class Slider {
     /**
      * Moves the slider with an arrow or a dot.
-     * @param {object} [config] - Which control to use. Give one of the two.
+     * @param {object} [config] - Arrow or dot.
      * @param {'next'|'previous'} [config.direction] - The arrow to click.
      * @param {number} [config.review] - The dot to click, from 1.
-     * @throws {Error} When both are given or the direction is unknown.
+     * @throws {Error} On two controls or an unknown direction.
      * @example
      * slider.configureSlide({ review: 3 });
      */
@@ -26,13 +26,13 @@ class Slider {
     }
 
     /**
-     * Checks what the slider shows and whether it moves on by itself.
-     * @param {object} [expected] - What should be true. A key left out is not checked.
-     * @param {string} [expected.author] - Text the author line of the review on show must hold.
-     * @param {string} [expected.rating] - Stars of the review on show, in words.
-     * @param {number} [expected.review] - Number of the only marked dot, from 1.
-     * @param {number} [expected.count] - How many reviews and dots there are.
-     * @param {'moves'|'still'} [expected.movement] - Whether it leaves the review it is on without being touched.
+     * Checks the slider's content and movement.
+     * @param {object} [expected] - Expected state.
+     * @param {string} [expected.author] - Author text shown.
+     * @param {string} [expected.rating] - Stars in words.
+     * @param {number} [expected.review] - Marked dot, from 1.
+     * @param {number} [expected.count] - Number of reviews.
+     * @param {'moves'|'still'} [expected.movement] - Whether it moves unaided.
      * @throws {Error} When the movement is unknown.
      */
     checkSlider({ author, rating, review, count, movement } = {}) {
@@ -49,12 +49,18 @@ class Slider {
             cy.get(selectors.slides).should('have.length', count);
             cy.get(selectors.indicators).should('have.length', count);
         }
-        if (movement === 'moves') this.#checkMovesOn();
-        if (movement === 'still') this.#checkStaysStill();
+        switch (movement) {
+            case 'moves':
+                this.#checkMovesOn();
+                break;
+            case 'still':
+                this.#checkStaysStill();
+                break;
+        }
     }
 
     /**
-     * Checks that the slider leaves the slide it is on without being touched.
+     * Checks the slide changes by itself.
      */
     #checkMovesOn() {
         cy.get(selectors.current).invoke('text').then((shown) => {
@@ -63,10 +69,10 @@ class Slider {
     }
 
     /**
-     * Checks that the slider does not move for longer than it needs to.
+     * Checks the slide stays.
      */
     #checkStaysStill() {
-        // Only time can show that nothing moved. A slide already on its way gets a second to arrive.
+        // Only time shows that nothing moved.
         // eslint-disable-next-line cypress/no-unnecessary-waiting
         cy.wait(1000);
         cy.get(selectors.current).invoke('text').then((shown) => {

@@ -42,7 +42,7 @@ export class Navbar {
     }
 
     /**
-     * Opens or closes the menu of a small screen with its button, pressing it only when needed.
+     * Opens or closes the small screen menu, if needed.
      * @param config - What the menu should be.
      * @param config.isOpen - Left out changes nothing.
      * @param config.via - How the button is pressed.
@@ -59,7 +59,7 @@ export class Navbar {
     }
 
     /**
-     * Switches to a theme with the switch in the bar, pressing it only when the other theme is on.
+     * Switches theme, if needed.
      * @param config - What the page should wear.
      * @param config.theme - Left out changes nothing.
      * @param config.via - How the switch is pressed.
@@ -74,13 +74,12 @@ export class Navbar {
     }
 
     /**
-     * Follows a link of the bar, opening the menu first where the screen is small, and waits until the address points
-     * where the link does.
-     * @param config - Which link. Give the section or the logo.
+     * Follows a navbar link and waits for the address.
+     * @param config - Section or logo.
      * @param config.section - Text of the link to a section.
-     * @param config.isViaLogo - Follow the logo back to the top instead.
-     * @param config.isArrivalAwaited - Also wait until the page has come to rest.
-     * @throws {Error} When neither or both of section and logo are given.
+     * @param config.isViaLogo - Use the logo.
+     * @param config.isArrivalAwaited - Wait for scrolling to end.
+     * @throws {Error} Unless exactly one of section and logo is given.
      * @example
      * await navbar.configureNavigation({ section: 'Specs', isArrivalAwaited: true });
      */
@@ -95,15 +94,14 @@ export class Navbar {
     }
 
     /**
-     * Checks the bar: the marked link, the address, the menu and the theme.
-     * @param expected - What should be true. A key left out is not checked.
-     * @param expected.current - The only marked link and its section, which must be on screen. Null when no link may be
-     * marked.
-     * @param expected.hash - Part of the address after the page, with its `#`, or empty.
-     * @param expected.isMenuOpen - Whether the menu of a small screen is open.
-     * @param expected.isMenuFitting - Whether the open menu is on screen with no link out of sight.
-     * @param expected.theme - Theme of the page, its switch and its background.
-     * @param expected.storedTheme - Saved choice, or null when nothing is saved.
+     * Checks links, address, menu and theme.
+     * @param expected - Expected state.
+     * @param expected.current - Marked link, or null for none.
+     * @param expected.hash - Hash with `#`, or empty.
+     * @param expected.isMenuOpen - Menu is open.
+     * @param expected.isMenuFitting - Open menu fits the screen.
+     * @param expected.theme - Page theme.
+     * @param expected.storedTheme - Saved theme, or null.
      * @example
      * await navbar.checkNavbar({ current: { label: 'Specs', id: 'specs' }, hash: '#specs' });
      */
@@ -119,7 +117,7 @@ export class Navbar {
     }
 
     /**
-     * Checks that one link, and only that one, is marked, or that none is.
+     * Checks that at most the given link is marked.
      * @param current - The marked link and its section.
      */
     async #checkCurrentLink(current: { label: string; id: string } | null) {
@@ -138,7 +136,7 @@ export class Navbar {
     }
 
     /**
-     * Checks that the menu and its button agree on whether it is open.
+     * Checks the menu is open or closed.
      * @param isOpen - Whether it should be.
      */
     async #checkMenu(isOpen: boolean) {
@@ -149,7 +147,7 @@ export class Navbar {
     }
 
     /**
-     * Checks that the whole bar, open menu included, is on screen with no link scrolled out of sight.
+     * Checks the whole bar is on screen.
      */
     async #checkMenuFits() {
         const { bar, list } = this.selectors;
@@ -168,7 +166,7 @@ export class Navbar {
     }
 
     /**
-     * Checks that the page, the switch and the background agree on the theme.
+     * Checks the theme everywhere.
      * @param theme - Expected theme.
      */
     async #checkTheme(theme: Theme) {

@@ -9,7 +9,12 @@ const selectors = {
     checkedColour: 'input[name="colour"]:checked', // The colour that is on
     colourName: '.colour-name', // Name of the chosen colour, shown twice
     phoneShell: '#phone-shell', // Shared body shape painted with --phone-body
-    focusedSwatch: '.swatch:focus-within', // Swatch holding the focus
+    /**
+     * Colour choice with its label.
+     * @param {string} value - Colour id.
+     * @returns {string} Its selector.
+     */
+    swatch: (value) => `.swatch:has(input[name="colour"][value="${value}"])`,
     /**
      * Model choice in the buy panel.
      * @param {string} id - Model id.

@@ -7,14 +7,14 @@ import { TEST_TAG_REGRESSION } from '@utils/tags';
 const THEMES = ['dark', 'light'] as const;
 
 /**
- * Actual text elements and both ends of the gradients they sit on.
+ * Text elements and their gradient ends.
  */
 const ON_GRADIENTS = accessibility.onGradients as [string, string][];
 
 for (const theme of THEMES) {
     test.describe(`Accessibility: ${theme} theme`, () => {
         /**
-         * Opens the page in the theme before each test, with everything shown.
+         * Opens the page in the theme.
          */
         test.beforeEach(async ({ landingPage, navbar }) => {
             await landingPage.open({ motion: 'reduce' });
@@ -23,14 +23,14 @@ for (const theme of THEMES) {
         });
 
         /**
-         * Test Description: Scans the whole page against WCAG 2.0, 2.1 and 2.2 A/AA with every impact failing.
+         * Test Description: The page has no WCAG A or AA violation.
          */
         test('Breaks no accessibility rule', TEST_TAG_REGRESSION, async ({ page }) => {
             expect(await findAccessibilityViolations(page)).toEqual([]);
         });
 
         /**
-         * Test Description: Checks the text that sits on gradients, which the scan cannot judge.
+         * Test Description: Text on gradients is readable.
          */
         test('Keeps text readable on the gradients', TEST_TAG_REGRESSION, async ({ page }) => {
             expect(ON_GRADIENTS).toHaveLength(12);
@@ -38,7 +38,7 @@ for (const theme of THEMES) {
         });
 
         /**
-         * Test Description: Chooses another colour and model, presses Buy now and scans the page as it then is.
+         * Test Description: The page passes after buying.
          */
         test('Breaks no rule after a choice and Buy now', TEST_TAG_REGRESSION, async ({ page, storePage }) => {
             await storePage.configurePhone({ colour: 'Coral', model: models[2].id, isBought: true });
@@ -62,7 +62,7 @@ for (const theme of THEMES) {
 
 test.describe('Accessibility: motion on', () => {
     /**
-     * Test Description: Scans the pinned layout once entrance animations and initial reveal transitions settle.
+     * Test Description: The pinned layout passes the scan.
      */
     test('Breaks no accessibility rule with the pinned layout', TEST_TAG_REGRESSION, async ({ page, landingPage }) => {
         await landingPage.open({ isSettled: true });

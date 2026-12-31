@@ -18,10 +18,10 @@ export default defineConfig({
         baseUrl: 'http://127.0.0.1:4173',
         specPattern: 'cypress/tests/**/*_spec.js',
         /**
-         * Adds the bundler, the log task, coverage when asked for and tag filtering.
-         * @param {(action: string, handler: unknown) => void} on - Registers what runs in Cypress's Node process.
+         * Sets up the bundler, log task, coverage and tags.
+         * @param {(action: string, handler: unknown) => void} on - Registers Node events.
          * @param {object} config - The resolved settings.
-         * @returns {object} The settings, as the plugins left them.
+         * @returns {object} Resolved settings.
          */
         setupNodeEvents(on, config) {
             on('file:preprocessor', createBundler({ tsconfig: 'jsconfig.json' }));
@@ -29,7 +29,7 @@ export default defineConfig({
                 /**
                  * Prints a test's message in the terminal.
                  * @param {string} message - What to print.
-                 * @returns {null} Nothing, as Cypress asks of a task.
+                 * @returns {null} Always null.
                  */
                 log(message) {
                     console.log(message);

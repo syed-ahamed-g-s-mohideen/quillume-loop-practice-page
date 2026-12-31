@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 /**
  * Finds the parts of the storePage on a page.
  * @param page - The page under test.
- * @returns A locator for each part, or a function that finds one.
+ * @returns  Locators.
  */
 const selectors = (page: Page) => ({
     html: page.locator('html'), // Carries the chosen colour
@@ -16,7 +16,12 @@ const selectors = (page: Page) => ({
     checkedColour: page.locator('input[name="colour"]:checked'), // The colour that is on
     colourName: page.locator('.colour-name'), // Name of the chosen colour, shown twice
     phoneShell: page.locator('#phone-shell'), // Shared body shape painted with --phone-body
-    focusedSwatch: page.locator('.swatch:focus-within'), // Swatch holding the focus
+    /**
+     * A colour choice with its label.
+     * @param value - Colour id.
+     * @returns Its locator.
+     */
+    swatch: (value: string) => page.locator(`.swatch:has(input[name="colour"][value="${value}"])`),
     /**
      * A model choice in the buy panel.
      * @param id - Model id.
@@ -53,7 +58,7 @@ const selectors = (page: Page) => ({
     chosenCells: page.locator('.compare-table .selected'), // Every cell of the chosen model's column
     /**
      * A row of the comparison.
-     * @param name - Name of the feature the row compares.
+     * @param name - Compared feature.
      * @returns Its locator.
      */
     row: (name: string) => page.locator('.compare-table tbody tr').filter({ hasText: name }).locator('th, td'),

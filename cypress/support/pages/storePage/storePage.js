@@ -13,8 +13,7 @@ const MARK = 'rgb(79, 209, 197)';
  */
 class StorePage {
     /**
-     * Opens the page with reduced motion, so nothing fades or slides under a click.
-     * The motion itself has its own tests.
+     * Opens the page with reduced motion.
      */
     open() {
         setMotionPreference('reduce');
@@ -23,16 +22,15 @@ class StorePage {
     }
 
     /**
-     * Chooses a colour and a model, works a radio group from the keyboard and presses Buy now, as asked.
-     * @param {object} [config] - What to choose. A key left out is left alone.
+     * Chooses colour and model, and buys, as asked.
+     * @param {object} [config] - Choices.
      * @param {string} [config.colour] - Colour name, e.g. 'Coral'.
      * @param {string} [config.model] - Model id.
-     * @param {'panel'|'button'|'card'|'keyboard'} [config.via] - How the model is chosen: its radio button in the buy
-     * panel, the button on its card, the name on its card, or Enter on that button.
-     * @param {{group: 'colour'|'model', value: string, key: string}} [config.keyboard] - A key to press on a radio
-     * button: the group, the value of the button that holds the focus, and the key, such as 'ArrowRight'.
+     * @param {'panel'|'button'|'card'|'keyboard'} [config.via] - Control that picks the model.
+     * @param {{group: 'colour'|'model', value: string, key: string}} [config.keyboard] - Radio group, focused value
+     * and key.
      * @param {boolean} [config.isBought] - Press Buy now afterwards.
-     * @throws {Error} When `via` or the group is unknown.
+     * @throws {Error} On an unknown `via` or group.
      * @example
      * storePage.configurePhone({ colour: 'Coral', model: 'pro', via: 'button', isBought: true });
      */
@@ -57,15 +55,22 @@ class StorePage {
      * Takes the keyboard to the button of a card, or away from it.
      * @param {object} config - Which card and what to do there.
      * @param {string} config.model - Model id.
-     * @param {boolean} [config.isFocused] - False moves the focus off the card. Left out changes nothing.
+     * @param {boolean} [config.isFocused] - False removes focus.
      * @example
      * storePage.configureCard({ model: 'lite', isFocused: true });
      */
     configureCard({ model, isFocused }) {
-        if (isFocused === undefined) return;
         const button = selectors.chooseModel(model);
-        if (isFocused) cy.get(button).focus().should('be.focused');
-        else cy.get(button).blur().should('not.be.focused');
+        switch (isFocused) {
+            case true:
+                cy.get(button).focus();
+                cy.get(button).should('be.focused');
+                break;
+            case false:
+                cy.get(button).blur();
+                cy.get(button).should('not.be.focused');
+                break;
+        }
     }
 
     /**
@@ -88,11 +93,11 @@ class StorePage {
 
     /**
      * Checks what the buy panel says.
-     * @param {object} [expected] - What should be true. A key left out is not checked.
-     * @param {object} [expected.model] - Model from the test data whose name, set-up, price and drawing must show.
-     * @param {string} [expected.message] - Words under Buy now, empty for none.
+     * @param {object} [expected] - Expected state.
+     * @param {object} [expected.model] - Model shown.
+     * @param {string} [expected.message] - Buy message, or empty.
      * @param {boolean} [expected.isInViewport] - Whether the panel is on screen.
-     * @param {boolean} [expected.isFocused] - Whether the focus is on the chosen model's radio button.
+     * @param {boolean} [expected.isFocused] - Chosen radio is focused.
      * @example
      * storePage.checkBuyPanel({ model: models[2], message: '', isInViewport: true });
      */
@@ -114,9 +119,9 @@ class StorePage {
     }
 
     /**
-     * Checks which model is marked as chosen, everywhere the page marks one, and which card is outlined.
-     * @param {object} [expected] - What should be true. A key left out is not checked.
-     * @param {object} [expected.model] - Model from the test data that must be marked, and no other.
+     * Checks the marked model and outlined card.
+     * @param {object} [expected] - Expected state.
+     * @param {object} [expected.model] - Only marked model.
      * @param {string} [expected.outlined] - Name on the only outlined card.
      */
     checkSelection({ model, outlined } = {}) {
@@ -131,7 +136,7 @@ class StorePage {
     }
 
     /**
-     * Checks that a model's card, comparison column, and (for Loop) Specifications section agree.
+     * Checks a model is marked everywhere.
      * @param {object} model - Model from the test data.
      */
     checkFigures(model) {
@@ -184,18 +189,20 @@ class StorePage {
     }
 
     /**
-     * Checks the swatch that holds the focus.
+     * Checks the focused swatch and its ring.
      * @param {object} expected - What should be true.
-     * @param {string} expected.colour - Colour name of the swatch that must hold the focus and be on.
-     * @param {'solid'|'none'} expected.ring - 'solid' with a ring, 'none' without.
+     * @param {string} expected.colour - Chosen colour.
+     * @param {'solid'|'none'} expected.ring - 'solid' or 'none'.
      */
     checkSwatch({ colour, ring }) {
-        cy.focused().should('have.value', colour.toLowerCase()).and('be.checked');
-        cy.get(selectors.focusedSwatch).should('have.css', 'outline-style', ring);
+        const value = colour.toLowerCase();
+        cy.get(selectors.colour(value)).should('be.checked');
+        cy.get(selectors.colour(value)).should('be.focused');
+        cy.get(selectors.swatch(value)).should('have.css', 'outline-style', ring);
     }
 
     /**
-     * Checks the buttons, the card and the comparison column that mark the chosen model.
+     * Checks every control marking the model.
      * @param {object} model - Model from the test data.
      */
     #checkMarks(model) {
@@ -218,18 +225,27 @@ class StorePage {
      * @param {'panel'|'button'|'card'|'keyboard'} via - The way.
      */
     #chooseModel(model, via) {
-        if (via === 'panel') cy.get(selectors.model(model)).check();
-        if (via === 'button') press(selectors.chooseModel(model));
-        if (via === 'keyboard') press(selectors.chooseModel(model), 'Enter');
-        if (via === 'card') cy.get(`${selectors.modelCard}[data-model="${model}"] h3`).click();
+        switch (via) {
+            case 'panel':
+                cy.get(selectors.model(model)).check();
+                break;
+            case 'button':
+                press(selectors.chooseModel(model));
+                break;
+            case 'keyboard':
+                press(selectors.chooseModel(model), 'Space');
+                break;
+            case 'card':
+                cy.get(`${selectors.modelCard}[data-model="${model}"] h3`).click();
+                break;
+        }
     }
 
     /**
-     * Presses a key on a choice of a radio group, as a keyboard user moves through it. An arrow key must leave the
-     * focus on a chosen radio button.
+     * Presses a key on a radio button.
      * @param {object} keyboard - Where and what.
      * @param {'colour'|'model'} keyboard.group - The radio group.
-     * @param {string} keyboard.value - Value of the radio button that holds the focus.
+     * @param {string} keyboard.value - Focused radio.
      * @param {string} keyboard.key - Key to press.
      * @throws {Error} When the group is unknown.
      */
