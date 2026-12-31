@@ -24,7 +24,8 @@ const { values } = parseArgs({
 
 /**
  * Builds a server step that answers for index.js with a copy that counts what runs. The file itself stays as it is.
- * @returns {Function} The step.
+ * @returns {(request: import('node:http').IncomingMessage, response: import('node:http').ServerResponse) => void}
+ * The step.
  */
 function serveInstrumentedScript() {
     const code = createInstrumenter({ produceSourceMap: false }).instrumentSync(readFileSync('index.js', 'utf8'), resolve('index.js'));

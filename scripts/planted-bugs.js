@@ -24,14 +24,22 @@ const { values } = parseArgs({
 });
 const bugs = JSON.parse(readFileSync('scripts/planted-bugs.json', 'utf8'));
 
-/** Names of the failed tests in one Playwright report. */
+/**
+ * Collects the names of the failed tests in one Playwright report.
+ * @param {object} suite - The report, or one suite inside it.
+ * @param {string[]} [names] - Names found so far.
+ * @returns {string[]} The names.
+ */
 function failedPlaywrightTests(suite, names = []) {
     suite.suites?.forEach((child) => failedPlaywrightTests(child, names));
     suite.specs?.filter((spec) => spec.tests.some((test) => test.status === 'unexpected')).forEach((spec) => names.push(spec.title));
     return names;
 }
 
-/** Runs the Cypress suite. A failed spec runs once more, so a test that is only unsteady is not taken for a catch. */
+/**
+ * Runs the Cypress suite. A failed spec runs once more, so a test that is only unsteady is not taken for a catch.
+ * @returns {{passed: boolean, ran: number, failed: string[]}} Whether it passed, how many tests ran and which failed.
+ */
 function runCypress() {
     const { status, stdout } = spawnSync(process.execPath, ['cypress/scripts/run.js'], { encoding: 'utf8', maxBuffer: 2 ** 28 });
     const summary = existsSync('cypress/results/summary.json') && JSON.parse(readFileSync('cypress/results/summary.json', 'utf8'));
@@ -40,7 +48,10 @@ function runCypress() {
     return { passed: status === 0, ran: summary.attempts[0].tests, failed: summary.stillFailing.length ? [...new Set(names)] : [] };
 }
 
-/** Runs the Playwright suite in desktop Chromium and on the phone, up to the first test that fails twice. */
+/**
+ * Runs the Playwright suite in desktop Chromium and on the phone, up to the first test that fails twice.
+ * @returns {{passed: boolean, ran: number, failed: string[]}} Whether it passed, how many tests ran and which failed.
+ */
 function runPlaywright() {
     rmSync(PLAYWRIGHT_REPORT, { force: true });
     const { status, stderr } = spawnSync('npx', ['playwright', 'test', '--project=chromium', '--project=mobile', '--retries=1', '--max-failures=1', '--trace=off', '--reporter=json'], {
@@ -53,7 +64,17 @@ function runPlaywright() {
     return { passed: status === 0, ran: report.stats.expected + report.stats.unexpected, failed: failedPlaywrightTests(report) };
 }
 
-/** Puts the bug in the page, does the work and puts the page back. */
+/**
+ * Puts the bug in the page, does the work and puts the page back.
+ * @param {object} bug - The bug to plant.
+ * @param {string} bug.id - Its short name.
+ * @param {string} bug.file - File it goes into.
+ * @param {string} bug.find - Text it replaces, which must be there exactly once.
+ * @param {string} bug.replace - The broken text.
+ * @param {() => object} work - Runs while the bug is in place.
+ * @returns {object} What the work returned.
+ * @throws {Error} When the text to replace is not there exactly once.
+ */
 function withBug({ id, file, find, replace }, work) {
     const original = readFileSync(file, 'utf8');
     if (original.split(find).length !== 2) throw new Error(`${id}: its text must be in ${file} exactly once.`);
@@ -65,7 +86,10 @@ function withBug({ id, file, find, replace }, work) {
     }
 }
 
-/** Runs the suite without a bug, then once for each bug of this part. */
+/**
+ * Runs the suite without a bug, then once for each bug of this part.
+ * @throws {Error} When the suite fails without a bug, or a run fails with no failed test.
+ */
 function runPart() {
     const run = { cypress: runCypress, playwright: runPlaywright }[values.tool];
     const [part, parts] = values.part.split('/').map(Number);
@@ -87,11 +111,29 @@ function runPart() {
     writeFileSync(`${RESULTS_DIR}/${values.tool}-${part}.json`, JSON.stringify(results, null, 2));
 }
 
-/** Writes one table from all saved parts. Fails when a bug got past both suites, or when one was not tried. */
+/**
+ * Writes one table from all saved parts. Fails when a bug got past both suites, or when one was not tried.
+ */
 function report() {
     const results = globSync(`${RESULTS_DIR}/**/*.json`).flatMap((file) => JSON.parse(readFileSync(file, 'utf8')));
+    /**
+     * Finds the saved result of one bug with one tool.
+     * @param {string} id - Name of the bug.
+     * @param {string} tool - Name of the tool.
+     * @returns {object|undefined} The result, if it was tried.
+     */
     const find = (id, tool) => results.find((result) => result.id === id && result.tool === tool);
+    /**
+     * Writes one cell of the table.
+     * @param {object} [result] - Saved result.
+     * @returns {string} The first failed test, or why there is none.
+     */
     const cell = (result) => (result ? result.failed[0] ?? '**missed**' : 'not tried');
+    /**
+     * Counts the bugs a tool caught.
+     * @param {string} tool - Name of the tool.
+     * @returns {number} How many.
+     */
     const caught = (tool) => bugs.filter(({ id }) => find(id, tool)?.failed.length).length;
     const lines = [
         `Cypress caught ${caught('cypress')} of ${bugs.length} planted bugs, Playwright ${caught('playwright')}.`,

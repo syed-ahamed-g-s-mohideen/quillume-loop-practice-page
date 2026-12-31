@@ -11,5 +11,19 @@
             "#review-carousel",
             "#motion-toggle"
         ]
-    }
+    },
+    "onGradients": [
+        ["#home h1", "--hero-glow"],
+        ["#home h1", "--page"],
+        ["#home .hero-note", "--hero-glow"],
+        ["#home .hero-note", "--page"],
+        ["#spin-title", "--stage-glow"],
+        ["#spin-title", "--stage-edge"],
+        ["#spin .captions .current", "--stage-glow"],
+        ["#spin .captions .current", "--stage-edge"],
+        ["#inside-title", "--stage-glow"],
+        ["#inside-title", "--stage-edge"],
+        ["#inside .captions .current", "--stage-glow"],
+        ["#inside .captions .current", "--stage-edge"]
+    ]
 }

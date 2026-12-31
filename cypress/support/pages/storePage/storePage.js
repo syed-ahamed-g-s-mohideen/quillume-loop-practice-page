@@ -1,6 +1,12 @@
+import { press, requireOneOf } from '@utils/actions';
+import { isInViewport as isOnScreen } from '@utils/dom';
 import { setMotionPreference } from '@utils/motion';
 
 import selectors from './selectors';
+
+const WAYS_TO_CHOOSE = ['panel', 'button', 'card', 'keyboard'];
+const GROUPS = ['colour', 'model'];
+const MARK = 'rgb(79, 209, 197)';
 
 /**
  * Colours, models, comparison and the buy panel.
@@ -17,23 +23,63 @@ class StorePage {
     }
 
     /**
-     * Picks a colour.
-     * @param {string} colour - Colour name, e.g. 'Coral'.
+     * Chooses a colour and a model, works a radio group from the keyboard and presses Buy now, as asked.
+     * @param {object} [config] - What to choose. A key left out is left alone.
+     * @param {string} [config.colour] - Colour name, e.g. 'Coral'.
+     * @param {string} [config.model] - Model id.
+     * @param {'panel'|'button'|'card'|'keyboard'} [config.via] - How the model is chosen: its radio button in the buy
+     * panel, the button on its card, the name on its card, or Enter on that button.
+     * @param {{group: 'colour'|'model', value: string, key: string}} [config.keyboard] - A key to press on a radio
+     * button: the group, the value of the button that holds the focus, and the key, such as 'ArrowRight'.
+     * @param {boolean} [config.isBought] - Press Buy now afterwards.
+     * @throws {Error} When `via` or the group is unknown.
+     * @example
+     * storePage.configurePhone({ colour: 'Coral', model: 'pro', via: 'button', isBought: true });
      */
-    chooseColour(colour) {
-        cy.get(selectors.colour(colour.toLowerCase())).check();
+    configurePhone({ colour, model, via = 'panel', keyboard, isBought = false } = {}) {
+        requireOneOf('via', via, WAYS_TO_CHOOSE);
+        if (colour !== undefined) {
+            cy.get(selectors.colour(colour.toLowerCase())).check();
+            cy.get(selectors.checkedColour).should('have.value', colour.toLowerCase());
+        }
+        if (model !== undefined) {
+            this.#chooseModel(model, via);
+            cy.get(selectors.checkedModel).should('have.value', model);
+        }
+        if (keyboard !== undefined) this.#pressOnRadio(keyboard);
+        if (isBought) {
+            cy.get(selectors.buyNow).click();
+            cy.get(selectors.buyMessage).should('not.have.text', '');
+        }
     }
 
     /**
-     * Verifies that the whole page took the colour.
+     * Takes the keyboard to the button of a card, or away from it.
+     * @param {object} config - Which card and what to do there.
+     * @param {string} config.model - Model id.
+     * @param {boolean} [config.isFocused] - False moves the focus off the card. Left out changes nothing.
+     * @example
+     * storePage.configureCard({ model: 'lite', isFocused: true });
+     */
+    configureCard({ model, isFocused }) {
+        if (isFocused === undefined) return;
+        const button = selectors.chooseModel(model);
+        if (isFocused) cy.get(button).focus().should('be.focused');
+        else cy.get(button).blur().should('not.be.focused');
+    }
+
+    /**
+     * Checks that the whole page took a colour.
      * @param {object} colour - Colour from the test data.
      */
-    verifyColour(colour) {
-        cy.get('html')
+    checkColour(colour) {
+        cy.get(selectors.root)
             .should('have.attr', 'data-colour', colour.id)
-            .and(($html) => {
-                expect($html[0].ownerDocument.defaultView.getComputedStyle($html[0]).getPropertyValue('--phone-body').trim()).to.equal(colour.body);
+            .and(($root) => {
+                const style = $root[0].ownerDocument.defaultView.getComputedStyle($root[0]);
+                expect(style.getPropertyValue('--phone-body').trim()).to.equal(colour.body);
             });
+        cy.get(selectors.checkedColour).should('have.value', colour.id);
         cy.get(selectors.colourName).should(($names) => {
             expect([...$names].map((name) => name.textContent)).to.deep.equal([colour.name, colour.name]);
         });
@@ -41,40 +87,55 @@ class StorePage {
     }
 
     /**
-     * Picks a model with the button on its card.
-     * @param {string} id - Model id.
+     * Checks what the buy panel says.
+     * @param {object} [expected] - What should be true. A key left out is not checked.
+     * @param {object} [expected.model] - Model from the test data whose name, set-up, price and drawing must show.
+     * @param {string} [expected.message] - Words under Buy now, empty for none.
+     * @param {boolean} [expected.isInViewport] - Whether the panel is on screen.
+     * @param {boolean} [expected.isFocused] - Whether the focus is on the chosen model's radio button.
+     * @example
+     * storePage.checkBuyPanel({ model: models[2], message: '', isInViewport: true });
      */
-    chooseFromCard(id) {
-        cy.get(selectors.chooseModel(id)).click();
+    checkBuyPanel({ model, message, isInViewport, isFocused } = {}) {
+        if (model !== undefined) {
+            cy.get(selectors.model(model.id)).should('be.checked');
+            cy.get(selectors.buyName).should('have.text', model.name);
+            cy.get(selectors.buyConfig).should('have.text', `${model.memory} + ${model.storage}`);
+            cy.get(selectors.buyPrice).should('have.text', model.price);
+            cy.get(selectors.buyArt).should('have.attr', 'href', model.art);
+        }
+        if (message !== undefined) cy.get(selectors.buyMessage).should('have.text', message);
+        if (isInViewport !== undefined) {
+            cy.get(selectors.pricing).should(($panel) => {
+                expect(isOnScreen($panel[0]), 'buy panel on screen').to.equal(isInViewport);
+            });
+        }
+        if (isFocused) cy.focused().should('match', selectors.model(model.id));
     }
 
     /**
-     * Picks a model in the buy panel.
-     * @param {string} id - Model id.
+     * Checks which model is marked as chosen, everywhere the page marks one, and which card is outlined.
+     * @param {object} [expected] - What should be true. A key left out is not checked.
+     * @param {object} [expected.model] - Model from the test data that must be marked, and no other.
+     * @param {string} [expected.outlined] - Name on the only outlined card.
      */
-    chooseInPanel(id) {
-        cy.get(selectors.model(id)).check();
+    checkSelection({ model, outlined } = {}) {
+        if (model !== undefined) this.#checkMarks(model);
+        if (outlined === undefined) return;
+        cy.get(selectors.modelCard).should(($cards) => {
+            const names = [...$cards]
+                .filter((card) => card.ownerDocument.defaultView.getComputedStyle(card).borderTopColor === MARK)
+                .map((card) => card.querySelector('h3').textContent);
+            expect(names, 'outlined cards').to.deep.equal([outlined]);
+        });
     }
 
     /**
-     * Verifies everything the buy panel says about a model.
+     * Checks that a model's card, comparison column, and (for Loop) Specifications section agree.
      * @param {object} model - Model from the test data.
      */
-    verifyBuyPanel(model) {
-        cy.get(selectors.model(model.id)).should('be.checked');
-        cy.get(selectors.buyName).should('have.text', model.name);
-        cy.get(selectors.buyConfig).should('have.text', `${model.memory} + ${model.storage}`);
-        cy.get(selectors.buyPrice).should('have.text', model.price);
-        cy.get(selectors.buyArt).should('have.attr', 'href', model.art);
-    }
-
-    /**
-     * Verifies that a model's card, comparison column, and (for Loop) Specifications section agree.
-     * @param {object} model - Model from the test data.
-     */
-    verifyFigures(model) {
-        const title = new RegExp(`^${model.card}$`);
-        cy.contains(`${selectors.modelCard} h3`, title)
+    checkFigures(model) {
+        cy.contains(selectors.cardTitle, new RegExp(`^${model.card}$`))
             .closest(selectors.modelCard)
             .should('contain.text', `${model.memory} + ${model.storage}`)
             .and('contain.text', `${model.screen}, ${model.refresh} screen`)
@@ -83,6 +144,7 @@ class StorePage {
             .should('have.text', model.price);
         cy.get(selectors.tableHeads).then(($heads) => {
             const column = [...$heads].map((head) => head.textContent).indexOf(model.column);
+            expect(column, `column ${model.column}`).to.be.greaterThan(0);
             [
                 ['Screen', model.screen],
                 ['Refresh', model.refresh],
@@ -106,93 +168,76 @@ class StorePage {
     }
 
     /**
-     * Presses Buy now.
+     * Checks the sample reviews and that they say they are made up.
+     * @param {{author: string, rating: string}[]} reviews - Every review, in order.
      */
-    buyNow() {
-        cy.get(selectors.buyNow).click();
-    }
-
-    /**
-     * Verifies the message under Buy now.
-     * @param {string} message - Expected text, empty for none.
-     */
-    verifyBuyMessage(message) {
-        cy.get(selectors.buyMessage).should('have.text', message);
-    }
-
-    /**
-     * Verifies that the reviews say they are made up.
-     */
-    verifyReviewsAreLabelled() {
+    checkReviews(reviews) {
         cy.get(selectors.reviews).should('contain.text', 'Made up to show the layout');
-    }
-    /**
-     * Clicks a model's card away from its button.
-     * @param {string} card - Name on the card.
-     */
-    clickCard(card) {
-        cy.contains(selectors.cardTitle, new RegExp(`^${card}$`)).click();
-    }
-
-    /**
-     * Moves the keyboard to the button of a card.
-     * @param {string} id - Model id.
-     */
-    focusCard(id) {
-        cy.get(selectors.chooseModel(id)).focus();
-    }
-
-    /**
-     * Moves the keyboard away from the button of a card.
-     * @param {string} id - Model id.
-     */
-    leaveCard(id) {
-        cy.get(selectors.chooseModel(id)).blur();
-    }
-
-    /**
-     * Verifies which model the cards and the comparison mark as chosen.
-     * @param {object} model - Model from the test data.
-     */
-    verifyChosen(model) {
-        cy.get(selectors.pressed).should('have.length', 1).and('have.attr', 'data-model', model.id);
-        cy.get(selectors.chosenHeads).should('have.length', 1).and('have.text', model.column);
-    }
-
-    /**
-     * Verifies that one card, and only that one, is outlined.
-     * @param {string} card - Name on the card.
-     */
-    verifyHighlight(card) {
-        cy.get(selectors.modelCard).should(($cards) => {
-            const outlines = [...$cards].map((element) => element.ownerDocument.defaultView.getComputedStyle(element).borderTopColor);
-            const names = [...$cards].map((element) => element.querySelector('h3').textContent);
-            expect(names.filter((name, index) => outlines[index] === 'rgb(79, 209, 197)'), 'outlined cards').to.deep.equal([card]);
+        cy.get(selectors.reviewAuthors).should(($authors) => {
+            const shown = [...$authors].map((author) => author.textContent);
+            expect(shown, 'authors').to.deep.equal(reviews.map((review) => review.author));
+        });
+        cy.get(selectors.reviewRatings).should(($ratings) => {
+            const shown = [...$ratings].map((rating) => rating.textContent);
+            expect(shown, 'ratings').to.deep.equal(reviews.map((review) => review.rating));
         });
     }
+
     /**
-     * Presses on a colour as a mouse does.
-     * @param {string} colour - Colour name, e.g. 'Coral'.
+     * Checks the swatch that holds the focus.
+     * @param {object} expected - What should be true.
+     * @param {string} expected.colour - Colour name of the swatch that must hold the focus and be on.
+     * @param {'solid'|'none'} expected.ring - 'solid' with a ring, 'none' without.
      */
-    pressColour(colour) {
-        cy.get(selectors.colour(colour.toLowerCase())).trigger('pointerdown');
-        cy.get(selectors.colour(colour.toLowerCase())).focus();
+    checkSwatch({ colour, ring }) {
+        cy.focused().should('have.value', colour.toLowerCase()).and('be.checked');
+        cy.get(selectors.focusedSwatch).should('have.css', 'outline-style', ring);
     }
 
     /**
-     * Sends a key to the focused colour.
-     * @param {string} colour - Colour name.
+     * Checks the buttons, the card and the comparison column that mark the chosen model.
+     * @param {object} model - Model from the test data.
      */
-    keyOnColour(colour) {
-        cy.get(selectors.colour(colour.toLowerCase())).trigger('keydown', { key: 'Shift' });
+    #checkMarks(model) {
+        cy.get(selectors.pressed).should('have.length', 1).and('have.attr', 'data-model', model.id);
+        cy.get(selectors.unpressed).should('have.length', 2);
+        cy.get(selectors.selectedCard).should('have.length', 1).and('have.attr', 'data-model', model.id);
+        cy.get(selectors.chosenHeads).should('have.length', 1).and('have.text', model.column);
+        cy.get(selectors.tableHeads).then(($heads) => {
+            const column = [...$heads].map((head) => head.textContent).indexOf(model.column);
+            cy.get(selectors.chosenCells).should(($cells) => {
+                expect($cells, 'heading and one cell per row').to.have.length(9);
+                expect([...$cells].every((cell) => cell.cellIndex === column), 'all in one column').to.equal(true);
+            });
+        });
     }
 
     /**
-     * Verifies whether the swatch holding the focus is ringed.
-     * @param {'solid'|'none'} style - 'solid' with a ring, 'none' without.
+     * Chooses a model in one of the ways the page offers.
+     * @param {string} model - Model id.
+     * @param {'panel'|'button'|'card'|'keyboard'} via - The way.
      */
-    verifyFocusRing(style) {
-        cy.get(selectors.focusedSwatch).should('have.css', 'outline-style', style);
+    #chooseModel(model, via) {
+        if (via === 'panel') cy.get(selectors.model(model)).check();
+        if (via === 'button') press(selectors.chooseModel(model));
+        if (via === 'keyboard') press(selectors.chooseModel(model), 'Enter');
+        if (via === 'card') cy.get(`${selectors.modelCard}[data-model="${model}"] h3`).click();
+    }
+
+    /**
+     * Presses a key on a choice of a radio group, as a keyboard user moves through it. An arrow key must leave the
+     * focus on a chosen radio button.
+     * @param {object} keyboard - Where and what.
+     * @param {'colour'|'model'} keyboard.group - The radio group.
+     * @param {string} keyboard.value - Value of the radio button that holds the focus.
+     * @param {string} keyboard.key - Key to press.
+     * @throws {Error} When the group is unknown.
+     */
+    #pressOnRadio({ group, value, key }) {
+        requireOneOf('group', group, GROUPS);
+        cy.get(selectors[group](value.toLowerCase())).focus();
+        cy.press(key);
+        if (key.startsWith('Arrow')) cy.focused().should('be.checked');
     }
 }
 

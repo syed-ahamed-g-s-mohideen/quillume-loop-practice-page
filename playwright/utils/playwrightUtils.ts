@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
 import accessibility from '@testData/accessibility.json' with { type: 'json' };
+import { contrastRatio } from '@utils/colour';
 
 /**
  * Reads a custom property the page script set on an element.
@@ -60,22 +61,50 @@ export async function findAccessibilityViolations(page: Page) {
  * @param pairs - Element selector paired with the custom property holding a gradient end colour.
  * @returns The pairs that fall short of 4.5 to 1 or whose element is missing.
  */
-export function findWeakContrast(page: Page, pairs: [string, string][]) {
-    return page.evaluate((list) => {
+export async function findWeakContrast(page: Page, pairs: [string, string][]) {
+    const colours = await page.evaluate((list) => {
         const rootStyle = getComputedStyle(document.documentElement);
-        const luminance = (colour: string) => {
-            const channels = colour.startsWith('#')
-                ? (colour.match(/[0-9a-f]{2}/gi) ?? []).map((hex) => parseInt(hex, 16) / 255)
-                : (colour.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map((value) => Number(value) / 255);
-            const [red, green, blue] = channels.map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
-            return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-        };
-        return list.filter(([selector, background]) => {
+        return list.map(([selector, background]) => {
             const element = document.querySelector(selector);
-            if (!element) return true;
-            const foreground = getComputedStyle(element).color;
-            const [dim, bright] = [luminance(foreground), luminance(rootStyle.getPropertyValue(background).trim())].sort((a, b) => a - b);
-            return !((bright + 0.05) / (dim + 0.05) >= 4.5);
+            const end = rootStyle.getPropertyValue(background).trim();
+            return element ? [getComputedStyle(element).color, end] : null;
         });
     }, pairs);
+    return pairs.filter((_, index) => {
+        const found = colours[index];
+        return !found || !(contrastRatio(found[0], found[1]) >= 4.5);
+    });
+}
+
+/**
+ * Makes saving to local storage fail from the next page load, as a browser with blocked site data does.
+ * @param page - The page under test.
+ */
+export async function blockStorage(page: Page) {
+    await page.addInitScript(() => {
+        /**
+         * Refuses to save.
+         * @throws {Error} Every time.
+         */
+        Storage.prototype.setItem = () => {
+            throw new Error('Storage is blocked');
+        };
+    });
+}
+
+/**
+ * Starts noting everything that goes wrong on a page: script errors, console errors, failed requests and bad
+ * responses.
+ * @param page - The page under test.
+ * @returns A list that grows while the page is used.
+ */
+export function collectProblems(page: Page) {
+    const problems: string[] = [];
+    page.on('pageerror', (error) => problems.push(error.message));
+    page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
+    page.on('requestfailed', (request) => problems.push(`failed: ${request.url()}`));
+    page.on('response', (response) => {
+        if (response.status() >= 400) problems.push(`${response.status()}: ${response.url()}`);
+    });
+    return problems;
 }

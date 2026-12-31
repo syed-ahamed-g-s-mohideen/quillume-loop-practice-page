@@ -1,9 +1,18 @@
 import { test } from '@fixtures/uiTest';
 import { TEST_TAG_REGRESSION, TEST_TAG_SMOKE } from '@utils/tags';
 
+const FIGURES = ['5,000', '45', '120', '189'];
+
 const VIEWS = [
     { progress: 0.25, degrees: 90, caption: 'A slim side.' },
     { progress: 0.75, degrees: 270, caption: 'All the way round.' },
+];
+
+const LAYERS = [
+    { progress: 0, spread: 0, caption: 'Built in layers.' },
+    { progress: 0.3, spread: 0.39, caption: 'Display and frame.' },
+    { progress: 0.6, spread: 0.78, caption: 'Board and battery.' },
+    { progress: 1, spread: 1, caption: 'Back glass.' },
 ];
 
 test.describe('Motion: scroll effects', () => {
@@ -13,9 +22,8 @@ test.describe('Motion: scroll effects', () => {
          */
         test(`Turns the phone ${degrees} degrees`, TEST_TAG_SMOKE, async ({ landingPage }) => {
             await landingPage.open();
-            await landingPage.scrollThrough('spin', progress);
-            await landingPage.verifyTurn(degrees);
-            await landingPage.verifyCaption('spin', caption);
+            await landingPage.configureScroll({ to: 'spin', progress });
+            await landingPage.checkPinnedSections({ spin: { turn: degrees, caption } });
         });
     }
 
@@ -24,27 +32,21 @@ test.describe('Motion: scroll effects', () => {
      */
     test('Turns the phone 180 degrees and back to 0', TEST_TAG_SMOKE, async ({ landingPage }) => {
         await landingPage.open();
-        await landingPage.scrollThrough('spin', 0.5);
-        await landingPage.verifyTurn(180);
-        await landingPage.verifyCaption('spin', 'The loop.');
-        await landingPage.scrollThrough('spin', 0);
-        await landingPage.verifyTurn(0);
-        await landingPage.verifyCaption('spin', 'A clear front.');
+        await landingPage.configureScroll({ to: 'spin', progress: 0.5 });
+        await landingPage.checkPinnedSections({ spin: { turn: 180, caption: 'The loop.' } });
+        await landingPage.configureScroll({ to: 'spin', progress: 0 });
+        await landingPage.checkPinnedSections({ spin: { turn: 0, caption: 'A clear front.' } });
     });
 
     /**
      * Test Description: Scrolls through the exploded view and verifies that the layers come apart.
      */
     test('Pulls the layers apart', TEST_TAG_REGRESSION, async ({ landingPage }) => {
-        // --- Step 1: Closed at the start ---
         await landingPage.open();
-        await landingPage.scrollThrough('inside', 0);
-        await landingPage.verifySpread(0);
-
-        // --- Step 2: Open at the end ---
-        await landingPage.scrollThrough('inside', 1);
-        await landingPage.verifySpread(1);
-        await landingPage.verifyCaption('inside', 'Back glass.');
+        for (const { progress, spread, caption } of LAYERS) {
+            await landingPage.configureScroll({ to: 'inside', progress });
+            await landingPage.checkPinnedSections({ inside: { spread, caption } });
+        }
     });
 
     /**
@@ -52,10 +54,11 @@ test.describe('Motion: scroll effects', () => {
      */
     test('Fades content in and out', TEST_TAG_REGRESSION, async ({ landingPage }) => {
         await landingPage.open();
-        await landingPage.scrollToHeading();
-        await landingPage.verifyHeadingShown(true);
-        await landingPage.scrollToTop();
-        await landingPage.verifyHeadingShown(false);
+        await landingPage.checkEffects({ isHeadingShown: false });
+        await landingPage.configureScroll({ to: 'heading' });
+        await landingPage.checkEffects({ isHeadingShown: true });
+        await landingPage.configureScroll({ to: 'top' });
+        await landingPage.checkEffects({ isHeadingShown: false });
     });
 
     /**
@@ -63,7 +66,7 @@ test.describe('Motion: scroll effects', () => {
      */
     test('Keeps content steady at the top edge', TEST_TAG_REGRESSION, async ({ landingPage }) => {
         await landingPage.open();
-        await landingPage.verifySteadyAtTopEdge(60);
+        await landingPage.checkSteadyAtTopEdge(60);
     });
 
     /**
@@ -71,7 +74,7 @@ test.describe('Motion: scroll effects', () => {
      */
     test('Counts to the new figures', TEST_TAG_REGRESSION, async ({ landingPage }) => {
         await landingPage.open();
-        await landingPage.verifyCountUp(['5,000', '45', '120', '189']);
+        await landingPage.checkCounters({ figures: FIGURES, isCountingUp: true });
     });
 
     /**
@@ -81,12 +84,12 @@ test.describe('Motion: scroll effects', () => {
         test.skip(isMobile, 'A touch screen has no pointer to follow');
 
         await landingPage.open();
-        await landingPage.movePointerAt(0.9);
-        await landingPage.verifyLean('right');
-        await landingPage.movePointerAt(0.1);
-        await landingPage.verifyLean('left');
-        await landingPage.leaveHero();
-        await landingPage.verifyNoLean();
+        await landingPage.configurePointer({ x: 0.9 });
+        await landingPage.checkPhones({ lean: 'right' });
+        await landingPage.configurePointer({ x: 0.1 });
+        await landingPage.checkPhones({ lean: 'left' });
+        await landingPage.configurePointer({ isOverHero: false });
+        await landingPage.checkPhones({ lean: 'none' });
     });
 
     /**
@@ -94,8 +97,8 @@ test.describe('Motion: scroll effects', () => {
      */
     test('Keeps the phones straight for touch', TEST_TAG_REGRESSION, async ({ landingPage }) => {
         await landingPage.open();
-        await landingPage.touchHeroAt(0.9);
-        await landingPage.verifyNoLean();
+        await landingPage.configurePointer({ x: 0.9, pointerType: 'touch' });
+        await landingPage.checkPhones({ lean: 'none' });
     });
 
     /**
@@ -105,35 +108,51 @@ test.describe('Motion: scroll effects', () => {
         test.skip(isMobile, 'A touch screen has no pointer to follow');
 
         await landingPage.open();
-        await landingPage.movePointerAt(0.9);
-        await landingPage.verifyLean('right');
-        await landingPage.leaveHero();
-        await landingPage.verifyNoLean();
+        await landingPage.configurePointer({ x: 0.9 });
+        await landingPage.checkPhones({ lean: 'right' });
+        await landingPage.configurePointer({ isOverHero: false });
+        await landingPage.checkPhones({ lean: 'none' });
 
-        await landingPage.pauseMotion();
-        await landingPage.movePointerAt(0.9);
-        await landingPage.verifyNoLean();
-        await landingPage.verifyCountersImmediate(['5,000', '45', '120', '189']);
+        await landingPage.configureMotion({ isPaused: true });
+        await landingPage.configurePointer({ x: 0.9 });
+        await landingPage.checkPhones({ lean: 'none' });
+        await landingPage.checkCounters({ figures: FIGURES, isCountingUp: false });
     });
 
     /**
-     * Test Description: Verifies that the progress bar is empty at the top and full at the bottom.
+     * Test Description: Verifies that the progress bar is empty at the top, half full half way and full at the bottom.
      */
     test('Fills the progress bar on the way down', TEST_TAG_REGRESSION, async ({ landingPage }) => {
         await landingPage.open();
-        await landingPage.verifyProgress(0);
-        await landingPage.scrollToBottom();
-        await landingPage.verifyProgress(1);
+        await landingPage.checkEffects({ progress: 0 });
+        await landingPage.configureScroll({ to: 'page', progress: 0.5 });
+        await landingPage.checkEffects({ progress: 0.5 });
+        await landingPage.configureScroll({ to: 'bottom' });
+        await landingPage.checkEffects({ progress: 1 });
     });
 
     /**
      * Test Description: Verifies that a visitor who asks for less motion gets still sections and sliders.
      */
     test('Leaves the page still for reduced motion', TEST_TAG_REGRESSION, async ({ landingPage, slider }) => {
-        await landingPage.openWithReducedMotion();
-        await landingPage.verifyNoEffects();
-        await landingPage.waitForASliderTurn();
-        await slider.verifySlide('Sample user A');
+        await landingPage.open({ motion: 'reduce' });
+        await landingPage.checkEffects({ pinnedCount: 0, revealCount: 0, isPinnedHintVisible: false });
+        await slider.checkSlider({ author: 'Sample user A', review: 1, movement: 'still' });
+    });
+
+    /**
+     * Test Description: Verifies that for less motion the phones do not follow the pointer, the figures are there from
+     * the start and the wheel is left alone.
+     */
+    test('Leaves the phones and figures still for reduced motion', TEST_TAG_REGRESSION, async ({ landingPage }) => {
+        await landingPage.open({ motion: 'reduce' });
+        await landingPage.configurePointer({ x: 0.9 });
+        await landingPage.checkPhones({ lean: 'none' });
+        await landingPage.checkCounters({ figures: FIGURES });
+        await landingPage.configureWheel({
+            from: { to: 'feature', index: 0 },
+            turns: [{ isPrevented: false, index: 0 }],
+        });
     });
 });
 
@@ -145,9 +164,10 @@ test.describe('Motion: tall window', () => {
      */
     test('Starts the turn at the front', TEST_TAG_REGRESSION, async ({ landingPage }) => {
         await landingPage.open();
-        await landingPage.verifyTurn(0);
-        await landingPage.verifyCaption('spin', 'A clear front.');
-        await landingPage.verifySpread(0);
+        await landingPage.checkPinnedSections({
+            spin: { turn: 0, caption: 'A clear front.' },
+            inside: { spread: 0, caption: 'Built in layers.' },
+        });
     });
 });
 
@@ -159,6 +179,6 @@ test.describe('Motion: screen held sideways', () => {
      */
     test('Pins nothing', TEST_TAG_REGRESSION, async ({ landingPage }) => {
         await landingPage.open();
-        await landingPage.verifyNothingPinned();
+        await landingPage.checkEffects({ pinnedCount: 0, isPinnedHintVisible: false });
     });
 });
