@@ -9,3 +9,4 @@ cypress/results/
 cypress/screenshots/
 *.tsbuildinfo
 .eslintcache
+planted-bugs/

@@ -17,6 +17,7 @@
     "pw:test": "playwright test",
     "pw:smoke": "playwright test --grep @smoke --project=chromium",
     "pw:report": "playwright show-report",
+    "test:planted-bugs": "node scripts/planted-bugs.js",
     "test": "npm run cy:run && npm run pw:test",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",

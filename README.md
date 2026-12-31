@@ -39,6 +39,23 @@ pick one. On a real project I would keep Playwright for these flows, and Cypress
 | Tests                                            | 65, 1 browser | 65 in 4 browsers, 10 skipped by browser |
 | Run time on one GitHub runner                    | 47 seconds    | 4.5 minutes                             |
 
+### Do the tests catch bugs?
+
+A green run and 100% coverage do not say so. `npm run test:planted-bugs` puts one bug at a time into the page, runs a
+suite and notes which test failed. The [Planted bugs](.github/workflows/planted-bugs.yml) workflow does it for all 20
+bugs in `scripts/planted-bugs.json` with both tools, and fails when a bug gets past both.
+
+| Measured on 31 December 2026        | Cypress  | Playwright (Chromium and Pixel 7) |
+| ----------------------------------- | -------- | --------------------------------- |
+| Bugs caught in the first run        | 16 of 20 | 18 of 20                          |
+| Bugs caught after closing the gap   | 16 of 20 | 19 of 20                          |
+
+- **Missed by both at first:** a skip link that stays hidden when the keyboard reaches it. The test only checked that
+  the link had the focus. Now it also checks that the link can be seen.
+- **Caught only by Cypress:** one swipe on a trackpad that skips several features. It takes wheel turns with a set time.
+- **Caught only by Playwright:** a menu that marks the next section too early, content that flickers at the top, the
+  hidden skip link, and features that no longer snap into place on a phone.
+
 ### Problems found in a review, and the tests added for them
 
 - **Page went dead without Bootstrap ([PR #3](https://github.com/syed-ahamed-g-s-mohideen/quillume-loop-practice-page/pull/3)):** when Bootstrap's CDN was blocked, `index.js` stopped before it set up the theme, colours, models or menu. Bootstrap is now bundled with the page, and the page works without it.
@@ -59,6 +76,7 @@ npm run pw:test            # Playwright: Chromium, Firefox, WebKit and a phone
 npm run cy:run             # Cypress, failed specs run once more
 npm run cy:smoke           # critical paths only
 npm run cy:coverage        # Cypress with 100% Istanbul code coverage gate
+npm run test:planted-bugs -- --tool cypress   # one planted bug at a time, about 20 minutes
 npm run lint
 npm run typecheck
 ```
@@ -68,6 +86,7 @@ Needs Node 22, 24 or 26 and later (Cypress 16 does not support Node 25). Bootstr
 
 ```text
 testData/                                   shared models, colours, and WCAG 2.2 AA accessibility rules
+scripts/planted-bugs.js                     plants bugs and notes which test catches each
 cypress/
   tests/<module>/<module>_<topic>_spec.js   what is tested, as steps
   support/pages/<name>Page/                 selectors and what a user can do

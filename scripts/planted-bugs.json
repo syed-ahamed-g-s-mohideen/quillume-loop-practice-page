@@ -1,0 +1,142 @@
+[
+    {
+        "id": "menu-stays-open",
+        "bug": "On a small screen the menu stays open after a link is chosen",
+        "file": "index.js",
+        "find": "if (menu.classList.contains('show')) bootstrap.Collapse.getOrCreateInstance(menu).hide();",
+        "replace": ""
+    },
+    {
+        "id": "wrong-link-marked",
+        "bug": "The menu marks the next section too early",
+        "file": "index.js",
+        "find": "top <= metrics.viewHeight / 3",
+        "replace": "top <= metrics.viewHeight"
+    },
+    {
+        "id": "theme-forgotten",
+        "bug": "The chosen theme is lost after a reload",
+        "file": "index.js",
+        "find": "localStorage.setItem('theme', root.dataset.theme);",
+        "replace": ""
+    },
+    {
+        "id": "colour-not-painted",
+        "bug": "A chosen colour changes its name but not the phone",
+        "file": "index.js",
+        "find": "root.dataset.colour = input.value;",
+        "replace": ""
+    },
+    {
+        "id": "old-price",
+        "bug": "Choosing another model leaves the old price",
+        "file": "index.js",
+        "find": "buyPanel.price.textContent = input.dataset.price;",
+        "replace": ""
+    },
+    {
+        "id": "wrong-column",
+        "bug": "The comparison marks the column next to the chosen model",
+        "file": "index.js",
+        "find": "column === chosen + 1",
+        "replace": "column === chosen"
+    },
+    {
+        "id": "old-message",
+        "bug": "The message under Buy stays when another model is chosen",
+        "file": "index.js",
+        "find": "buyPanel.message.textContent = '';",
+        "replace": ""
+    },
+    {
+        "id": "ring-for-mouse",
+        "bug": "A swatch clicked with the mouse gets the keyboard's focus ring",
+        "file": "index.js",
+        "find": "root.dataset.input = 'pointer';",
+        "replace": ""
+    },
+    {
+        "id": "pause-ignored",
+        "bug": "The reviews keep moving while motion is paused",
+        "file": "index.js",
+        "find": "reviewSlider?.pause();",
+        "replace": ""
+    },
+    {
+        "id": "half-turn",
+        "bug": "The phone turns half way round in place of once",
+        "file": "index.js",
+        "find": "${turn * 360}deg",
+        "replace": "${turn * 180}deg"
+    },
+    {
+        "id": "count-stops-short",
+        "bug": "A counter stops before its number",
+        "file": "index.js",
+        "find": "(now - start) / 1200, 1)",
+        "replace": "(now - start) / 1200, 0.9)"
+    },
+    {
+        "id": "progress-stops-short",
+        "bug": "The progress bar is not full at the end of the page",
+        "file": "index.js",
+        "find": "metrics.scrollY / (metrics.scrollHeight - metrics.viewHeight)",
+        "replace": "metrics.scrollY / metrics.scrollHeight"
+    },
+    {
+        "id": "flicker-at-the-top",
+        "bug": "Content that leaves at the top fades out and comes back",
+        "file": "index.js",
+        "find": "isIntersecting || boundingClientRect.bottom < window.innerHeight / 2",
+        "replace": "isIntersecting"
+    },
+    {
+        "id": "wheel-skips-features",
+        "bug": "One swipe on a trackpad skips several features",
+        "file": "index.js",
+        "find": "wheelBusyUntil = event.timeStamp + 700;",
+        "replace": ""
+    },
+    {
+        "id": "short-screen-pinned",
+        "bug": "A phone held sideways gets the effects that need a tall screen",
+        "file": "index.js",
+        "find": "window.innerHeight >= 560",
+        "replace": "window.innerHeight >= 300"
+    },
+    {
+        "id": "reduced-motion-ignored",
+        "bug": "Visitors who ask for less motion get all of it",
+        "file": "index.js",
+        "find": "window.matchMedia('(prefers-reduced-motion: reduce)').matches",
+        "replace": "false"
+    },
+    {
+        "id": "dead-without-bootstrap",
+        "bug": "The page's controls die when Bootstrap does not load",
+        "file": "index.js",
+        "find": "showTheme();\nbindChoice(",
+        "replace": "bootstrap.Tooltip.getInstance(root);\nshowTheme();\nbindChoice("
+    },
+    {
+        "id": "button-without-name",
+        "bug": "A slider button has no name for a screen reader",
+        "file": "index.html",
+        "find": " aria-label=\"Review 3\"",
+        "replace": ""
+    },
+    {
+        "id": "hidden-skip-link",
+        "bug": "The skip link stays hidden when the keyboard reaches it",
+        "file": "index.html",
+        "find": "visually-hidden-focusable skip-link",
+        "replace": "visually-hidden skip-link"
+    },
+    {
+        "id": "no-snap-on-a-phone",
+        "bug": "On a phone the features no longer snap into place",
+        "file": "css/style.css",
+        "find": "@media (pointer: coarse)",
+        "replace": "@media (pointer: none)"
+    }
+]

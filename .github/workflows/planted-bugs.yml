@@ -1,0 +1,58 @@
+name: Planted bugs
+
+on:
+  pull_request:
+    paths: [scripts/planted-bugs.*, .github/workflows/planted-bugs.yml, index.js, index.html, css/**, cypress/**, playwright/**]
+  schedule:
+    - cron: '0 4 * * 1' # Mondays, 04:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plant:
+    name: ${{ matrix.tool }}, part ${{ matrix.part }} of 4
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [cypress, playwright]
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: ${{ matrix.tool == 'playwright' && '0' || '' }}
+      - if: matrix.tool == 'playwright'
+        run: npx playwright install --with-deps chromium
+      - run: npm run test:planted-bugs -- --tool ${{ matrix.tool }} --part ${{ matrix.part }}/4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: planted-bugs-${{ matrix.tool }}-${{ matrix.part }}
+          path: planted-bugs/
+
+  report:
+    name: Every planted bug is caught
+    needs: plant
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          path: planted-bugs
+      - run: npm run test:planted-bugs -- --report
