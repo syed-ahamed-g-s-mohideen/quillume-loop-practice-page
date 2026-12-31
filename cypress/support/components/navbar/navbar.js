@@ -28,6 +28,23 @@ class Navbar {
     }
 
     /**
+     * Follows a link to a section and waits until the page has come to rest there.
+     * @param {string} label - Link text.
+     */
+    goToSectionAndArrive(label) {
+        cy.window().then((win) => win.addEventListener('scrollend', cy.stub().as('scrollEnd')));
+        this.goToSection(label);
+        cy.get('@scrollEnd').should('have.been.called');
+    }
+
+    /**
+     * Verifies that no link is marked, as at the top of the page.
+     */
+    verifyNoCurrentSection() {
+        cy.get(selectors.current).should('not.exist');
+    }
+
+    /**
      * Verifies that one link, and only that one, is marked as current.
      * @param {string} label - Link text.
      * @param {string} id - Id of the section it leads to.

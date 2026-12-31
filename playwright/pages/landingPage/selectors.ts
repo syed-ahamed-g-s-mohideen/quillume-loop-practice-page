@@ -20,6 +20,10 @@ const selectors = (page: Page) => ({
     },
     pinned: page.locator('.stunt.pinned'), // A section that stays on screen while the page scrolls
     reveal: page.locator('.reveal'), // Content that fades in
+    firstUpgrade: page
+        .locator('.reveal')
+        .filter({ has: page.locator('.count') })
+        .first(), // card of the first counter
     counters: page.locator('#whats-new .count'), // Figures that count up
     fadingHeading: page.locator('#specs h2'), // A heading that fades in and out
     features: page.locator('.feature'), // One feature, a screen to itself

@@ -36,8 +36,10 @@ const revealItems = reduceMotion ? [] : [...document.querySelectorAll('[data-rev
 let wheelBusyUntil = 0;
 let wheelCap = 0;
 let reviewSlider;
-// Section chosen by clicking a menu link, kept active at page end while still on screen.
+// Section chosen by clicking a menu link. It counts until the page has arrived at it and moves on, since on a tall
+// window the next section can be on screen as well.
 let chosenSection = null;
+let arrivedAt = null;
 // Decided on load and when the width changes, so a phone's address bar moving does not resize the page.
 let lastWidth = window.innerWidth;
 let room = hasRoom();
@@ -50,7 +52,6 @@ function measureScroll() {
     const viewHeight = window.innerHeight;
     const scrollY = window.scrollY;
     const scrollHeight = document.body.scrollHeight;
-    const chosenBox = chosenSection ? chosenSection.getBoundingClientRect() : null;
     return {
         viewHeight,
         scrollY,
@@ -59,7 +60,6 @@ function measureScroll() {
         spin: { height: spin.offsetHeight, top: spin.getBoundingClientRect().top },
         inside: { height: inside.offsetHeight, top: inside.getBoundingClientRect().top },
         sectionTops: sections.map((section) => section.getBoundingClientRect().top),
-        chosenOnScreen: Boolean(chosenBox && chosenBox.top < viewHeight && chosenBox.bottom > 0),
     };
 }
 
@@ -68,6 +68,7 @@ function measureScroll() {
  */
 function clearChosenSection() {
     chosenSection = null;
+    arrivedAt = null;
 }
 
 /**
@@ -75,13 +76,10 @@ function clearChosenSection() {
  * @param {object} metrics - Measurements from `measureScroll`.
  */
 function updateActiveLink(metrics) {
-    let current;
-    if (chosenSection && metrics.chosenOnScreen) {
-        current = chosenSection;
-    } else {
-        const activeIndex = metrics.sectionTops.findLastIndex((top) => top <= metrics.viewHeight / 3);
-        current = metrics.atEnd ? sections.at(-1) : sections[activeIndex];
-    }
+    if (arrivedAt !== null && Math.abs(metrics.scrollY - arrivedAt) > 2) clearChosenSection();
+
+    const onScreen = sections[metrics.sectionTops.findLastIndex((top) => top <= metrics.viewHeight / 3)];
+    const current = chosenSection ?? (metrics.atEnd ? sections.at(-1) : onScreen);
 
     navLinks.forEach((link) => {
         const isActive = link.getAttribute('href') === `#${current?.id}`;
@@ -217,6 +215,7 @@ function pickModel(model) {
  */
 function chooseModel(model) {
     const input = pickModel(model);
+    clearChosenSection();
     buyPanel.section.scrollIntoView();
     input.focus({ preventScroll: true });
 }
@@ -257,13 +256,14 @@ function prepareReveal(element) {
 }
 
 /**
- * Shows or hides revealed items as they cross the screen, and starts any counters inside them.
+ * Shows revealed items as they come on screen, and starts any counters inside them. They hide again only when they
+ * leave at the bottom. One that leaves at the top stays, since hiding it moves it down, back on screen.
  * @param {IntersectionObserverEntry[]} entries - Elements whose visibility changed.
  */
 function onReveal(entries) {
-    entries.forEach(({ target, isIntersecting }) => {
+    entries.forEach(({ target, isIntersecting, boundingClientRect }) => {
         if (isIntersecting) target.querySelectorAll('.count').forEach(countUp);
-        target.classList.toggle('shown', isIntersecting);
+        target.classList.toggle('shown', isIntersecting || boundingClientRect.bottom < window.innerHeight / 2);
     });
 }
 
@@ -336,23 +336,25 @@ function hasRoom() {
 }
 
 /**
- * Pins the two scroll effects where there is room for them and moves them on.
- * @param {object} metrics - Measurements from `measureScroll`.
+ * Pins the two scroll effects where there is room for them.
+ * @returns {boolean} Whether they are pinned.
  */
-function updateStunts(metrics) {
+function pinStunts() {
     const pinned = !reduceMotion && room;
     spin.classList.toggle('pinned', pinned);
     inside.classList.toggle('pinned', pinned);
-    updateSpin(pinned, metrics);
-    updateLayers(pinned, metrics);
+    return pinned;
 }
 
 /**
- * Brings everything that depends on the scroll position up to date, reading layout before writing styles.
+ * Brings everything that depends on the scroll position up to date, reading layout before writing styles. A pinned
+ * section is taller, so the sections are pinned before anything is measured.
  */
 function onScroll() {
+    const pinned = pinStunts();
     const metrics = measureScroll();
-    updateStunts(metrics);
+    updateSpin(pinned, metrics);
+    updateLayers(pinned, metrics);
     updateActiveLink(metrics);
     updateProgress(metrics);
 }
@@ -439,6 +441,7 @@ if (revealItems.length) {
 
 navLinks.forEach((link) => {
     link.addEventListener('click', () => {
+        clearChosenSection();
         chosenSection = document.querySelector(link.getAttribute('href'));
         closeMenu();
         updateActiveLink(measureScroll());
@@ -469,9 +472,13 @@ if (!reduceMotion) {
     hero.addEventListener('pointerleave', straightenPhones);
     window.addEventListener('wheel', stepFeatures, { passive: false });
 }
-window.addEventListener('wheel', clearChosenSection, { passive: true });
+// The visitor scrolls, so the page's position decides from here on
+['wheel', 'touchmove', 'keydown'].forEach((type) => window.addEventListener(type, clearChosenSection, { passive: true }));
 window.addEventListener('scroll', onScroll, { passive: true });
 window.addEventListener('resize', onResize);
+window.addEventListener('scrollend', () => {
+    if (chosenSection) arrivedAt = window.scrollY;
+});
 onScroll();
 // Start the slider last so a missing Bootstrap script cannot break the other controls.
 if (typeof bootstrap !== 'undefined') reviewSlider = startSlider('review-carousel', 4000);
