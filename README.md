@@ -30,7 +30,6 @@ pick one. On a real project I would keep Playwright for these flows, and Cypress
 | Only here because of the tool            | Cypress | Playwright | Notes                                                                               |
 | ---------------------------------------- | :-----: | :--------: | ----------------------------------------------------------------------------------- |
 | **JavaScript code coverage (100% gate)** |   Yes   |     No     | Istanbul instruments `index.js`, and `cy:coverage` fails below 100% on any metric   |
-| **Wheel turns with a set time stamp**    |   Yes   |     No     | Tests the wait between two turns to the millisecond                                 |
 | **Evidence of the first failed attempt** |   Yes   |     No     | `cypress/scripts/run.js` reruns failed specs once and uploads `cypress/attempts/`   |
 | **More than one browser, and a phone**   |   No    |    Yes     | Chromium, Firefox, WebKit and Pixel 7 (touch `scroll-snap` and skip-link behaviour) |
 
@@ -49,12 +48,12 @@ bugs in `scripts/planted-bugs.json` with both tools, and fails when a bug gets p
 | ----------------------------------- | -------- | --------------------------------- |
 | Bugs caught in the first run        | 16 of 20 | 18 of 20                          |
 | Bugs caught after closing the gap   | 16 of 20 | 19 of 20                          |
+| With the comprehensive page methods | 18 of 20 | 20 of 20                          |
 
 - **Missed by both at first:** a skip link that stays hidden when the keyboard reaches it. The test only checked that
   the link had the focus. Now it also checks that the link can be seen.
-- **Caught only by Cypress:** one swipe on a trackpad that skips several features. It takes wheel turns with a set time.
-- **Caught only by Playwright:** a menu that marks the next section too early, content that flickers at the top, the
-  hidden skip link, and features that no longer snap into place on a phone.
+- **Now caught only by Playwright:** content that flickers at the top, and features that no longer snap into place on
+  a phone.
 
 ### Problems found in a review, and the tests added for them
 
