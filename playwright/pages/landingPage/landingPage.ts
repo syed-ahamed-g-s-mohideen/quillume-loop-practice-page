@@ -147,7 +147,7 @@ export class LandingPage {
      * @param below - Pixels between the top of the window and the lower edge of the card.
      */
     async verifySteadyAtTopEdge(below: number) {
-        const card = this.selectors.reveal.filter({ has: this.selectors.counters.first() });
+        const card = this.selectors.firstUpgrade;
         await card.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
         await expect(card).toHaveClass(/\bshown\b/);
         await expect.poll(() => card.evaluate((element) => element.getAnimations().length)).toBe(0);
