@@ -25,7 +25,7 @@ test.describe('Navigation', () => {
     }
 
     /**
-     * Test Description: Verifies that the first Tab press reaches the skip link.
+     * Test Description: Verifies that the first Tab press reaches the skip link and shows it.
      */
     test('Offers a skip link to keyboard users', TEST_TAG_REGRESSION, async ({ landingPage, browserName }) => {
         test.skip(browserName === 'webkit', 'Safari moves focus to links only with a setting turned on');

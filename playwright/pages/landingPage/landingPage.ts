@@ -59,11 +59,13 @@ export class LandingPage {
     }
 
     /**
-     * Presses Tab and verifies that the skip link gets the focus.
+     * Presses Tab and verifies that the skip link gets the focus and can be seen.
      */
     async verifyTabReachesSkipLink() {
         await this.page.keyboard.press('Tab');
         await expect(this.selectors.skipLink).toBeFocused();
+        // Focus alone says nothing about the eye: this fails while the link is clipped away or under the header
+        await this.selectors.skipLink.click({ trial: true });
     }
 
     /**

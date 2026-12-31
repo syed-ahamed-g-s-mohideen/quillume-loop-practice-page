@@ -128,9 +128,9 @@
     {
         "id": "hidden-skip-link",
         "bug": "The skip link stays hidden when the keyboard reaches it",
-        "file": "css/style.css",
-        "find": ".skip-link:focus {",
-        "replace": ".skip-link:active {"
+        "file": "index.html",
+        "find": "visually-hidden-focusable skip-link",
+        "replace": "visually-hidden skip-link"
     },
     {
         "id": "no-snap-on-a-phone",

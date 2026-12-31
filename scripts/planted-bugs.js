@@ -2,7 +2,7 @@
  * Plants one bug at a time in the page, runs a suite and notes whether a test failed.
  *
  * node scripts/planted-bugs.js --tool cypress              every bug with Cypress
- * node scripts/planted-bugs.js --tool playwright --part 1/3  a third of them, to share the work between machines
+ * node scripts/planted-bugs.js --tool playwright --part 1/4  a quarter of them, to share the work between machines
  * node scripts/planted-bugs.js --bug half-turn --tool cypress  one bug
  * node scripts/planted-bugs.js --report                    one table from the saved results
  */

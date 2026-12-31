@@ -16,14 +16,14 @@ concurrency:
 
 jobs:
   plant:
-    name: ${{ matrix.tool }}, part ${{ matrix.part }} of 3
+    name: ${{ matrix.tool }}, part ${{ matrix.part }} of 4
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         tool: [cypress, playwright]
-        part: [1, 2, 3]
+        part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -35,7 +35,7 @@ jobs:
           CYPRESS_INSTALL_BINARY: ${{ matrix.tool == 'playwright' && '0' || '' }}
       - if: matrix.tool == 'playwright'
         run: npx playwright install --with-deps chromium
-      - run: npm run test:planted-bugs -- --tool ${{ matrix.tool }} --part ${{ matrix.part }}/3
+      - run: npm run test:planted-bugs -- --tool ${{ matrix.tool }} --part ${{ matrix.part }}/4
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: planted-bugs-${{ matrix.tool }}-${{ matrix.part }}
