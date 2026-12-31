@@ -1,6 +1,5 @@
 /**
- * @file Behaviour of the Quillume Loop practice page: menu highlighting, sliders, the colour and model pickers
- * and the scroll effects. Bootstrap's bundle is loaded before this file and provides `bootstrap`.
+ * @file  Menu, sliders, pickers and scroll effects. Needs Bootstrap's bundle for `bootstrap`.
  */
 'use strict';
 
@@ -30,23 +29,22 @@ const buyPanel = {
     message: document.getElementById('buy-message'),
 };
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-// Content that fades in as it is scrolled to. Nothing does for visitors who prefer less motion.
+// Content that fades in, none with less motion.
 const revealItems = reduceMotion ? [] : [...document.querySelectorAll('[data-reveal]')];
-// Until this time, wheel turns belong to the step to a feature that is already under way
+// Wheel turns are ignored until then
 let wheelBusyUntil = 0;
 let wheelCap = 0;
 let reviewSlider;
-// Section chosen by clicking a menu link. It counts until the page has arrived at it and moves on, since on a tall
-// window the next section can be on screen as well.
+// Clicked section, marked until the page moves past it
 let chosenSection = null;
 let arrivedAt = null;
-// Decided on load and when the width changes, so a phone's address bar moving does not resize the page.
+// Decided on load and width changes only
 let lastWidth = window.innerWidth;
 let room = hasRoom();
 
 /**
- * Measures all layout values needed for a scroll update in one read pass so writes do not force reflows.
- * @returns {object} Snapshot of window, stunt, section and document measurements.
+ * Reads all layout values before writing.
+ * @returns {object} Layout snapshot.
  */
 function measureScroll() {
     const viewHeight = window.innerHeight;
@@ -64,7 +62,7 @@ function measureScroll() {
 }
 
 /**
- * Forgets the last clicked menu section so scrolling controls the highlight again.
+ * Lets scrolling control the highlight again.
  */
 function clearChosenSection() {
     chosenSection = null;
@@ -100,7 +98,7 @@ function closeMenu() {
 }
 
 /**
- * Starts a slider. It turns by itself unless the visitor prefers less motion.
+ * Starts a slider.
  * @param {string} id - Id of the slider.
  * @param {number} interval - Milliseconds each slide stays.
  * @returns {object} The Bootstrap carousel.
@@ -125,14 +123,14 @@ function toggleMotion() {
 }
 
 /**
- * Tells the switch which theme is on. The page's head has already applied a saved one.
+ * Shows the current theme on the switch.
  */
 function showTheme() {
     themeToggle.setAttribute('aria-pressed', root.dataset.theme === 'light');
 }
 
 /**
- * Swaps between the dark and light themes and remembers the choice.
+ * Toggles and saves the theme.
  */
 function toggleTheme() {
     root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
@@ -140,12 +138,12 @@ function toggleTheme() {
     try {
         localStorage.setItem('theme', root.dataset.theme);
     } catch {
-        // Storage is blocked, so the choice lasts for this visit only.
+        // Without storage the choice lasts one visit.
     }
 }
 
 /**
- * Shows the checked choice of a radio group, now and each time it changes.
+ * Displays the checked radio's values.
  * @param {string} name - Name of the radio group.
  * @param {(input: HTMLInputElement) => void} show - Shows one choice on the page.
  */
@@ -168,8 +166,8 @@ function showColour(input) {
 }
 
 /**
- * Marks the chosen model on its card and in the comparison table.
- * @param {string} model - Value of the chosen model's radio button.
+ * Marks the chosen model.
+ * @param {string} model - Model value.
  */
 function markModel(model) {
     const chosen = modelCards.findIndex((card) => card.dataset.model === model);
@@ -210,7 +208,7 @@ function pickModel(model) {
 }
 
 /**
- * Picks a model from its card and takes the visitor to the buy panel.
+ * Picks a model and goes to the buy panel.
  * @param {string} model - Value of the model's radio button.
  */
 function chooseModel(model) {
@@ -222,7 +220,7 @@ function chooseModel(model) {
 
 /**
  * Counts an element's number from its old figure to the new one.
- * @param {HTMLElement} element - Holds the figures in `data-from` and `data-to`.
+ * @param {HTMLElement} element - Holds `data-from` and `data-to`.
  */
 function countUp(element) {
     const from = Number(element.dataset.from);
@@ -246,7 +244,7 @@ function countUp(element) {
 }
 
 /**
- * Hides an element until it is scrolled to. Neighbours appear one after another.
+ * Hides an element until scrolled to.
  * @param {HTMLElement} element - Content to fade in.
  */
 function prepareReveal(element) {
@@ -256,8 +254,7 @@ function prepareReveal(element) {
 }
 
 /**
- * Shows revealed items as they come on screen, and starts any counters inside them. They hide again only when they
- * leave at the bottom. One that leaves at the top stays, since hiding it moves it down, back on screen.
+ * Reveals items on screen and starts their counters.
  * @param {IntersectionObserverEntry[]} entries - Elements whose visibility changed.
  */
 function onReveal(entries) {
@@ -268,19 +265,19 @@ function onReveal(entries) {
 }
 
 /**
- * Fills the progress bar to match how far down the page the visitor is.
+ * Fills the progress bar.
  * @param {object} metrics - Measurements from `measureScroll`.
  */
 function updateProgress(metrics) {
-    // The features fill a screen each, so the page is always taller than the window
+    // Full-screen features make the page taller than the window
     progressBar.style.setProperty('--progress', metrics.scrollY / (metrics.scrollHeight - metrics.viewHeight));
 }
 
 /**
- * Finds how far through a pinned section the page is from its measured height and top.
- * @param {{height: number, top: number}} section - Measured height and distance from the top of the window.
+ * Progress through a pinned section.
+ * @param {{height: number, top: number}} section - Measured height and top.
  * @param {number} viewHeight - Current window height.
- * @returns {number} From 0 at its start to 1 at its end.
+ * @returns {number} 0 to 1.
  */
 function stuntProgress(section, viewHeight) {
     const distance = section.height - viewHeight;
@@ -289,10 +286,10 @@ function stuntProgress(section, viewHeight) {
 }
 
 /**
- * Shows the caption that belongs to the current point of a section.
+ * Shows the current caption.
  * @param {HTMLElement} section - Section with a list of captions.
  * @param {number} progress - From 0 to 1.
- * @param {(value: number) => number} [round] - How a point between two captions is settled.
+ * @param {(value: number) => number} [round] - Rounding between captions.
  */
 function showCaption(section, progress, round = Math.floor) {
     const captions = section.querySelectorAll('.captions li');
@@ -302,7 +299,7 @@ function showCaption(section, progress, round = Math.floor) {
 
 /**
  * Turns the phone once as its section is scrolled through.
- * @param {boolean} pinned - Whether the section stays on screen.
+ * @param {boolean} pinned - Whether it is pinned.
  * @param {object} metrics - Measurements from `measureScroll`.
  */
 function updateSpin(pinned, metrics) {
@@ -310,15 +307,15 @@ function updateSpin(pinned, metrics) {
     const wave = Math.sin(turn * Math.PI * 2);
     spinPhone.style.setProperty('--turn', pinned ? `${turn * 360}deg` : '-30deg');
     spinPhone.style.setProperty('--lean', `${wave * 10}deg`);
-    // Close to 1 only when the phone is almost exactly side-on
+    // Near 1 only when almost side-on
     spinPhone.style.setProperty('--edge', (Math.abs(wave) ** 12).toFixed(3));
-    // Rounding centres each caption on its view: front, side, back, side
+    // Each caption centres on its view
     showCaption(spin, turn, Math.round);
 }
 
 /**
- * Pulls the phone's layers apart as its section is scrolled through.
- * @param {boolean} pinned - Whether the section stays on screen.
+ * Separates the phone's layers on scroll.
+ * @param {boolean} pinned - Whether it is pinned.
  * @param {object} metrics - Measurements from `measureScroll`.
  */
 function updateLayers(pinned, metrics) {
@@ -328,7 +325,7 @@ function updateLayers(pinned, metrics) {
 }
 
 /**
- * Tells whether there is height for the effects that fill the screen. A phone held sideways has not.
+ * Whether the screen is tall enough for effects.
  * @returns {boolean} True on tall enough screens.
  */
 function hasRoom() {
@@ -347,8 +344,7 @@ function pinStunts() {
 }
 
 /**
- * Brings everything that depends on the scroll position up to date, reading layout before writing styles. A pinned
- * section is taller, so the sections are pinned before anything is measured.
+ * Updates everything that depends on scroll.
  */
 function onScroll() {
     const pinned = pinStunts();
@@ -360,7 +356,7 @@ function onScroll() {
 }
 
 /**
- * Recomputes whether the scroll effects fit only when the width changes, ignoring mobile address bar resizes.
+ * Refits effects on width changes only.
  */
 function onResize() {
     if (window.innerWidth !== lastWidth) {
@@ -371,13 +367,13 @@ function onResize() {
 }
 
 /**
- * Makes one turn of the mouse wheel move one feature, so each gets the whole screen.
+ * Makes one wheel turn move one feature.
  * @param {WheelEvent} event - The turn of the wheel.
  */
 function stepFeatures(event) {
-    // Sideways turns, zooming and paused motion leave scrolling to the browser
+    // Left to the browser
     if (event.ctrlKey || !event.deltaY || root.classList.contains('paused')) return;
-    // A trackpad goes on sending events after a swipe; cap the wait so steady scrolling moves on
+    // Capped, as trackpads keep sending events
     if (event.timeStamp < wheelBusyUntil) {
         event.preventDefault();
         wheelBusyUntil = Math.min(Math.max(wheelBusyUntil, event.timeStamp + 200), wheelCap);
@@ -387,7 +383,7 @@ function stepFeatures(event) {
     const next = down
         ? features.find((feature) => feature.getBoundingClientRect().top > 1)
         : features.findLast((feature) => feature.getBoundingClientRect().top < -1);
-    // Elsewhere on the page, and past the first and last feature, the page scrolls as usual
+    // Elsewhere the page scrolls as usual
     if (!next || !room || next.offsetHeight > window.innerHeight + 1) return;
     if (Math.abs(next.getBoundingClientRect().top) > window.innerHeight + 1) return;
     event.preventDefault();
@@ -416,8 +412,8 @@ function straightenPhones() {
 }
 
 /**
- * Builds one of the thin layers that give the spinning phone its depth.
- * @param {number} depth - Position between the two faces, 0 being the middle.
+ * Builds one layer of the phone's depth.
+ * @param {number} depth - Depth, 0 at the middle.
  * @returns {HTMLDivElement} The layer.
  */
 function createSlice(depth) {
@@ -453,14 +449,14 @@ document.querySelector('.navbar-brand').addEventListener('click', () => {
 });
 motionToggle.addEventListener('click', toggleMotion);
 themeToggle.addEventListener('click', toggleTheme);
-// The swatches draw a focus ring for the keyboard only, so the page notes which of the two is in use
+// Notes keyboard or mouse for the focus ring
 document.addEventListener('pointerdown', () => {
     root.dataset.input = 'pointer';
 });
 document.addEventListener('keydown', () => {
     delete root.dataset.input;
 });
-// A click anywhere on a card picks its model; its button also goes on to the buy panel
+// A card click picks its model
 modelCards.forEach((card) => {
     card.addEventListener('click', (event) => (event.target.closest('button') ? chooseModel(card.dataset.model) : pickModel(card.dataset.model)));
 });
@@ -472,7 +468,7 @@ if (!reduceMotion) {
     hero.addEventListener('pointerleave', straightenPhones);
     window.addEventListener('wheel', stepFeatures, { passive: false });
 }
-// The visitor scrolls, so the page's position decides from here on
+// Scrolling takes over
 ['wheel', 'touchmove', 'keydown'].forEach((type) => window.addEventListener(type, clearChosenSection, { passive: true }));
 window.addEventListener('scroll', onScroll, { passive: true });
 window.addEventListener('resize', onResize);
@@ -480,5 +476,5 @@ window.addEventListener('scrollend', () => {
     if (chosenSection) arrivedAt = window.scrollY;
 });
 onScroll();
-// Start the slider last so a missing Bootstrap script cannot break the other controls.
+// Last, so missing Bootstrap breaks nothing else.
 if (typeof bootstrap !== 'undefined') reviewSlider = startSlider('review-carousel', 4000);

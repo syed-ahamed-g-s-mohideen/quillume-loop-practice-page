@@ -6,32 +6,35 @@ const WIDTHS = [320, 768, 992, 1280];
 
 test.describe('Layout', () => {
     /**
-     * Test Description: Verifies that the page loads without script errors or failed requests.
+     * Test Description: The page loads without errors.
      */
     test('Loads cleanly', TEST_TAG_SMOKE, async ({ landingPage }) => {
-        await landingPage.verifyLoadsCleanly();
+        await landingPage.checkCleanLoad();
     });
 
     /**
-     * Test Description: Verifies that controls still work when Bootstrap's script does not load.
+     * Test Description: Controls work without Bootstrap.
      */
     test('Keeps controls working without Bootstrap', TEST_TAG_REGRESSION, async ({ landingPage, navbar, storePage }) => {
-        await landingPage.blockBootstrap();
-        await landingPage.open();
-        await navbar.switchTheme();
-        await navbar.verifyTheme('light');
-        await storePage.chooseInPanel('pro');
-        await storePage.verifyChosen(models[2]);
+        const pro = models[2];
+
+        await landingPage.open({ isBootstrapBlocked: true });
+        await navbar.configureTheme({ theme: 'light' });
+        await navbar.checkNavbar({ theme: 'light' });
+        await landingPage.configureMotion({ isPaused: true });
+        await landingPage.configureMotion({ isPaused: false });
+        await storePage.configurePhone({ model: pro.id });
+        await storePage.checkSelection({ model: pro });
+        await storePage.checkBuyPanel({ model: pro });
     });
 
     for (const width of WIDTHS) {
         /**
-         * Test Description: Verifies that the page cannot be scrolled sideways at this width.
+         * Test Description: The page never scrolls sideways.
          */
         test(`Fits a ${width}px screen`, TEST_TAG_REGRESSION, async ({ landingPage }) => {
-            await landingPage.setWidth(width);
-            await landingPage.open();
-            await landingPage.verifyNoSidewaysScroll();
+            await landingPage.open({ viewport: { width, height: 800 } });
+            await landingPage.checkLayout({ hasSidewaysScroll: false });
         });
     }
 });
@@ -40,20 +43,18 @@ test.describe('Layout: height-only resize', () => {
     test.use({ viewport: { width: 375, height: 553 } });
 
     /**
-     * Test Description: Verifies that crossing 560px height at the same width does not toggle pinned sections or jump page height.
+     * Test Description: Only a width change recomputes pinning.
      */
     test('Keeps the layout steady when the height crosses 560px', TEST_TAG_REGRESSION, async ({ landingPage }) => {
         await landingPage.open();
-        await landingPage.verifyPinnedCount(0);
-        await landingPage.scrollToHeading();
-        const beforeHeight = await landingPage.readScrollHeight();
+        await landingPage.checkEffects({ pinnedCount: 0 });
+        await landingPage.configureScroll({ to: 'heading' });
 
-        await landingPage.setViewport(375, 630);
-        await landingPage.verifyPinnedCount(0);
-        await landingPage.verifyScrollHeightNear(beforeHeight);
-        await landingPage.verifyHeadingInViewport();
+        await landingPage.configureViewport({ height: 630, isScrollHeightKept: true });
+        await landingPage.checkEffects({ pinnedCount: 0 });
+        await landingPage.checkLayout({ isHeadingInViewport: true });
 
-        await landingPage.setViewport(812, 630);
-        await landingPage.verifyPinnedCount(2);
+        await landingPage.configureViewport({ width: 812 });
+        await landingPage.checkEffects({ pinnedCount: 2 });
     });
 });

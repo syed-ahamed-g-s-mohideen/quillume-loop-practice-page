@@ -1,0 +1,10 @@
+[
+    { "label": "Features", "id": "features" },
+    { "label": "What's new", "id": "whats-new" },
+    { "label": "Colours", "id": "colours" },
+    { "label": "Models", "id": "models" },
+    { "label": "Specs", "id": "specs" },
+    { "label": "Compare", "id": "compare" },
+    { "label": "Reviews", "id": "reviews" },
+    { "label": "Buy", "id": "pricing" }
+]

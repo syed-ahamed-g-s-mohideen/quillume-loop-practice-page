@@ -9,23 +9,70 @@ import unusedImports from 'eslint-plugin-unused-imports';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-/** Hooks and tests, which need a comment as much as a method does. */
+/**
+ * Hooks and tests need comments too.
+ */
 const TEST_BLOCKS = 'ExpressionStatement > CallExpression[callee.name=/^(it|before|beforeEach|after|afterEach)$/]';
+
+/**
+ * The same for Playwright, whose hooks hang off `test`.
+ */
+const PLAYWRIGHT_BLOCKS = [
+    'ExpressionStatement > CallExpression[callee.name="test"]',
+    'ExpressionStatement > CallExpression' +
+        '[callee.object.name="test"][callee.property.name=/^(before|after)(Each|All)$/]',
+];
+
+/**
+ * Requires a comment on functions and classes.
+ * @param {string[]} [contexts] - Other code that needs one too.
+ * @returns {Array} The rule setting.
+ */
+const requireJsdoc = (contexts = []) => [
+    'error',
+    {
+        require: {
+            ArrowFunctionExpression: true,
+            ClassDeclaration: true,
+            ClassExpression: true,
+            FunctionDeclaration: true,
+            FunctionExpression: true,
+            MethodDefinition: true,
+        },
+        checkConstructors: true,
+        exemptEmptyConstructors: false,
+        contexts,
+    },
+];
+
+/**
+ * What a comment must cover.
+ */
+const JSDOC_RULES = {
+    'jsdoc/require-jsdoc': requireJsdoc(),
+    'jsdoc/require-description': 'error',
+    'jsdoc/require-param': ['error', { checkConstructors: true, checkDestructured: true }],
+    'jsdoc/require-param-description': 'error',
+    'jsdoc/require-returns': 'error',
+    'jsdoc/require-returns-description': 'error',
+    'jsdoc/check-param-names': ['error', { checkDestructured: true }],
+    'jsdoc/multiline-blocks': ['error', { noSingleLineBlocks: true, singleLineTags: [] }],
+};
 
 export default defineConfig(
     { ignores: ['coverage', '.nyc_output', 'playwright-report', 'test-results', 'vendor', 'cypress/{attempts,downloads,results,screenshots}/'] },
     js.configs.recommended,
     { languageOptions: { globals: globals.node } },
     {
-        // The page's own script runs in the browser as a plain script, after Bootstrap.
+        // A plain browser script, loaded after Bootstrap.
         files: ['index.js'],
-        extends: [jsdoc.configs['flat/recommended-error']],
         languageOptions: { sourceType: 'script', globals: { ...globals.browser, bootstrap: 'readonly' } },
     },
     {
         files: ['cypress/{support,tests}/**/*.js'],
-        extends: [cypress.configs.recommended, jsdoc.configs['flat/recommended-error']],
+        extends: [cypress.configs.recommended],
     },
+    { files: ['**/*.js'], extends: [jsdoc.configs['flat/recommended-error']], rules: JSDOC_RULES },
     {
         files: ['**/*.js'],
         plugins: {
@@ -45,10 +92,10 @@ export default defineConfig(
         },
     },
     {
-        // A spec reads as steps. Browser commands belong to page objects and components.
+        // Browser commands belong to page objects.
         files: ['cypress/tests/**/*.js'],
         rules: {
-            'jsdoc/require-jsdoc': ['error', { contexts: [TEST_BLOCKS] }],
+            'jsdoc/require-jsdoc': requireJsdoc([TEST_BLOCKS]),
             'no-restricted-globals': ['error', { name: 'cy', message: 'Call a page object or component instead.' }],
         },
     },
@@ -57,7 +104,7 @@ export default defineConfig(
         extends: [tseslint.configs.recommendedTypeChecked, jsdoc.configs['flat/recommended-typescript-error']],
         languageOptions: { parserOptions: { projectService: true } },
         rules: {
-            'jsdoc/require-jsdoc': ['error', { require: { MethodDefinition: true, ClassDeclaration: true } }],
+            ...JSDOC_RULES,
             // The types say what a function returns.
             'jsdoc/require-returns-type': 'off',
         },
@@ -66,9 +113,10 @@ export default defineConfig(
         files: ['playwright/tests/**/*.ts'],
         extends: [playwright.configs['flat/recommended']],
         rules: {
-            // Page objects hold the checks, in methods named "verify...".
-            'playwright/expect-expect': ['error', { assertFunctionPatterns: ['^verify'] }],
-            // A skip with a condition and a reason says which browser the check does not apply to.
+            'jsdoc/require-jsdoc': requireJsdoc(PLAYWRIGHT_BLOCKS),
+            // Checks live in "check..." methods.
+            'playwright/expect-expect': ['error', { assertFunctionPatterns: ['^check[A-Z]'] }],
+            // A skip with a reason is allowed.
             'playwright/no-skipped-test': ['warn', { allowConditional: true }],
         },
     },

@@ -1,5 +1,20 @@
 import { expect, type Page } from '@playwright/test';
+import { requireOneOf } from '@utils/actions';
 import selectors from './selectors';
+
+const DIRECTIONS = ['next', 'previous'] as const;
+const MOVEMENTS = ['moves', 'still'] as const;
+
+/**
+ * What the slider should show.
+ */
+export type SliderExpected = {
+    author?: string;
+    rating?: string;
+    review?: number;
+    count?: number;
+    movement?: (typeof MOVEMENTS)[number];
+};
 
 /**
  * The auto-playing slider of sample reviews.
@@ -8,6 +23,7 @@ export class Slider {
     private readonly selectors: ReturnType<typeof selectors>;
 
     /**
+     * Keeps the page and finds the parts of the slider.
      * @param page - The page under test.
      */
     constructor(private readonly page: Page) {
@@ -15,48 +31,67 @@ export class Slider {
     }
 
     /**
-     * Moves the slider forwards.
+     * Moves the slider with an arrow or a dot.
+     * @param config - Arrow or dot.
+     * @param config.direction - The arrow to click.
+     * @param config.review - The dot to click, from 1.
+     * @throws {Error} On two controls or an unknown direction.
+     * @example
+     * await slider.configureSlide({ review: 3 });
      */
-    async nextSlide() {
-        await this.selectors.root.locator('.carousel-control-next').click();
+    async configureSlide({ direction, review }: { direction?: (typeof DIRECTIONS)[number]; review?: number } = {}) {
+        requireOneOf('direction', direction, DIRECTIONS);
+        if (direction !== undefined && review !== undefined) throw new Error('Give a direction or a review, not both.');
+        if (direction !== undefined) await this.selectors[direction].click();
+        if (review !== undefined) await this.selectors.indicator(review).click();
     }
 
     /**
-     * Moves the slider back.
+     * Checks the slider's content and movement.
+     * @param expected - Expected state.
+     * @param expected.author - Author text shown.
+     * @param expected.rating - Stars in words.
+     * @param expected.review - Marked dot, from 1.
+     * @param expected.count - Number of reviews.
+     * @param expected.movement - Whether it moves unaided.
+     * @throws {Error} When the movement is unknown.
      */
-    async previousSlide() {
-        await this.selectors.root.locator('.carousel-control-prev').click();
+    async checkSlider({ author, rating, review, count, movement }: SliderExpected = {}) {
+        requireOneOf('movement', movement, MOVEMENTS);
+        // Long enough for the slider to move on by itself.
+        if (author !== undefined) await expect(this.selectors.current).toContainText(author, { timeout: 10_000 });
+        if (rating !== undefined) await expect(this.selectors.rating).toHaveText(rating);
+        if (review !== undefined) {
+            await expect(this.selectors.currentIndicator).toHaveCount(1);
+            await expect(this.selectors.currentIndicator).toHaveAttribute('aria-label', `Review ${review}`);
+        }
+        if (count !== undefined) {
+            await expect(this.selectors.slides).toHaveCount(count);
+            await expect(this.selectors.indicators).toHaveCount(count);
+        }
+        switch (movement) {
+            case 'moves':
+                await this.#checkMovesOn();
+                break;
+            case 'still':
+                await this.#checkStaysStill();
+                break;
+        }
     }
 
     /**
-     * Jumps to a slide with its indicator.
-     * @param label - Label of the indicator, such as "Review 3".
+     * Checks the slide changes by itself.
      */
-    async showSlide(label: string) {
-        await this.selectors.root.getByRole('button', { name: label }).click();
-    }
-
-    /**
-     * Verifies what the slider shows. Waits long enough for it to move on by itself.
-     * @param text - Text the current slide must hold.
-     */
-    async verifySlide(text: string) {
-        await expect(this.selectors.current).toContainText(text, { timeout: 10_000 });
-    }
-
-    /**
-     * Verifies that the slider leaves the slide it is on without being touched.
-     */
-    async verifyMovesOn() {
+    async #checkMovesOn() {
         const shown = await this.selectors.current.innerText();
         await expect(this.selectors.current).not.toHaveText(shown, { timeout: 10_000 });
     }
 
     /**
-     * Verifies that the slider does not move for longer than it needs to.
+     * Checks the slide stays.
      */
-    async verifyStaysStill() {
-        // Only time can show that nothing moved. A slide already on its way gets a second to arrive.
+    async #checkStaysStill() {
+        // Only time shows that nothing moved.
         await this.page.waitForTimeout(1000);
         const before = await this.selectors.current.innerText();
         await this.page.waitForTimeout(4500);

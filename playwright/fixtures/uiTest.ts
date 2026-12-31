@@ -12,15 +12,39 @@ type Pages = {
 };
 
 export const test = base.extend<Pages>({
+    /**
+     * Gives a test the landing page.
+     * @param fixtures - What Playwright already set up.
+     * @param fixtures.page - The page under test.
+     * @param use - Runs the test.
+     */
     landingPage: async ({ page }, use) => {
         await use(new LandingPage(page));
     },
+    /**
+     * Gives a test the store.
+     * @param fixtures - What Playwright already set up.
+     * @param fixtures.page - The page under test.
+     * @param use - Runs the test with the StorePage.
+     */
     storePage: async ({ page }, use) => {
         await use(new StorePage(page));
     },
+    /**
+     * Gives a test the top bar.
+     * @param fixtures - What Playwright already set up.
+     * @param fixtures.page - The page under test.
+     * @param use - Runs the test with the Navbar.
+     */
     navbar: async ({ page }, use) => {
         await use(new Navbar(page));
     },
+    /**
+     * Gives a test the review slider.
+     * @param fixtures - What Playwright already set up.
+     * @param fixtures.page - The page under test.
+     * @param use - Runs the test with the Slider.
+     */
     slider: async ({ page }, use) => {
         await use(new Slider(page));
     },

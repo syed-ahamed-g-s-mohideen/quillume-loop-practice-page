@@ -10,109 +10,137 @@ describe('Motion: features', () => {
     });
 
     /**
-     * Test Description: Turns the wheel and verifies that each turn moves one feature.
+     * Test Description: Each turn moves one feature.
      */
     it('Moves one feature for each turn of the wheel', TEST_TAG_SMOKE, () => {
-        // --- Step 1: The first turn brings the first feature to the top ---
-        landingPage.scrollToFeature(0, 400);
-        landingPage.turnWheel();
-        landingPage.verifyFeatureAt(0);
-
-        // --- Step 2: Down one at a time ---
-        landingPage.restWheel();
-        landingPage.turnWheel();
-        landingPage.verifyFeatureAt(1);
-        landingPage.restWheel();
-        landingPage.turnWheel();
-        landingPage.verifyFeatureAt(2);
-
-        // --- Step 3: And back up ---
-        landingPage.restWheel();
-        landingPage.turnWheel({ deltaY: -100 });
-        landingPage.verifyFeatureAt(1);
+        // --- Down, then back up ---
+        landingPage.configureWheel({
+            from: { to: 'feature', index: 0, offset: 400 },
+            turns: [
+                { isPrevented: true, index: 0 },
+                { isRested: true, isPrevented: true, index: 1 },
+                { isRested: true, isPrevented: true, index: 2 },
+                { isRested: true, deltaY: -100, isPrevented: true, index: 1 },
+            ],
+        });
     });
 
     /**
-     * Test Description: Sends spaced turns within 200ms, as a trackpad burst does, and verifies that they advance only one feature.
+     * Test Description: A burst of turns moves one feature.
      */
     it('Counts a burst of turns once', TEST_TAG_REGRESSION, () => {
-        landingPage.scrollToFeature(0);
-        landingPage.turnWheel({ at: 1000 }, true);
-        landingPage.verifyFeatureAt(1);
-
-        // The page has arrived, so a turn that counted would move it on
-        landingPage.turnWheel({ at: 1100 }, true);
-        landingPage.turnWheel({ at: 1190 }, true);
-        landingPage.restWheel();
-        landingPage.verifyFeatureAt(1);
+        // A second counted turn would move on
+        landingPage.configureWheel({
+            from: { to: 'feature', index: 0 },
+            turns: [
+                { at: 1000, isPrevented: true, index: 1 },
+                { at: 1100, isPrevented: true },
+                { at: 1190, isPrevented: true },
+            ],
+            // Only once the page rests would a counted turn show
+            isRestedAfter: true,
+        });
+        landingPage.checkLayout({ feature: { index: 1 } });
     });
 
     /**
-     * Test Description: Sends steady turns past the 1000ms cap and verifies scrolling advances to and past the last feature.
+     * Test Description: Steady turns get past the last feature.
      */
     it('Lets steady scrolling advance past the features', TEST_TAG_REGRESSION, () => {
-        landingPage.scrollToFeature(0);
-        [1000, 1150, 1300, 1450, 1600, 1750, 1900].forEach((at) => landingPage.turnWheel({ at }, true));
-        landingPage.verifyFeatureAt(1);
-        landingPage.turnWheel({ at: 2050 }, true);
-        landingPage.verifyFeatureAt(2);
-        landingPage.turnWheel({ at: 3100 }, false);
+        const steady = [1000, 1150, 1300, 1450, 1600, 1750].map((at) => ({ at, isPrevented: true }));
+        landingPage.configureWheel({
+            from: { to: 'feature', index: 0 },
+            turns: [
+                ...steady,
+                { at: 1900, isPrevented: true, index: 1 },
+                { at: 2050, isPrevented: true, index: 2 },
+                { at: 3100, isPrevented: false },
+            ],
+        });
+        landingPage.checkLayout({ feature: { index: 2 } });
     });
 
     /**
-     * Test Description: Verifies that pausing motion stops wheel hijacking over the features.
+     * Test Description: Paused motion frees the wheel.
      */
     it('Leaves the wheel alone while motion is paused', TEST_TAG_REGRESSION, () => {
-        landingPage.pauseMotion();
-        landingPage.scrollToFeature(0, 200);
-        landingPage.turnWheel({}, false);
-        landingPage.verifyFeatureAt(0, 200);
+        landingPage.configureMotion({ isPaused: true });
+        landingPage.configureWheel({
+            from: { to: 'feature', index: 0, offset: 200 },
+            turns: [{ isPrevented: false }],
+        });
+        landingPage.checkLayout({ feature: { index: 0, offset: 200 } });
     });
 
     /**
-     * Test Description: Verifies that the wheel is left alone past the features, while zooming and for sideways turns.
+     * Test Description: Playing again restores the steps.
+     */
+    it('Steps again once motion plays again', TEST_TAG_REGRESSION, () => {
+        landingPage.configureMotion({ isPaused: true });
+        landingPage.configureMotion({ isPaused: false });
+        landingPage.configureWheel({ from: { to: 'feature', index: 0 }, turns: [{ isPrevented: true }] });
+        landingPage.checkLayout({ feature: { index: 1 } });
+    });
+
+    /**
+     * Test Description: Turning up reaches the feature above.
+     */
+    it('Goes back to the top of a feature scrolled past', TEST_TAG_REGRESSION, () => {
+        landingPage.configureWheel({
+            from: { to: 'feature', index: 1, offset: -100 },
+            turns: [{ deltaY: -100, isPrevented: true }],
+        });
+        landingPage.checkLayout({ feature: { index: 1 } });
+    });
+
+    /**
+     * Test Description: Some turns are left to the browser.
      */
     it('Leaves other turns of the wheel alone', TEST_TAG_REGRESSION, () => {
-        // --- Step 1: Zooming and sideways turns ---
-        landingPage.scrollToFeature(0);
-        landingPage.turnWheel({ ctrlKey: true }, false);
-        landingPage.turnWheel({ deltaY: 0 }, false);
-        landingPage.verifyFeatureAt(0);
+        // --- Step 1: Turns the page leaves alone ---
+        landingPage.configureWheel({
+            from: { to: 'feature', index: 0 },
+            turns: [
+                { ctrlKey: true, isPrevented: false },
+                { deltaY: 0, isPrevented: false, index: 0 },
+                { deltaY: -100, isPrevented: false, index: 0 },
+            ],
+        });
 
-        // --- Step 2: Upwards from the first feature ---
-        landingPage.turnWheel({ deltaY: -100 }, false);
-        landingPage.verifyFeatureAt(0);
+        // --- Step 2: Downwards from the last one ---
+        landingPage.configureWheel({
+            from: { to: 'feature', index: 2 },
+            turns: [{ isPrevented: false, index: 2 }],
+        });
 
-        // --- Step 3: Downwards from the last one ---
-        landingPage.scrollToFeature(2);
-        landingPage.turnWheel({}, false);
-        landingPage.verifyFeatureAt(2);
-
-        // --- Step 4: Far from the features ---
-        landingPage.scrollToTop();
-        landingPage.turnWheel({}, false);
-        landingPage.verifyAtTop();
+        // --- Step 3: Far from the features ---
+        landingPage.configureWheel({ from: { to: 'top' }, turns: [{ isPrevented: false }] });
+        landingPage.checkLayout({ scrollY: 0 });
     });
 
     context('Short screen', { viewportWidth: 1280, viewportHeight: 540 }, () => {
-    /**
-     * Test Description: Verifies that a screen shorter than 560px scrolls feature 1 as usual because room is false.
-     */
+        /**
+         * Test Description: A short screen scrolls as usual.
+         */
         it('Does not step on a short screen', TEST_TAG_REGRESSION, () => {
-            landingPage.scrollToFeature(1, 200);
-            landingPage.turnWheel({}, false);
-            landingPage.verifyFeatureAt(1, 200);
+            landingPage.configureWheel({
+                from: { to: 'feature', index: 1, offset: 200 },
+                turns: [{ isPrevented: false }],
+            });
+            landingPage.checkLayout({ feature: { index: 1, offset: 200 } });
         });
     });
 
     context('Narrow window', { viewportWidth: 360, viewportHeight: 580 }, () => {
-    /**
-     * Test Description: Verifies that a feature too tall for the window is scrolled as usual, so none of it is skipped.
-     */
+        /**
+         * Test Description: A tall feature scrolls as usual.
+         */
         it('Does not step past a feature taller than the window', TEST_TAG_REGRESSION, () => {
-            landingPage.scrollToFeature(0, 200);
-            landingPage.turnWheel({}, false);
-            landingPage.verifyFeatureAt(0, 200);
+            landingPage.configureWheel({
+                from: { to: 'feature', index: 0, offset: 200 },
+                turns: [{ isPrevented: false }],
+            });
+            landingPage.checkLayout({ feature: { index: 0, offset: 200 } });
         });
     });
 });

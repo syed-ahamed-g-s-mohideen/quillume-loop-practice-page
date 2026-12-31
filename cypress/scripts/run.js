@@ -23,8 +23,9 @@ const { values } = parseArgs({
 });
 
 /**
- * Builds a server step that answers for index.js with a copy that counts what runs. The file itself stays as it is.
- * @returns {Function} The step.
+ * Serves a copy of index.js that counts what runs.
+ * @returns {(request: import('node:http').IncomingMessage, response: import('node:http').ServerResponse) => void}
+ * The step.
  */
 function serveInstrumentedScript() {
     const code = createInstrumenter({ produceSourceMap: false }).instrumentSync(readFileSync('index.js', 'utf8'), resolve('index.js'));
@@ -39,15 +40,15 @@ function serveInstrumentedScript() {
 }
 
 /**
- * Compares the coverage with the limits in `.nycrc.json`, after the tests passed.
- * @returns {number} The exit code: 1 when a limit is missed.
+ * Checks coverage against the limits in `.nycrc.json`.
+ * @returns {number} 1 when below a limit.
  */
 function checkCoverage() {
     return spawnSync(process.execPath, ['node_modules/nyc/bin/nyc.js', 'check-coverage'], { stdio: 'inherit' }).status ?? 1;
 }
 
 /**
- * Moves the finished attempt's reports and screenshots aside, since Cypress deletes them before the next run.
+ * Keeps an attempt's reports before the next run deletes them.
  * @param {number} attempt - Its number, 0 for the first run.
  */
 function keepEvidence(attempt) {
@@ -59,7 +60,7 @@ function keepEvidence(attempt) {
 }
 
 /**
- * Lists the specs that hold a test with the tag, so the others are never opened.
+ * Lists the specs holding a tagged test.
  * @param {string} tag - Tag, e.g. `@smoke`.
  * @returns {string} Spec paths separated by commas.
  */
@@ -70,13 +71,13 @@ function specsWithTag(tag) {
 
 /**
  * Runs Cypress once.
- * @param {string} [spec] - Specs to run, separated by commas. Every spec when left out.
- * @returns {Promise<{tests: number, passed: number, failed: string[]}>} How many tests ran and passed, and the specs that failed.
+ * @param {string} [spec] - Comma separated specs, or all.
+ * @returns {Promise<{tests: number, passed: number, failed: string[]}>} Counts and failed specs.
  */
 async function runOnce(spec) {
     const results = await cypress.run({ spec, expose: values.tag ? { grepTags: values.tag } : {} });
     if (results.status === 'failed') throw new Error(results.message);
-    // The report files hold these too, but a log that says why saves a download
+    // Logged too, to save a download
     results.runs.flatMap((run) => run.tests).filter((test) => test.state === 'failed')
         .forEach((test) => console.log(`\nFailed: ${test.title.join(' > ')}\n${test.displayError}`));
     return {
@@ -88,7 +89,7 @@ async function runOnce(spec) {
 
 /**
  * Runs the specs, reruns the failed ones and writes the summary.
- * @returns {Promise<number>} The exit code: 1 when a spec still fails.
+ * @returns {Promise<number>} 1 when a spec still fails.
  */
 async function runWithReruns() {
     OUTPUT_DIRS.forEach((directory) => rmSync(directory, { recursive: true, force: true }));
@@ -97,7 +98,7 @@ async function runWithReruns() {
     const attempts = [await runOnce(specs)];
     if (attempts[0].tests === 0) throw new Error('No test matched the tag or spec.');
 
-    // Only the failed specs run again. A spec that passes on a rerun is reported as flaky, not hidden.
+    // Only failed specs rerun, and a later pass is reported as flaky.
     while (attempts.at(-1).failed.length && attempts.length <= Number(values.reruns)) {
         keepEvidence(attempts.length - 1);
         attempts.push(await runOnce(attempts.at(-1).failed.join(',')));
