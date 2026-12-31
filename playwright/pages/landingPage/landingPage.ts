@@ -56,6 +56,15 @@ export type WheelTurn = {
 };
 
 /**
+ * Turns of the wheel to make.
+ */
+export type WheelConfig = {
+    from?: ScrollConfig;
+    turns?: WheelTurn[];
+    isRestedAfter?: boolean;
+};
+
+/**
  * What a pointer does over the first screen.
  */
 export type PointerConfig = {
@@ -263,11 +272,12 @@ export class LandingPage {
      * @param config.from - Scroll there first.
      * @param config.turns - Turns: `deltaY`, `ctrlKey`, `at`, `isByWheel` (real wheel), `isRested`, `isPrevented`,
      * `index` and `offset`.
+     * @param config.isRestedAfter - Wait out the last turn.
      * @throws {Error} When `isPrevented` is asked of the real wheel.
      * @example
      * await landingPage.configureWheel({ from: { to: 'feature', index: 0 }, turns: [{ isByWheel: true, index: 1 }] });
      */
-    async configureWheel({ from, turns = [] }: { from?: ScrollConfig; turns?: WheelTurn[] } = {}) {
+    async configureWheel({ from, turns = [], isRestedAfter = false }: WheelConfig = {}) {
         if (from !== undefined) await this.configureScroll(from);
         for (const { isRested, isByWheel, index, offset, ...turn } of turns) {
             if (isByWheel && turn.isPrevented !== undefined) {
@@ -282,6 +292,7 @@ export class LandingPage {
             }
             if (index !== undefined) await this.checkLayout({ feature: { index, offset } });
         }
+        if (isRestedAfter) await this.#restWheel();
     }
 
     /**

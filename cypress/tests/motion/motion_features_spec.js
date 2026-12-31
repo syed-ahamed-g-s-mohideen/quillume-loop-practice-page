@@ -37,6 +37,8 @@ describe('Motion: features', () => {
                 { at: 1100, isPrevented: true },
                 { at: 1190, isPrevented: true },
             ],
+            // Only once the page rests would a counted turn show
+            isRestedAfter: true,
         });
         landingPage.checkLayout({ feature: { index: 1 } });
     });

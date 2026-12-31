@@ -174,16 +174,18 @@ class LandingPage {
      * @param {object} [config.from] - Scroll there first.
      * @param {object[]} [config.turns] - Turns: `deltaY`, `ctrlKey`, `at`, `isRested`, `isPrevented`, `index` and
      * `offset`.
+     * @param {boolean} [config.isRestedAfter] - Wait out the last turn.
      * @example
      * landingPage.configureWheel({ from: { to: 'feature', index: 0 }, turns: [{ isPrevented: true, index: 1 }] });
      */
-    configureWheel({ from, turns = [] } = {}) {
+    configureWheel({ from, turns = [], isRestedAfter = false } = {}) {
         if (from !== undefined) this.configureScroll(from);
         turns.forEach(({ isRested, index, offset, ...turn }) => {
             if (isRested) this.#restWheel();
             this.#sendWheelTurn(turn);
             if (index !== undefined) this.checkLayout({ feature: { index, offset } });
         });
+        if (isRestedAfter) this.#restWheel();
     }
 
     /**
