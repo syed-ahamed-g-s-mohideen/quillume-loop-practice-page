@@ -36,10 +36,8 @@ const revealItems = reduceMotion ? [] : [...document.querySelectorAll('[data-rev
 let wheelBusyUntil = 0;
 let wheelCap = 0;
 let reviewSlider;
-// Section chosen by clicking a menu link. It counts only at the end of the page, where the last sections cannot reach
-// the top, and is forgotten once the page has been there and moves away.
+// Section chosen by clicking a menu link, kept active at page end while still on screen.
 let chosenSection = null;
-let chosenWasAtEnd = false;
 // Decided on load and when the width changes, so a phone's address bar moving does not resize the page.
 let lastWidth = window.innerWidth;
 let room = hasRoom();
@@ -70,7 +68,6 @@ function measureScroll() {
  */
 function clearChosenSection() {
     chosenSection = null;
-    chosenWasAtEnd = false;
 }
 
 /**
@@ -79,12 +76,11 @@ function clearChosenSection() {
  */
 function updateActiveLink(metrics) {
     let current;
-    if (metrics.atEnd) {
-        chosenWasAtEnd = true;
-        current = metrics.chosenOnScreen ? chosenSection : sections.at(-1);
+    if (chosenSection && metrics.chosenOnScreen) {
+        current = chosenSection;
     } else {
-        if (chosenWasAtEnd) clearChosenSection();
-        current = sections[metrics.sectionTops.findLastIndex((top) => top <= metrics.viewHeight / 3)];
+        const activeIndex = metrics.sectionTops.findLastIndex((top) => top <= metrics.viewHeight / 3);
+        current = metrics.atEnd ? sections.at(-1) : sections[activeIndex];
     }
 
     navLinks.forEach((link) => {
@@ -221,7 +217,6 @@ function pickModel(model) {
  */
 function chooseModel(model) {
     const input = pickModel(model);
-    clearChosenSection();
     buyPanel.section.scrollIntoView();
     input.focus({ preventScroll: true });
 }
@@ -262,14 +257,13 @@ function prepareReveal(element) {
 }
 
 /**
- * Shows revealed items as they come on screen, and starts any counters inside them. They hide again only when they
- * leave at the bottom. One that leaves at the top stays, since hiding it moves it down, back on screen.
+ * Shows or hides revealed items as they cross the screen, and starts any counters inside them.
  * @param {IntersectionObserverEntry[]} entries - Elements whose visibility changed.
  */
 function onReveal(entries) {
-    entries.forEach(({ target, isIntersecting, boundingClientRect }) => {
+    entries.forEach(({ target, isIntersecting }) => {
         if (isIntersecting) target.querySelectorAll('.count').forEach(countUp);
-        target.classList.toggle('shown', isIntersecting || boundingClientRect.bottom < window.innerHeight / 2);
+        target.classList.toggle('shown', isIntersecting);
     });
 }
 
@@ -342,25 +336,23 @@ function hasRoom() {
 }
 
 /**
- * Pins the two scroll effects where there is room for them.
- * @returns {boolean} Whether they are pinned.
+ * Pins the two scroll effects where there is room for them and moves them on.
+ * @param {object} metrics - Measurements from `measureScroll`.
  */
-function pinStunts() {
+function updateStunts(metrics) {
     const pinned = !reduceMotion && room;
     spin.classList.toggle('pinned', pinned);
     inside.classList.toggle('pinned', pinned);
-    return pinned;
+    updateSpin(pinned, metrics);
+    updateLayers(pinned, metrics);
 }
 
 /**
- * Brings everything that depends on the scroll position up to date, reading layout before writing styles. A pinned
- * section is taller, so the sections are pinned before anything is measured.
+ * Brings everything that depends on the scroll position up to date, reading layout before writing styles.
  */
 function onScroll() {
-    const pinned = pinStunts();
     const metrics = measureScroll();
-    updateSpin(pinned, metrics);
-    updateLayers(pinned, metrics);
+    updateStunts(metrics);
     updateActiveLink(metrics);
     updateProgress(metrics);
 }
@@ -477,8 +469,7 @@ if (!reduceMotion) {
     hero.addEventListener('pointerleave', straightenPhones);
     window.addEventListener('wheel', stepFeatures, { passive: false });
 }
-// The visitor scrolls, so the page's position decides from here on
-['wheel', 'touchmove', 'keydown'].forEach((type) => window.addEventListener(type, clearChosenSection, { passive: true }));
+window.addEventListener('wheel', clearChosenSection, { passive: true });
 window.addEventListener('scroll', onScroll, { passive: true });
 window.addEventListener('resize', onResize);
 onScroll();
